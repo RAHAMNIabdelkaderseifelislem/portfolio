@@ -403,7 +403,7 @@ test.describe("course studio", () => {
   test("public pages sanitize presentations and download endpoint enforces rules", async ({ page }) => {
     await apiAuthed(page);
     const content = await getFullContent(page);
-    const fid = "e2eFakeDriveFile1";
+    const fid = "e2efakedrivefile1"; // slug-safe: migration normalizes record ids to slugs
     content.studioCourses = [{
       title: "E2E Studio Course", slug: "e2e-studio-course", subtitle: "", description: "Studio test course.",
       academicYear: "2026-2027", semester: "1st semester", level: "", institution: "", topics: ["AI"],
@@ -436,5 +436,32 @@ test.describe("course studio", () => {
 
     await page.goto("/course-studio");
     await expect(page.getByRole("link", { name: /E2E Studio Course/ })).toBeVisible();
+  });
+});
+
+test.describe("drive sync endpoint", () => {
+  test("rejects unauthenticated, invalid and unconfigured requests cleanly (never 500)", async ({ page }) => {
+    const anon = await page.context().request.post("/api/drive/sync", {
+      data: { input: "x", presentations: [] },
+      headers: { "x-admin-request": "1" },
+    });
+    expect(anon.status()).toBe(401);
+
+    await apiAuthed(page);
+    const bad = await page.context().request.post("/api/drive/sync", {
+      data: { input: "not a drive link", presentations: [] },
+      headers: { "x-admin-request": "1" },
+    });
+    expect(bad.status()).toBe(400);
+
+    // No GOOGLE_DRIVE_* env in CI: a well-formed request gets the designed
+    // 503 with a JSON error — regression test for the status-object bug
+    // that turned this into a bare 500.
+    const unconfigured = await page.context().request.post("/api/drive/sync", {
+      data: { input: "https://drive.google.com/drive/folders/1AbCdefGhijKlmnop", presentations: [] },
+      headers: { "x-admin-request": "1" },
+    });
+    expect(unconfigured.status()).toBe(503);
+    expect((await unconfigured.json()).error).toContain("not configured");
   });
 });

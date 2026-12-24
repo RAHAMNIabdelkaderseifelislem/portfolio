@@ -8,7 +8,10 @@ import {
 export const dynamic = "force-dynamic";
 
 const json = (data, status = 200) =>
-  NextResponse.json(data, { status, headers: { "Cache-Control": "no-store" } });
+  NextResponse.json(data, {
+    status: typeof status === "number" ? status : status?.status || 200,
+    headers: { "Cache-Control": "no-store" },
+  });
 
 /**
  * Admin-only Drive metadata sync for Course Studio.
