@@ -1,0 +1,81 @@
+import { breadcrumbJsonLd, jsonLdScript } from "../lib/seo";
+
+export function Crumbs({ items }) {
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript({ "@context": "https://schema.org", ...breadcrumbJsonLd(items, true) }) }} />
+      <nav className="crumbs" aria-label="Breadcrumb">
+        {items.map((item, i) => (
+          <span key={item.name}>
+            {i > 0 && <span aria-hidden="true"> / </span>}
+            {item.path && i < items.length - 1 ? <a href={item.path}>{item.name}</a> : <span aria-current={item.path ? undefined : "page"}>{item.name}</span>}
+          </span>
+        ))}
+      </nav>
+    </>
+  );
+}
+
+export function photoSrc(content) {
+  return content?.assets?.photo ? `/api/asset/photo?v=${content.assets.photo.updated}` : "/photo.jpg";
+}
+
+export function cvHref(content) {
+  return content?.assets?.cv ? `/api/asset/cv?v=${content.assets.cv.updated}` : `/${content?.cv?.file || "cv.pdf"}`;
+}
+
+/** Group courses by academic year, then semester (newest year first). */
+export function groupCourses(courses) {
+  const years = [];
+  for (const c of courses || []) {
+    let y = years.find((x) => x.year === c.year);
+    if (!y) years.push((y = { year: c.year, sems: [] }));
+    let s = y.sems.find((x) => x.name === c.semester);
+    if (!s) y.sems.push((s = { name: c.semester, items: [] }));
+    s.items.push(c);
+  }
+  return years.sort((a, b) => String(b.year).localeCompare(String(a.year)));
+}
+
+export const COURSE_STATUS = { completed: ["Completed", ""], assigned: ["Assigned", "amber"], pending: ["Charge pending", "plain"] };
+
+export function CourseList({ courses }) {
+  const years = groupCourses(courses);
+  return (
+    <div>
+      {years.map((y) => (
+        <div key={y.year}>
+          <p className="yr">{y.year}</p>
+          {y.sems.map((s) => (
+            <div key={s.name}>
+              <p className="sem">{s.name}</p>
+              {s.items.map((x, i) => {
+                const [label, cls] = COURSE_STATUS[x.status] || COURSE_STATUS.completed;
+                return (
+                  <article className="course" key={x.id || i}>
+                    <div>
+                      <h3>{x.title}</h3>
+                      <div className="meta">
+                        {x.level} · {x.institution}{x.department ? `, ${x.department}` : ""}
+                      </div>
+                      <div className="meta">
+                        {x.scope}{x.parts?.length ? ` (${x.parts.join(" + ")})` : ""}{x.note ? ` · ${x.note}` : ""}
+                      </div>
+                      {(x.topics || []).length > 1 * 0 && (x.topics || []).map((t) => <span className="tag" key={t}>{t}</span>)}
+                      {x.materialsUrl && (
+                        <a className="course-link" href={x.materialsUrl} target="_blank" rel="noopener noreferrer">
+                          Coursework materials ↗
+                        </a>
+                      )}
+                    </div>
+                    <span className={`badge ${cls}`}>{label}</span>
+                  </article>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}

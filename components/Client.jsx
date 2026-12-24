@@ -2,30 +2,32 @@
 import { useState } from "react";
 
 export function ThemeToggle() {
+  const [label, setLabel] = useState("Switch to light theme");
   return (
     <button
-      className="t"
-      aria-label="Toggle theme"
+      className="theme-toggle"
+      aria-label={label}
+      title={label}
       onClick={() => {
         const r = document.documentElement;
-        const dark =
-          r.getAttribute("data-theme") === "dark" ||
-          (!r.getAttribute("data-theme") && matchMedia("(prefers-color-scheme:dark)").matches);
-        r.setAttribute("data-theme", dark ? "light" : "dark");
+        const next = r.getAttribute("data-theme") === "light" ? "dark" : "light";
+        r.setAttribute("data-theme", next);
+        try { localStorage.setItem("theme", next); } catch { /* private mode */ }
+        setLabel(next === "dark" ? "Switch to light theme" : "Switch to dark theme");
       }}
     >
-      ◐
+      <span aria-hidden="true">◐</span>
     </button>
   );
 }
 
-export function Portrait({ alt, src = "/photo.jpg" }) {
+export function Portrait({ alt, src = "/photo.jpg", small = false }) {
   const [ok, setOk] = useState(true);
   return (
-    <div className="ph" style={{ cursor: "default" }}>
+    <div className={`ph${small ? " small" : ""}`} style={{ cursor: "default" }}>
       {ok ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt={alt} onError={() => setOk(false)} />
+        <img src={src} alt={alt} width={small ? 150 : 200} height={small ? 180 : 240} loading="lazy" onError={() => setOk(false)} />
       ) : (
         <span>
           Photo
@@ -34,5 +36,22 @@ export function Portrait({ alt, src = "/photo.jpg" }) {
         </span>
       )}
     </div>
+  );
+}
+
+export function CopyButton({ text, label = "Copy" }) {
+  const [done, setDone] = useState(false);
+  return (
+    <button
+      type="button"
+      className="btn quiet small"
+      onClick={async () => {
+        try { await navigator.clipboard.writeText(text); } catch { /* clipboard unavailable */ }
+        setDone(true);
+        setTimeout(() => setDone(false), 2000);
+      }}
+    >
+      {done ? "Copied" : label}
+    </button>
   );
 }

@@ -1,4 +1,46 @@
-export default function sitemap() {
-  const site = process.env.NEXT_PUBLIC_SITE_URL || "https://aekrahmani.netlify.app";
-  return [{ url: `${site}/`, changeFrequency: "monthly", priority: 1 }];
+import { getPublicContent } from "../lib/content";
+import { absolute } from "../lib/seo";
+
+export const dynamic = "force-dynamic";
+
+const STATIC = [
+  ["/", 1, "monthly"],
+  ["/research", 0.9, "monthly"],
+  ["/engineering", 0.9, "monthly"],
+  ["/publications", 0.8, "monthly"],
+  ["/experience", 0.7, "monthly"],
+  ["/credentials", 0.7, "monthly"],
+  ["/blog", 0.9, "weekly"],
+  ["/teaching", 0.7, "monthly"],
+  ["/contact", 0.6, "yearly"],
+];
+
+export default async function sitemap() {
+  let content = null;
+  try { content = await getPublicContent(); } catch { content = null; }
+  const entries = STATIC.map(([path, priority, changeFrequency]) => ({
+    url: absolute(path),
+    changeFrequency,
+    priority,
+  }));
+  if (!content) return entries;
+
+  const pubArticles = (content.articles || []).filter((a) => a.status === "published" && a.visibility !== "hidden");
+  for (const a of pubArticles) {
+    entries.push({
+      url: absolute(`/blog/${a.slug}`),
+      lastModified: a.updatedAt || a.publishedAt || undefined,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    });
+  }
+  for (const p of content.papers || []) {
+    if (p.visibility === "hidden") continue;
+    entries.push({ url: absolute(`/publications/${p.slug}`), changeFrequency: "yearly", priority: 0.7 });
+  }
+  for (const p of content.projects || []) {
+    if (p.visibility === "hidden") continue;
+    entries.push({ url: absolute(`/engineering/${p.slug}`), lastModified: p.updatedAt || undefined, changeFrequency: "monthly", priority: 0.7 });
+  }
+  return entries;
 }
