@@ -199,18 +199,18 @@ p{margin:0 0 1em;max-width:68ch}
 
 /* ---------- header ---------- */
 header.site{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.site-nav{display:flex;align-items:center;gap:26px;max-width:1140px;margin:0 auto;padding:13px 24px}
+.site-nav{display:flex;align-items:center;gap:20px;max-width:1140px;margin:0 auto;padding:13px 24px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto;color:var(--text)}
 .brand:hover{color:var(--text)}
 .brand .brand-name{font:600 16px var(--sans);letter-spacing:.22em;white-space:nowrap}
 .brand-lockup{display:flex;align-items:center;gap:11px}
 .brand .brand-sub{display:block;font:400 10.5px var(--mono);color:var(--muted);letter-spacing:.02em}
 .mark{width:34px;height:34px;flex:none}
-@media(max-width:560px){.brand-sub{display:none}}
+@media(max-width:1320px){.brand-sub{display:none}}
 @media(max-width:900px){.site-nav{gap:14px;padding-left:16px;padding-right:16px}.theme-current-name{display:none}}
 @media(max-width:420px){.brand .brand-name{display:none}}
-.nav-links{display:flex;gap:22px;align-items:center}
-.nav-links a{font:400 12.5px var(--mono);letter-spacing:.06em;text-decoration:none;color:var(--muted);white-space:nowrap;padding:4px 0;border-bottom:1px solid transparent}
+.nav-links{display:flex;gap:15px;align-items:center}
+.nav-links a{font:400 12px var(--mono);letter-spacing:.03em;text-decoration:none;color:var(--muted);white-space:nowrap;padding:4px 0;border-bottom:1px solid transparent}
 .nav-links a:hover{color:var(--text)}
 .nav-links a[aria-current="page"]{color:var(--accent);border-bottom-color:var(--accent)}
 .theme-toggle{background:none;border:1px solid var(--line);border-radius:99px;min-height:34px;padding:6px 12px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;color:var(--muted);font:500 12px var(--mono);letter-spacing:.03em;white-space:nowrap;flex:none}

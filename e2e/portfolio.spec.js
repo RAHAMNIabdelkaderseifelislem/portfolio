@@ -411,7 +411,7 @@ test.describe("course studio", () => {
       presentations: [
         { id: fid, title: "Public Deck", driveName: "Public Deck", description: "", kind: "slides", mimeType: "application/vnd.google-apps.presentation", driveFileId: fid, sizeBytes: 2048, modifiedTime: "2026-01-01T00:00:00.000Z", sharedPublicly: true, allowPreview: true, allowDownload: true, visibility: "public", source: "manual" },
         { id: "hidden-deck", title: "Secret Deck", driveName: "Secret Deck", description: "", kind: "pdf", mimeType: "application/pdf", driveFileId: "secretFileId12345", sizeBytes: 1024, modifiedTime: "", sharedPublicly: true, allowPreview: true, allowDownload: true, visibility: "hidden", source: "manual" },
-        { id: "nodl-deck", title: "No Download Deck", driveName: "No Download Deck", description: "", kind: "pdf", mimeType: "application/pdf", driveFileId: "noDlFileId123456", sizeBytes: 1024, modifiedTime: "", sharedPublicly: true, allowPreview: true, allowDownload: false, visibility: "public", source: "manual" },
+        { id: "nodl-deck", title: "No Download Deck", driveName: "No Download Deck", description: "", kind: "pdf", mimeType: "application/pdf", driveFileId: "noDlFileId123456", sizeBytes: 1024, modifiedTime: "", sharedPublicly: false, allowPreview: true, allowDownload: false, visibility: "public", source: "manual" },
       ],
     }];
     await putContent(page, content);
