@@ -272,7 +272,7 @@ export function ObjList({ items, onChange, blank, fields, titleOf, noun = "entry
         <div className="empty-state">No {noun} yet. Use “Add new {noun}” above to create the first one, then press Save.</div>
       )}
       {shown.map(([it, i]) => (
-        <details className="item" key={`${it.id || it.slug || i}-${i}`}>
+        <details className="item" key={`${it.id || i}-${i}`}>
           <summary>{titleOf(it) || `(untitled ${noun})`}{it.visibility === "hidden" ? " · hidden" : ""}{it.status ? ` · ${it.status}` : ""}</summary>
           <div className="g2">
             {fields.map((d) => (

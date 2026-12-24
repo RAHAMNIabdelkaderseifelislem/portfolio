@@ -30,7 +30,7 @@ function resizeImage(file, max = 1000) {
 export function BlogPanel({ items, onChange, errors, setMsg, projects = [], papers = [] }) {
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [previewSlug, setPreviewSlug] = useState(null);
+  const [previewIndex, setPreviewIndex] = useState(null);
   const [uploading, setUploading] = useState(null);
   const contentRefs = useRef({});
   const upd = (i, k, v) => onChange(items.map((it, j) => (j === i ? { ...it, [k]: v } : it)));
@@ -127,7 +127,7 @@ export function BlogPanel({ items, onChange, errors, setMsg, projects = [], pape
       </div>
       {items.length === 0 && <div className="empty-state">No articles yet. Create the first draft above, then press Save.</div>}
       {shown.map(([it, i]) => (
-        <details className="item" key={`${it.slug || "new"}-${i}`} open={previewSlug === it.slug}>
+        <details className="item" key={`${it.id || i}-${i}`} open={previewIndex === i}>
           <summary>{TITLE.articles(it) || "(untitled article)"}{it.publishedAt ? ` · ${it.publishedAt}` : ""}</summary>
           <div className="g2">
             {ARTICLE_FIELDS.map((d) => (
@@ -180,8 +180,8 @@ export function BlogPanel({ items, onChange, errors, setMsg, projects = [], pape
             {uploading === `cover-${i}` || uploading === `insert-${i}` ? <p className="meta" role="status" style={{ marginTop: 8 }}>Uploading image…</p> : null}
           </div>
           <div className="row">
-            <button type="button" className="btn" onClick={() => setPreviewSlug(previewSlug === it.slug ? null : it.slug)} aria-expanded={previewSlug === it.slug}>
-              {previewSlug === it.slug ? "Hide preview" : "Preview rendered Markdown"}
+            <button type="button" className="btn" onClick={() => setPreviewIndex(previewIndex === i ? null : i)} aria-expanded={previewIndex === i}>
+              {previewIndex === i ? "Hide preview" : "Preview rendered Markdown"}
             </button>
             <button type="button" className="btn" onClick={() => dup(i)} aria-label={`Duplicate ${it.title || "article"}`}>
               Duplicate as draft
@@ -194,7 +194,7 @@ export function BlogPanel({ items, onChange, errors, setMsg, projects = [], pape
               Remove article
             </button>
           </div>
-          {previewSlug === it.slug && (
+          {previewIndex === i && (
             <div className="preview" aria-label="Article preview">
               <h2 style={{ fontSize: "1.6rem", marginBottom: 6 }}>{it.title || "(untitled)"}</h2>
               <div className="md" dangerouslySetInnerHTML={{ __html: renderMarkdown(it.content || "") }} />
