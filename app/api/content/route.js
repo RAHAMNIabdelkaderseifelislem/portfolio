@@ -1,57 +1,50 @@
 import { NextResponse } from "next/server";
-import crypto from "node:crypto";
-import { getContent, saveContent, resetContent, validate } from "../../../lib/content";
+import { revalidatePath } from "next/cache";
+import { getContent, getPublicContent, saveContent, resetContent, validateContentDetailed } from "../../../lib/content";
+import { requireAdmin, optionalSession } from "../../../lib/auth";
 
 export const dynamic = "force-dynamic";
 
-function check(req) {
-  const pw = process.env.ADMIN_PASSWORD;
-  if (!pw) return "unset";
-  const got = req.headers.get("x-admin-password") || "";
-  const a = crypto.createHash("sha256").update(got).digest();
-  const b = crypto.createHash("sha256").update(pw).digest();
-  return crypto.timingSafeEqual(a, b) ? "ok" : "bad";
+const json = (data, status = 200) =>
+  NextResponse.json(data, {
+    status: typeof status === "number" ? status : status?.status || 200,
+    headers: { "Cache-Control": "no-store" },
+  });
+
+/** Public by default (drafts/hidden records filtered out); full document only with an admin session. */
+export async function GET(req) {
+  const session = await optionalSession(req).catch(() => null);
+  const content = session ? await getContent() : await getPublicContent();
+  return json(content);
 }
 
-function deny(state) {
-  return state === "unset"
-    ? NextResponse.json({ error: "ADMIN_PASSWORD is not set on the server." }, { status: 503 })
-    : NextResponse.json({ error: "Wrong password." }, { status: 401 });
-}
-
-export async function GET() {
-  return NextResponse.json(await getContent(), { headers: { "Cache-Control": "no-store" } });
-}
-
-// Password check only (used by the admin login screen)
-export async function POST(req) {
-  const s = check(req);
-  return s === "ok" ? NextResponse.json({ ok: true }) : deny(s);
+export async function POST() {
+  return json({ error: "Sign in via POST /api/auth/login." }, { status: 405 });
 }
 
 export async function PUT(req) {
-  const s = check(req);
-  if (s !== "ok") return deny(s);
+  const auth = await requireAdmin(req, { mutating: true });
+  if (!auth.ok) return json({ error: auth.error }, { status: auth.status });
   let body;
-  try { body = await req.json(); } catch { return NextResponse.json({ error: "Invalid JSON." }, { status: 400 }); }
-  const err = validate(body);
-  if (err) return NextResponse.json({ error: err }, { status: 400 });
+  try { body = await req.json(); } catch { return json({ error: "Invalid JSON." }, { status: 400 }); }
   try {
     await saveContent(body);
-  } catch {
-    return NextResponse.json(
-      { error: "Storage is only available on Netlify. Use Export JSON and replace data/content.json instead." },
-      { status: 500 }
-    );
+  } catch (e) {
+    if (e?.validationErrors) return json({ error: e.validationErrors.join(" "), errors: e.validationErrors, issues: e.issues || validateContentDetailed(body) }, { status: 400 });
+    return json({ error: "Could not save content. Check server logs / storage availability." }, { status: 500 });
   }
-  return NextResponse.json({ ok: true });
+  try { revalidatePath("/", "layout"); } catch { /* revalidation is best-effort off-Netlify */ }
+  return json({ ok: true });
 }
 
 export async function DELETE(req) {
-  const s = check(req);
-  if (s !== "ok") return deny(s);
-  try { await resetContent(); } catch {
-    return NextResponse.json({ error: "Storage is only available on Netlify." }, { status: 500 });
+  const auth = await requireAdmin(req, { mutating: true });
+  if (!auth.ok) return json({ error: auth.error }, { status: auth.status });
+  try {
+    await resetContent();
+  } catch {
+    return json({ error: "Could not reset content." }, { status: 500 });
   }
-  return NextResponse.json({ ok: true });
+  try { revalidatePath("/", "layout"); } catch { /* best-effort */ }
+  return json({ ok: true });
 }

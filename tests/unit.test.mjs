@@ -1,0 +1,256 @@
+// Unit tests (node:test — no extra runner). Run: npm test
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+import { slugify, uniqueSlug, isValidSlug, readingTimeMinutes } from "../lib/slug.js";
+import { migrateContent, deepMerge } from "../lib/migrate.js";
+import { validateContent, projectPublishingErrors, PUBLICATION_STATUSES } from "../lib/schema.js";
+import { renderMarkdown, safeMarkdownUrl } from "../lib/markdown.js";
+
+const bundled = JSON.parse(readFileSync(new URL("../data/content.json", import.meta.url), "utf8"));
+
+/* ---------- slugs ---------- */
+
+test("slugify normalises titles and strips accents/punctuation", () => {
+  assert.equal(slugify("MIND-META: A Monitoring-Based Adaptive Strategy!"), "mind-meta-a-monitoring-based-adaptive-strategy");
+  assert.equal(slugify("  Café — déjà vu  "), "cafe-deja-vu");
+  assert.equal(slugify(""), "item");
+});
+
+test("uniqueSlug de-duplicates and isValidSlug guards URL safety", () => {
+  const taken = new Set(["hello-world"]);
+  assert.equal(uniqueSlug("hello-world", taken), "hello-world-2");
+  assert.equal(uniqueSlug("hello-world", new Set(["hello-world", "hello-world-2"])), "hello-world-3");
+  assert.ok(isValidSlug("a-b-1"));
+  assert.ok(!isValidSlug("Not A Slug!"));
+  assert.ok(!isValidSlug("../etc/passwd"));
+});
+
+test("readingTimeMinutes is at least 1 and scales with length", () => {
+  assert.equal(readingTimeMinutes(""), 1);
+  assert.equal(readingTimeMinutes("word ".repeat(400)), 2);
+});
+
+/* ---------- migration ---------- */
+
+function v1Fixture() {
+  return {
+    profile: { name: "Test Person", researchFocus: "PhD at University Centre of Naama." },
+    stats: [{ value: "1", label: "Papers" }],
+    papers: [{
+      title: "A Paper About Agents", authors: "Test Person, Co Author", venue: "Conf X",
+      type: "Conference paper", year: "2026", month: "04", pages: "1-9", doi: "", isbn: "", url: "", tags: ["agents"],
+    }],
+    courses: [{ year: "2025–2026", semester: "1st semester", title: "Logic", level: "L1", institution: "University Centre of Naama", department: "CS", scope: "TD only", parts: ["TD"], status: "completed", note: "" }],
+    experience: [{ org: "Org", role: "Engineer", period: "2024", lines: [["System", "Built things."]], footnote: "" }],
+    cv: { headline: "H", experience: [], education: ["Ph.D., University Centre of Naama"], certifications: ["ISO/IEC 42001 Lead Implementer Certificate, PECB"] },
+    contact: { links: [], services: [] },
+  };
+}
+
+test("migration v1 -> v2 adds ids, slugs, timestamps and fixes the institution name", () => {
+  const m = migrateContent(v1Fixture(), "2026-01-01T00:00:00.000Z");
+  assert.equal(m.schemaVersion, 2);
+  assert.equal(m.papers[0].slug, "a-paper-about-agents");
+  assert.equal(m.papers[0].id, "a-paper-about-agents");
+  assert.equal(m.papers[0].status, "published"); // legacy assertion preserved
+  assert.equal(m.papers[0].visibility, "public");
+  assert.equal(m.papers[0].createdAt, "2026-01-01T00:00:00.000Z");
+  assert.match(m.profile.researchFocus, /University of Naama – Salhi Ahmed/);
+  assert.match(m.cv.education[0], /University of Naama – Salhi Ahmed/);
+  assert.match(m.courses[0].institution, /Salhi Ahmed/);
+});
+
+test("migration derives structured certificates from the legacy CV list without deleting it", () => {
+  const m = migrateContent(v1Fixture());
+  assert.deepEqual(m.cv.certifications, ["ISO/IEC 42001 Lead Implementer Certificate, PECB"]);
+  assert.equal(m.certificates.length, 1);
+  assert.equal(m.certificates[0].issuer, "PECB");
+  assert.equal(m.certificates[0].category, "governance");
+  assert.equal(m.certificates[0].featured, true);
+});
+
+test("migration is idempotent and preserves unknown legacy properties", () => {
+  const once = migrateContent({ ...v1Fixture(), legacyCustom: { keep: true } });
+  const twice = migrateContent(once, "2099-01-01T00:00:00.000Z");
+  assert.equal(twice.papers[0].slug, once.papers[0].slug);
+  assert.equal(twice.papers[0].createdAt, once.papers[0].createdAt);
+  assert.deepEqual(twice.legacyCustom, { keep: true });
+});
+
+test("empty certificates array stays empty (deletions are respected, not resurrected)", () => {
+  const m = migrateContent({ ...v1Fixture(), certificates: [] });
+  assert.deepEqual(m.certificates, []);
+});
+
+test("deepMerge merges objects recursively but replaces arrays wholesale", () => {
+  const merged = deepMerge({ a: { x: 1, y: 2 }, list: [1, 2] }, { a: { y: 3 }, list: [9] });
+  assert.deepEqual(merged, { a: { x: 1, y: 3 }, list: [9] });
+});
+
+/* ---------- schema / validation ---------- */
+
+test("bundled data/content.json validates cleanly", () => {
+  assert.deepEqual(validateContent(bundled), []);
+});
+
+test("publication statuses cover the full lifecycle and bad DOIs are rejected", () => {
+  for (const s of ["published", "accepted", "in-press", "preprint", "submitted", "in-progress"]) {
+    assert.ok(PUBLICATION_STATUSES.includes(s));
+  }
+  const bad = migrateContent(v1Fixture());
+  bad.papers[0].doi = "not-a-doi";
+  assert.ok(validateContent(bad).some((e) => /DOI/.test(e)));
+});
+
+test("duplicate slugs are rejected", () => {
+  const c = migrateContent(v1Fixture());
+  c.papers.push({ ...c.papers[0] });
+  assert.ok(validateContent(c).some((e) => /duplicate slug/.test(e)));
+});
+
+test("project publishing rule: public open-source needs GitHub + deployment links, exception allowed", () => {
+  const base = { slug: "x", name: "X", category: "open-source", visibility: "public", githubUrl: "", deploymentUrl: "", nonDeployedException: "" };
+  assert.equal(projectPublishingErrors(base).length, 2);
+  assert.deepEqual(projectPublishingErrors({ ...base, githubUrl: "https://github.com/a/b", deploymentUrl: "https://example.com" }), []);
+  assert.deepEqual(projectPublishingErrors({ ...base, nonDeployedException: "Library, not deployed." }), []);
+  // Production/private projects are not held to the open-source rule.
+  assert.deepEqual(projectPublishingErrors({ ...base, category: "production" }), []);
+  assert.deepEqual(projectPublishingErrors({ ...base, visibility: "hidden" }), []);
+});
+
+test("published articles need title, content and date; drafts may be incomplete", () => {
+  const c = migrateContent(v1Fixture());
+  c.articles = [{ slug: "draft-1", title: "Some title", content: "Some body", status: "published", publishedAt: "" }];
+  const errs = validateContent(c);
+  assert.ok(errs.some((e) => /published article needs a publication date/.test(e)));
+  c.articles[0].status = "draft";
+  assert.ok(!validateContent(c).some((e) => /published article/.test(e)));
+});
+
+/* ---------- markdown ---------- */
+
+test("markdown renders headings, lists, quotes, tables and code blocks", () => {
+  const html = renderMarkdown("# Title\n\n## Section\n\n- one\n- two\n\n> quoted\n\n| A | B |\n|---|---|\n| 1 | 2 |\n\n```js\nconst x = 1 < 2;\n```");
+  assert.match(html, /<h2>Title<\/h2>/);
+  assert.match(html, /<h3>Section<\/h3>/);
+  assert.match(html, /<li>one<\/li>/);
+  assert.match(html, /<blockquote>quoted<\/blockquote>/);
+  assert.match(html, /<th>A<\/th><td>2<\/td>|<td>2<\/td>/);
+  assert.match(html, /1 &lt; 2/);
+});
+
+test("markdown escapes raw HTML (no script injection)", () => {
+  const html = renderMarkdown("Hello <script>alert(1)</script> and <img src=x onerror=alert(1)>");
+  assert.ok(!html.includes("<script>"));
+  assert.ok(!html.includes("onerror=alert(1)>") || html.includes("&lt;img"));
+  assert.match(html, /&lt;script&gt;/);
+});
+
+test("markdown only links safe URLs", () => {
+  assert.equal(safeMarkdownUrl("https://example.com"), "https://example.com");
+  assert.equal(safeMarkdownUrl("/research"), "/research");
+  assert.equal(safeMarkdownUrl("mailto:a@b.c"), "mailto:a@b.c");
+  assert.equal(safeMarkdownUrl("javascript:alert(1)"), null);
+  assert.equal(safeMarkdownUrl("data:text/html;base64,x"), null);
+  const html = renderMarkdown("[ok](https://example.com) [bad](javascript:alert)");
+  assert.match(html, /href="https:\/\/example.com"/);
+  assert.ok(!html.includes("javascript:"));
+});
+
+test("markdown renders inline code, bold, italic and images", () => {
+  const html = renderMarkdown("Use `npm test` — **important** and *soft*. ![alt](/img.png)");
+  assert.match(html, /<code>npm test<\/code>/);
+  assert.match(html, /<strong>important<\/strong>/);
+  assert.match(html, /<em>soft<\/em>/);
+  assert.match(html, /<img src="\/img.png" alt="alt"/);
+});
+
+test("hero editorial refresh upgrades only previous default headline/intro values", () => {
+  const legacy = migrateContent({
+    ...v1Fixture(),
+    profile: {
+      headline: "Building intelligent systems. Understanding how they improve.",
+      intro: "AI researcher and engineer exploring the foundations of adaptive intelligent agents while building practical AI systems that work beyond the research environment. PhD researcher at the University of Naama – Salhi Ahmed.",
+    },
+  });
+  assert.match(legacy.profile.headline, /Researching how intelligent systems improve/);
+  assert.match(legacy.profile.intro, /exploring autonomous and self-improving agents/);
+
+  const custom = migrateContent({
+    ...v1Fixture(),
+    profile: { headline: "My own headline", intro: "My own intro." },
+  });
+  assert.equal(custom.profile.headline, "My own headline");
+  assert.equal(custom.profile.intro, "My own intro.");
+});
+
+/* ---------- public themes ---------- */
+
+test("theme registry: six colorways × light/dark, midnight-editorial is the default", async () => {
+  const { PUBLIC_THEMES, PUBLIC_THEME_IDS, PUBLIC_THEME_VARIANTS, DEFAULT_PUBLIC_THEME } = await import("../lib/themes.js");
+  assert.equal(PUBLIC_THEMES.length, 6);
+  assert.equal(DEFAULT_PUBLIC_THEME, "midnight-editorial");
+  assert.deepEqual(PUBLIC_THEME_IDS, [
+    "midnight-editorial", "ivory-academic", "graphite-technology", "forest-intelligence", "monochrome-studio", "classic-zellij",
+  ]);
+  assert.equal(PUBLIC_THEME_VARIANTS.length, 12);
+  for (const th of PUBLIC_THEMES) {
+    assert.ok(th.name && th.description, `${th.id} needs name+description`);
+    for (const scheme of ["dark", "light"]) {
+      const v = th.variants[scheme];
+      assert.ok(v, `${th.id} needs a ${scheme} variant`);
+      for (const k of ["bg", "surface", "text", "accent", "accent2"]) assert.match(v[k], /^#[0-9A-Fa-f]{6}$/);
+    }
+  }
+  for (const v of PUBLIC_THEME_VARIANTS) assert.ok(v.choice === `${v.themeId}:${v.scheme}`);
+});
+
+test("resolveThemeChoice: composites, bare ids, system mode, legacy and unknown values", async () => {
+  const { resolveThemeChoice, normalizeThemeChoice, isThemeChoice } = await import("../lib/themes.js");
+  assert.deepEqual(resolveThemeChoice("forest-intelligence"), { themeId: "forest-intelligence", scheme: "dark" });
+  assert.deepEqual(resolveThemeChoice("forest-intelligence:light"), { themeId: "forest-intelligence", scheme: "light" });
+  assert.deepEqual(resolveThemeChoice("ivory-academic"), { themeId: "ivory-academic", scheme: "light" });
+  assert.deepEqual(resolveThemeChoice("classic-zellij:dark"), { themeId: "classic-zellij", scheme: "dark" });
+  // System mode follows the OS within the chosen colorway; bare legacy
+  // "system" falls back to the default colorway.
+  assert.deepEqual(resolveThemeChoice("system", { prefersLight: true }), { themeId: "midnight-editorial", scheme: "light" });
+  assert.deepEqual(resolveThemeChoice("forest-intelligence:system", { prefersLight: false }), { themeId: "forest-intelligence", scheme: "dark" });
+  assert.deepEqual(resolveThemeChoice("light"), { themeId: "ivory-academic", scheme: "light" });
+  assert.deepEqual(resolveThemeChoice("dark"), { themeId: "midnight-editorial", scheme: "dark" });
+  assert.deepEqual(resolveThemeChoice("neon-glow"), { themeId: "midnight-editorial", scheme: "dark" });
+  assert.deepEqual(resolveThemeChoice(null, { fallback: "graphite-technology" }), { themeId: "graphite-technology", scheme: "dark" });
+  assert.deepEqual(resolveThemeChoice("bogus", { fallback: "also-bogus" }), { themeId: "midnight-editorial", scheme: "dark" });
+  assert.equal(normalizeThemeChoice("forest-intelligence"), "forest-intelligence:dark");
+  assert.equal(normalizeThemeChoice("system"), "midnight-editorial:system");
+  assert.equal(normalizeThemeChoice("classic-zellij:light"), "classic-zellij:light");
+  assert.ok(isThemeChoice("classic-zellij:light") && isThemeChoice("ivory-academic") && isThemeChoice("system"));
+  assert.ok(!isThemeChoice("classic-zellij:neon") && !isThemeChoice("neon-glow") && !isThemeChoice(null));
+});
+
+test("migration defaults profile.defaultTheme and keeps valid admin choices", () => {
+  const fresh = migrateContent({ ...v1Fixture(), profile: {} });
+  assert.equal(fresh.profile.defaultTheme, "midnight-editorial:dark");
+  const chosen = migrateContent({ ...v1Fixture(), profile: { defaultTheme: "forest-intelligence" } });
+  assert.equal(chosen.profile.defaultTheme, "forest-intelligence");
+  const composite = migrateContent({ ...v1Fixture(), profile: { defaultTheme: "classic-zellij:light" } });
+  assert.equal(composite.profile.defaultTheme, "classic-zellij:light");
+  const invalid = migrateContent({ ...v1Fixture(), profile: { defaultTheme: "solarized-neon" } });
+  assert.equal(invalid.profile.defaultTheme, "midnight-editorial:dark");
+});
+
+test("detailed validation reports the exact field path for theme and slug errors", async () => {
+  const { validateContentDetailed } = await import("../lib/schema.js");
+  assert.deepEqual(validateContentDetailed(bundled), []);
+  const bad = structuredClone(bundled);
+  bad.profile.defaultTheme = "not-a-theme";
+  bad.papers[0].slug = "Bad Slug!";
+  const issues = validateContentDetailed(bad);
+  assert.ok(issues.some((i) => i.path[0] === "profile" && i.path[1] === "defaultTheme"));
+  assert.ok(issues.some((i) => i.path[0] === "papers" && i.path[1] === 0 && i.path[2] === "slug"));
+  // Composite choices ("<colorway>:<mode>") are valid defaults too.
+  const okTheme = structuredClone(bundled);
+  okTheme.profile.defaultTheme = "classic-zellij:light";
+  assert.ok(!validateContentDetailed(okTheme).some((i) => i.path[0] === "profile" && i.path[1] === "defaultTheme"));
+});

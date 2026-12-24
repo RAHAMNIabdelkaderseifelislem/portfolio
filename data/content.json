@@ -2,11 +2,11 @@
   "profile": {
     "name": "AbdElKader Seif El Islem Rahmani",
     "shortName": "A.E.S. Rahmani",
-    "kicker": "AI Researcher · Lead AI Engineer · University Lecturer",
-    "headline": "I work at the intersection of artificial intelligence research, production software engineering, and higher education.",
-    "intro": "As a PhD researcher in Artificial Intelligence at the University of Naama — Salhi Ahmed, my research focuses on methods for building autonomous intelligent agents capable of improving their behavior through experience.",
-    "researchFocus": "Generative-AI methods for autonomous agents and self-improvement behavior, PhD in Computer Science (Artificial Intelligence), University Centre of Naama.",
-    "researchAreas": "Autonomous and self-improving agents, LLM systems, adaptive multi-agent systems, reliable AI architectures.",
+    "kicker": "AI Researcher & Engineer",
+    "headline": "Researching how intelligent systems improve. Building the systems that make it possible.",
+    "intro": "AI researcher and engineer exploring autonomous and self-improving agents while developing practical AI systems for real-world applications.",
+    "researchFocus": "Generative AI methods for autonomous agents and self-improvement behavior — PhD in Computer Science (Artificial Intelligence), University of Naama – Salhi Ahmed.",
+    "researchAreas": "Generative AI, agentic AI, self-improving agents, cognitive architectures, continual learning, catastrophic forgetting, knowledge retention, context recognition, meta-reflection, and the reliability and evaluation of intelligent agents.",
     "aboutParagraphs": [
       "I investigate self-improving LLM agents, adaptive strategies, memory and knowledge retention, stochastic optimization, symbolic reasoning, and multi-agent collaboration. My broader objective is to understand how intelligent systems can become more adaptive, persistent, and reliable over time.",
       "Alongside my academic research, I work as a Lead AI Engineer, developing and deploying AI-powered applications and production software systems. My engineering experience spans LLM-based applications, backend architecture, APIs, databases, deep learning, testing, containerization, and CI/CD. I value solutions that move beyond promising demonstrations toward practical systems with measurable outcomes, maintainable architectures, and dependable operation.",
@@ -15,24 +15,33 @@
       "I see research, engineering, and lecturing as complementary disciplines. Research helps me identify and investigate difficult problems. Engineering allows me to turn ideas into working systems. Lecturing challenges me to understand concepts deeply enough to explain them clearly.",
       "My direction is to contribute to the development of intelligent systems that do more than generate outputs: systems that learn from experience, adapt to change, preserve useful knowledge, and improve in a measurable and responsible way."
     ],
-    "researchRoot": "Intelligent agents"
+    "researchRoot": "Intelligent agents",
+    "defaultTheme": "midnight-editorial"
   },
   "stats": [
     {
       "value": "6",
-      "label": "Published papers"
+      "label": "Published papers",
+      "id": "published-papers-1",
+      "visibility": "public"
     },
     {
       "value": "7",
-      "label": "Lecturing assignments, 2025–2027"
+      "label": "Lecturing assignments, 2025–2027",
+      "id": "lecturing-assignments-2025-2027-2",
+      "visibility": "public"
     },
     {
       "value": "70+",
-      "label": "Production releases, Systelium"
+      "label": "Production releases, Systelium",
+      "id": "production-releases-systelium-3",
+      "visibility": "public"
     },
     {
       "value": "2",
-      "label": "Universities lecturing at"
+      "label": "Universities lecturing at",
+      "id": "universities-lecturing-at-4",
+      "visibility": "public"
     }
   ],
   "papers": [
@@ -51,7 +60,18 @@
         "survey",
         "self-improvement",
         "agent architectures"
-      ]
+      ],
+      "id": "architectural-patterns-for-self-improving-intelligent-agents-a-systematic",
+      "slug": "architectural-patterns-for-self-improving-intelligent-agents-a-systematic",
+      "visibility": "public",
+      "createdAt": "2026-12-24T09:05:53.576Z",
+      "updatedAt": "2026-12-24T09:05:53.576Z",
+      "status": "published",
+      "abstract": "",
+      "publisher": "",
+      "pdfUrl": "",
+      "relatedResearchProject": "",
+      "featured": true
     },
     {
       "title": "Retention-Augmented Voice Assistant: A Lightweight Architecture for Stateful Interaction with Comprehensive Evaluation and Privacy-Preserving Design",
@@ -68,7 +88,18 @@
         "memory",
         "voice assistants",
         "privacy"
-      ]
+      ],
+      "id": "retention-augmented-voice-assistant-a-lightweight-architecture-for-stateful",
+      "slug": "retention-augmented-voice-assistant-a-lightweight-architecture-for-stateful",
+      "visibility": "public",
+      "createdAt": "2026-12-24T09:05:53.576Z",
+      "updatedAt": "2026-12-24T09:05:53.576Z",
+      "status": "published",
+      "abstract": "",
+      "publisher": "",
+      "pdfUrl": "",
+      "relatedResearchProject": "",
+      "featured": true
     },
     {
       "title": "Characterizing Stochastic Self-Improvement in Autonomous LLM Agents: Mechanism Isolation and Boundary Condition Analysis",
@@ -84,7 +115,18 @@
       "tags": [
         "self-improvement",
         "LLM agents"
-      ]
+      ],
+      "id": "characterizing-stochastic-self-improvement-in-autonomous-llm-agents-mechanism",
+      "slug": "characterizing-stochastic-self-improvement-in-autonomous-llm-agents-mechanism",
+      "visibility": "public",
+      "createdAt": "2026-12-24T09:05:53.576Z",
+      "updatedAt": "2026-12-24T09:05:53.576Z",
+      "status": "published",
+      "abstract": "",
+      "publisher": "",
+      "pdfUrl": "",
+      "relatedResearchProject": "",
+      "featured": false
     },
     {
       "title": "MIND-META: A Monitoring-Based Adaptive Strategy for Non-Stationary Multi-Agent Collaboration",
@@ -101,7 +143,18 @@
         "multi-agent",
         "adaptation",
         "non-stationarity"
-      ]
+      ],
+      "id": "mind-meta-a-monitoring-based-adaptive-strategy-for-non-stationary-multi-agent",
+      "slug": "mind-meta-a-monitoring-based-adaptive-strategy-for-non-stationary-multi-agent",
+      "visibility": "public",
+      "createdAt": "2026-12-24T09:05:53.576Z",
+      "updatedAt": "2026-12-24T09:05:53.576Z",
+      "status": "published",
+      "abstract": "",
+      "publisher": "",
+      "pdfUrl": "",
+      "relatedResearchProject": "",
+      "featured": false
     },
     {
       "title": "Semantic Annotation of Arabic Text: A Pipeline-Centric Review",
@@ -118,7 +171,18 @@
         "Arabic NLP",
         "semantic annotation",
         "review"
-      ]
+      ],
+      "id": "semantic-annotation-of-arabic-text-a-pipeline-centric-review",
+      "slug": "semantic-annotation-of-arabic-text-a-pipeline-centric-review",
+      "visibility": "public",
+      "createdAt": "2026-12-24T09:05:53.576Z",
+      "updatedAt": "2026-12-24T09:05:53.576Z",
+      "status": "published",
+      "abstract": "",
+      "publisher": "",
+      "pdfUrl": "",
+      "relatedResearchProject": "",
+      "featured": false
     },
     {
       "title": "Arabic Dialect Identification on Social Media: A Review of Datasets, Models, and Emerging Trends",
@@ -135,25 +199,44 @@
         "Arabic NLP",
         "dialect identification",
         "review"
-      ]
+      ],
+      "id": "arabic-dialect-identification-on-social-media-a-review-of-datasets-models-and",
+      "slug": "arabic-dialect-identification-on-social-media-a-review-of-datasets-models-and",
+      "visibility": "public",
+      "createdAt": "2026-12-24T09:05:53.576Z",
+      "updatedAt": "2026-12-24T09:05:53.576Z",
+      "status": "published",
+      "abstract": "",
+      "publisher": "",
+      "pdfUrl": "",
+      "relatedResearchProject": "",
+      "featured": false
     }
   ],
   "evolution": [
     {
       "date": "Oct 2025 · book chapter",
-      "text": "Retention and stateful interaction: a lightweight voice-assistant architecture with privacy-preserving design."
+      "text": "Retention and stateful interaction: a lightweight voice-assistant architecture with privacy-preserving design.",
+      "id": "oct-2025-book-chapter-1",
+      "visibility": "public"
     },
     {
       "date": "Apr 2026 · NCMAI'26",
-      "text": "Mechanism: isolating stochastic self-improvement in LLM agents."
+      "text": "Mechanism: isolating stochastic self-improvement in LLM agents.",
+      "id": "apr-2026-ncmai26-2",
+      "visibility": "public"
     },
     {
       "date": "Sep 2026 · SN Computer Science",
-      "text": "Architectural analysis: a systematic survey of generative and cognitive self-improving agents."
+      "text": "Architectural analysis: a systematic survey of generative and cognitive self-improving agents.",
+      "id": "sep-2026-sn-computer-science-3",
+      "visibility": "public"
     },
     {
       "date": "Sep 2026 · NCIIT26",
-      "text": "Adaptation: monitoring-based strategy for non-stationary multi-agent collaboration, plus two co-authored Arabic NLP reviews."
+      "text": "Adaptation: monitoring-based strategy for non-stationary multi-agent collaboration, plus two co-authored Arabic NLP reviews.",
+      "id": "sep-2026-nciit26-4",
+      "visibility": "public"
     }
   ],
   "courses": [
@@ -170,7 +253,11 @@
         "TD"
       ],
       "status": "assigned",
-      "note": ""
+      "note": "",
+      "id": "applications-of-deep-learning-in-finance-2026-2027-1",
+      "visibility": "public",
+      "slug": "applications-of-deep-learning-in-finance-2026-2027",
+      "topics": []
     },
     {
       "year": "2026–2027",
@@ -187,7 +274,11 @@
         "Exam"
       ],
       "status": "assigned",
-      "note": ""
+      "note": "",
+      "id": "computer-architectures-2026-2027-2",
+      "visibility": "public",
+      "slug": "computer-architectures-2026-2027",
+      "topics": []
     },
     {
       "year": "2026–2027",
@@ -201,7 +292,11 @@
         "TP"
       ],
       "status": "pending",
-      "note": "Teaching load being finalized."
+      "note": "Lecturing load being finalized.",
+      "id": "introduction-to-ai-practical-work-2026-2027-3",
+      "visibility": "public",
+      "slug": "introduction-to-ai-practical-work-2026-2027",
+      "topics": []
     },
     {
       "year": "2025–2026",
@@ -215,7 +310,11 @@
         "Course"
       ],
       "status": "completed",
-      "note": ""
+      "note": "",
+      "id": "computer-tools-2025-2026-4",
+      "visibility": "public",
+      "slug": "computer-tools-2025-2026",
+      "topics": []
     },
     {
       "year": "2025–2026",
@@ -229,7 +328,11 @@
         "TP"
       ],
       "status": "completed",
-      "note": ""
+      "note": "",
+      "id": "language-theory-2025-2026-5",
+      "visibility": "public",
+      "slug": "language-theory-2025-2026",
+      "topics": []
     },
     {
       "year": "2025–2026",
@@ -243,7 +346,11 @@
         "TD"
       ],
       "status": "completed",
-      "note": ""
+      "note": "",
+      "id": "mathematical-logic-2025-2026-6",
+      "visibility": "public",
+      "slug": "mathematical-logic-2025-2026",
+      "topics": []
     },
     {
       "year": "2025–2026",
@@ -259,7 +366,11 @@
         "Exam"
       ],
       "status": "completed",
-      "note": ""
+      "note": "",
+      "id": "data-analysis-2025-2026-7",
+      "visibility": "public",
+      "slug": "data-analysis-2025-2026",
+      "topics": []
     }
   ],
   "experience": [
@@ -281,7 +392,11 @@
           "70+ production releases, 99.9% uptime, 70% less manual effort."
         ]
       ],
-      "footnote": "Sole technical owner, prototype to production."
+      "footnote": "Sole technical owner, prototype to production.",
+      "id": "systelium-1",
+      "visibility": "public",
+      "technologies": [],
+      "relatedProjects": []
     },
     {
       "org": "AgriTechly",
@@ -297,7 +412,11 @@
           "+15% model accuracy, −20% inference latency."
         ]
       ],
-      "footnote": ""
+      "footnote": "",
+      "id": "agritechly-2",
+      "visibility": "public",
+      "technologies": [],
+      "relatedProjects": []
     },
     {
       "org": "Independent consulting",
@@ -309,7 +428,11 @@
           "20+ client projects end-to-end. AI-focused since January 2023: LLM applications, RAG pipelines and agent systems."
         ]
       ],
-      "footnote": ""
+      "footnote": "",
+      "id": "independent-consulting-3",
+      "visibility": "public",
+      "technologies": [],
+      "relatedProjects": []
     }
   ],
   "capabilities": [
@@ -343,7 +466,7 @@
       "Independent Freelance Developer / AI Consultant — 01/2020–present"
     ],
     "education": [
-      "Ph.D. Computer Science | AI, University Centre of Naama",
+      "Ph.D. Computer Science | AI, University of Naama – Salhi Ahmed",
       "M.Sc. Computer Science, University of Saida",
       "B.Sc. Computer Science, University of Saida"
     ],
@@ -426,6 +549,543 @@
     {
       "label": "Multi-agent collaboration",
       "note": "MIND-META"
+    }
+  ],
+  "projects": [
+    {
+      "slug": "systelium-ai-platform",
+      "name": "Systelium AI Platform",
+      "category": "production",
+      "status": "in-production",
+      "visibility": "public",
+      "featured": true,
+      "description": "Production AI platform for a French client: enterprise document workflows on FastAPI, PostgreSQL, async processing and microservices, with Google Gemini integrated into production workflows. Sole technical owner from prototype to production.",
+      "problem": "Enterprise workflows with heavy manual document handling.",
+      "motivation": "Replace manual document handling with a dependable AI-assisted platform that survives real production use.",
+      "role": "Lead AI Engineer (freelance), sole technical owner",
+      "contributions": "Architecture and implementation end-to-end: backend (FastAPI, PostgreSQL), async processing, microservices, Docker deployment, CI/CD, and production Gemini integration.",
+      "architecture": "FastAPI services backed by PostgreSQL, asynchronous processing workers, containerised with Docker and shipped through CI/CD. Gemini is called inside production workflows behind the platform's own API boundary.",
+      "technologies": [
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "Docker",
+        "CI/CD",
+        "Google Gemini",
+        "Microservices"
+      ],
+      "results": "70+ production releases, 99.9% uptime on the platform, and around 70% less manual effort in the workflows it covers — the figures recorded for this engagement.",
+      "screenshots": [],
+      "diagrams": [],
+      "githubUrl": "",
+      "deploymentUrl": "",
+      "docsUrl": "",
+      "tags": [
+        "LLM applications",
+        "production AI",
+        "backend architecture"
+      ],
+      "nonDeployedException": "",
+      "id": "systelium-ai-platform",
+      "createdAt": "2026-12-24T09:05:53.576Z",
+      "updatedAt": "2026-12-24T09:05:53.576Z"
+    },
+    {
+      "slug": "agritechly-plant-disease-detection",
+      "name": "AgriTechly Plant Disease Detection",
+      "category": "production",
+      "status": "archived",
+      "visibility": "public",
+      "featured": false,
+      "description": "Deep-learning system for plant disease detection, carried through the full ML workflow: data preparation, training, evaluation, optimisation and deployment.",
+      "problem": "Detecting plant disease reliably enough to be useful in practice, not just in a notebook.",
+      "motivation": "A complete, measurable ML pipeline rather than a one-off model demo.",
+      "role": "Deep Learning Engineer",
+      "contributions": "End-to-end ML workflow: data prep, model training, evaluation, optimisation and deployment.",
+      "architecture": "Deep-learning models served after an evaluation and optimisation stage; exact serving stack not specified in the public record.",
+      "technologies": [
+        "Deep Learning",
+        "Python"
+      ],
+      "results": "Recorded outcomes for the engagement: +15% model accuracy and −20% inference latency against the earlier baseline.",
+      "screenshots": [],
+      "diagrams": [],
+      "githubUrl": "",
+      "deploymentUrl": "",
+      "docsUrl": "",
+      "tags": [
+        "deep learning",
+        "computer vision",
+        "ML systems"
+      ],
+      "nonDeployedException": "",
+      "id": "agritechly-plant-disease-detection",
+      "createdAt": "2026-12-24T09:05:53.576Z",
+      "updatedAt": "2026-12-24T09:05:53.576Z"
+    },
+    {
+      "slug": "retention-augmented-voice-assistant",
+      "name": "Retention-Augmented Voice Assistant (research architecture)",
+      "category": "research-implementation",
+      "status": "documented",
+      "visibility": "public",
+      "featured": true,
+      "description": "A lightweight architecture for stateful voice interaction with an evaluation protocol and a privacy-preserving design, published as a SPECOM 2025 book chapter. The architecture is documented in the publication; no public code repository is claimed here.",
+      "problem": "Voice assistants that forget context between interactions, and that trade privacy for retention.",
+      "motivation": "Retention and memory as first-class design concerns for conversational agents.",
+      "role": "Researcher (first author)",
+      "contributions": "Architecture design, evaluation protocol and privacy-preserving design, reported in the SPECOM chapter.",
+      "architecture": "A lightweight retention layer around a voice assistant, evaluated as a complete system rather than as isolated components.",
+      "technologies": [
+        "Voice interfaces",
+        "Memory / retention",
+        "Evaluation"
+      ],
+      "results": "Published and evaluated in: SPECOM 2025 (Springer Nature Switzerland), DOI 10.1007/978-3-032-07956-5_11.",
+      "screenshots": [],
+      "diagrams": [],
+      "githubUrl": "",
+      "deploymentUrl": "",
+      "docsUrl": "",
+      "tags": [
+        "memory",
+        "voice assistants",
+        "privacy"
+      ],
+      "nonDeployedException": "",
+      "id": "retention-augmented-voice-assistant",
+      "createdAt": "2026-12-24T09:05:53.576Z",
+      "updatedAt": "2026-12-24T09:05:53.576Z"
+    },
+    {
+      "slug": "rahmani-portfolio",
+      "name": "rahmani-portfolio (this site)",
+      "category": "open-source",
+      "status": "active",
+      "visibility": "public",
+      "featured": true,
+      "description": "This website: a Next.js research-and-engineering portfolio with a server-secured admin, Netlify Blobs persistence, versioned content schemas, structured publications, projects, certificates, lecturing and a Markdown blog.",
+      "problem": "One place that represents research, engineering, lecturing and credentials with the same rigour — and that can be maintained without a deploy for every edit.",
+      "motivation": "The portfolio is itself an engineering artefact: typed content models, migrations, secure sessions, backups and tests.",
+      "role": "Author and maintainer",
+      "contributions": "Full redesign and implementation: information architecture, editorial design system, content migrations, authentication, admin workspace, SEO, CI and tests.",
+      "architecture": "Next.js 15 (App Router) on Netlify. Content lives in versioned JSON documents in Netlify Blobs; a single administrator signs in server-side (HttpOnly session cookie). Public pages read only published, visible records.",
+      "technologies": [
+        "Next.js 15",
+        "React 19",
+        "JavaScript",
+        "Netlify Blobs",
+        "Zod"
+      ],
+      "results": "Live at aekrahmani.netlify.app; this repository carries the source, CI workflows and the test suite.",
+      "screenshots": [],
+      "diagrams": [],
+      "githubUrl": "https://github.com/RAHAMNIabdelkaderseifelislem/portfolio",
+      "deploymentUrl": "https://aekrahmani.netlify.app",
+      "docsUrl": "",
+      "tags": [
+        "Next.js",
+        "open source",
+        "this site"
+      ],
+      "nonDeployedException": "",
+      "id": "rahmani-portfolio",
+      "createdAt": "2026-12-24T09:05:53.576Z",
+      "updatedAt": "2026-12-24T09:05:53.576Z"
+    },
+    {
+      "id": "papersift",
+      "slug": "papersift",
+      "name": "PaperSift",
+      "category": "open-source",
+      "status": "active",
+      "visibility": "public",
+      "featured": true,
+      "description": "Open-source, LLM-powered research assistant that discovers, ranks and organizes academic papers against a described research project. Built at the start of a PhD for literature triage and used to select the papers behind a published systematic survey. Pre-release/alpha; core CLI, multi-provider support, two-stage ranking and caching implemented.",
+      "problem": "Starting a literature review means reading hundreds of abstracts to find the few papers worth your time.",
+      "motivation": "Automate the first triage pass of a systematic review with project-aware relevance scoring instead of keyword fatigue.",
+      "role": "Author and maintainer",
+      "contributions": "Design and implementation: academic search integration, structured relevance scoring against a project description, multi-provider LLM support (OpenAI-compatible, Gemini, Ollama per repository topics), two-stage ranking and caching.",
+      "architecture": "Python CLI that combines academic search (arXiv among sources) with LLM-based relevance assessment: papers are scored against the user's research project, ranked in two stages, and cached for reuse.",
+      "technologies": [
+        "Python",
+        "LLMs",
+        "Gemini",
+        "Ollama",
+        "OpenAI-compatible APIs",
+        "arXiv"
+      ],
+      "results": "Used in practice to select the corpus for a published systematic survey (SN Computer Science). MIT-licensed; first PyPI release planned by the author (v0.1.0).",
+      "screenshots": [],
+      "diagrams": [],
+      "githubUrl": "https://github.com/RAHAMNIabdelkaderseifelislem/papersift",
+      "deploymentUrl": "",
+      "docsUrl": "https://github.com/RAHAMNIabdelkaderseifelislem/papersift#readme",
+      "tags": [
+        "research tools",
+        "LLM applications",
+        "literature review",
+        "open source"
+      ],
+      "nonDeployedException": "Open-source repository (pre-release CLI); no public deployment — code, features and usage are documented on GitHub.",
+      "createdAt": "2026-12-24T09:45:04.957Z",
+      "updatedAt": "2026-12-24T09:45:04.957Z"
+    },
+    {
+      "id": "neuroforge",
+      "slug": "neuroforge",
+      "name": "NeuroForge",
+      "category": "open-source",
+      "status": "active",
+      "visibility": "public",
+      "featured": false,
+      "description": "Drag-and-drop tool for building and training neural networks (beta): data preprocessing for CSV/Excel, interactive visualizations, and model architecture design with PyTorch and Streamlit, including GPU acceleration when available.",
+      "problem": "Assembling a first deep-learning experiment — loading data, inspecting it, wiring layers — is most of the work and hides the modelling itself.",
+      "motivation": "An approachable visual front-end over a standard PyTorch workflow for learning and prototyping.",
+      "role": "Author",
+      "contributions": "Implementation of the Streamlit interface: data upload/preprocessing and preview, automated histograms and interactive plots (Plotly), drag-and-drop network builder over PyTorch Linear/Conv2d layers with CUDA support.",
+      "architecture": "Streamlit application backed by PyTorch; pandas/NumPy for data handling, Plotly for visualization, optional CUDA acceleration for training.",
+      "technologies": [
+        "Python",
+        "PyTorch",
+        "Streamlit",
+        "pandas",
+        "NumPy",
+        "Plotly",
+        "CUDA"
+      ],
+      "results": "Published beta on GitHub (interface and core builder implemented; documented as beta by the author).",
+      "screenshots": [],
+      "diagrams": [],
+      "githubUrl": "https://github.com/RAHAMNIabdelkaderseifelislem/NeuroForge",
+      "deploymentUrl": "",
+      "docsUrl": "https://github.com/RAHAMNIabdelkaderseifelislem/NeuroForge#readme",
+      "tags": [
+        "deep learning",
+        "ML tooling",
+        "PyTorch",
+        "open source"
+      ],
+      "nonDeployedException": "Open-source repository (beta, run locally); no public deployment is recorded — see the repository README.",
+      "createdAt": "2026-12-24T09:45:04.957Z",
+      "updatedAt": "2026-12-24T09:45:04.957Z"
+    },
+    {
+      "id": "architectural-patterns-supplementary-materials",
+      "slug": "architectural-patterns-supplementary-materials",
+      "name": "Architectural Patterns for Self-Improving Intelligent Agents — Supplementary Materials",
+      "category": "research-implementation",
+      "status": "documented",
+      "visibility": "public",
+      "featured": false,
+      "description": "Supplementary materials for the SN Computer Science survey: selected papers, extracted framework attributes, evaluation criteria, the PRISMA screening trail, exact database search strings, full reference metadata, and independent reimplementations — published for a transparent, reproducible record of the survey methodology.",
+      "problem": "Surveys are hard to audit: which papers, which attributes, which criteria, and what was screened out?",
+      "motivation": "Reproducibility: expose the dataset and method artifacts behind the survey's claims.",
+      "role": "Author (survey first author)",
+      "contributions": "Screening logs, search strings, extracted attributes for the core frameworks, evaluation criteria and reference metadata, plus independent reimplementations referenced by the paper.",
+      "architecture": "CSV dataset artifacts (framework attributes, evaluation criteria, PRISMA log, search strings, references with DOI/arXiv IDs) with Python reimplementations, organized exactly as the paper's methodology describes.",
+      "technologies": [
+        "Python",
+        "Systematic review methodology",
+        "PRISMA",
+        "Research data"
+      ],
+      "results": "Companion repository to the published survey (DOI 10.1007/s42979-026-05333-6).",
+      "screenshots": [],
+      "diagrams": [],
+      "githubUrl": "https://github.com/RAHAMNIabdelkaderseifelislem/Architectural_Patterns_for_Self-Improving_Intelligent_Agents",
+      "deploymentUrl": "",
+      "docsUrl": "https://github.com/RAHAMNIabdelkaderseifelislem/Architectural_Patterns_for_Self-Improving_Intelligent_Agents#readme",
+      "tags": [
+        "self-improvement",
+        "systematic survey",
+        "reproducibility",
+        "research data"
+      ],
+      "nonDeployedException": "",
+      "createdAt": "2026-12-24T09:45:04.957Z",
+      "updatedAt": "2026-12-24T09:45:04.957Z"
+    },
+    {
+      "id": "hacker-news-relevance",
+      "slug": "hacker-news-relevance",
+      "name": "Hacker News Relevance API",
+      "category": "open-source",
+      "status": "active",
+      "visibility": "public",
+      "featured": false,
+      "description": "API that ranks the top 500 Hacker News front-page stories by relevance to a user-submitted bio. FastAPI backend with spaCy, React frontend — a small, complete relevance-ranking system from ingestion to ranked UI.",
+      "problem": "Front pages are chronological, not personal: ranking 500 stories against who you are is a relevance problem.",
+      "motivation": "A compact end-to-end exercise in API design, NLP relevance scoring and a deployed full-stack shape.",
+      "role": "Author",
+      "contributions": "FastAPI backend (story ingestion via requests, spaCy-based relevance scoring) and the React frontend; deployment documented in the repository (backend on Render, frontend on Vercel).",
+      "architecture": "FastAPI service ranks ingested Hacker News stories against a submitted bio using spaCy; the React/Tailwind frontend consumes the ranking API.",
+      "technologies": [
+        "FastAPI",
+        "Python",
+        "spaCy",
+        "React",
+        "Tailwind CSS"
+      ],
+      "results": "Public deployment recorded in the repository: hacker-news-relevance.vercel.app.",
+      "screenshots": [],
+      "diagrams": [],
+      "githubUrl": "https://github.com/RAHAMNIabdelkaderseifelislem/hacker-news-relevance",
+      "deploymentUrl": "https://hacker-news-relevance.vercel.app",
+      "docsUrl": "https://github.com/RAHAMNIabdelkaderseifelislem/hacker-news-relevance#readme",
+      "tags": [
+        "FastAPI",
+        "relevance ranking",
+        "NLP",
+        "open source"
+      ],
+      "nonDeployedException": "",
+      "createdAt": "2026-12-24T09:45:04.957Z",
+      "updatedAt": "2026-12-24T09:45:04.957Z"
+    }
+  ],
+  "researchProjects": [
+    {
+      "slug": "self-improving-agents",
+      "title": "Self-Improving Intelligent Agents",
+      "summary": "How generative and cognitive architectures let LLM agents improve their own behaviour through experience — and where the mechanisms break down.",
+      "description": "The core thread of the PhD: architectural patterns for self-improving agents (systematic survey, SN Computer Science), the stochastic mechanisms underneath self-improvement (NCMAI'26), and the boundary conditions where improvement stalls or reverses. The questions are mechanistic, not metaphorical: what exactly changes, what is retained, and what is forgotten?",
+      "status": "active",
+      "featured": true,
+      "visibility": "public",
+      "themes": [
+        "self-improvement",
+        "LLM agents",
+        "cognitive architectures",
+        "meta-reflection"
+      ],
+      "relatedPublications": [
+        "architectural-patterns-for-self-improving-intelligent-agents-a-systematic",
+        "characterizing-stochastic-self-improvement-in-autonomous-llm-agents-mechanism"
+      ],
+      "id": "self-improving-agents",
+      "createdAt": "2026-12-24T09:05:53.576Z",
+      "updatedAt": "2026-12-24T09:05:53.576Z"
+    },
+    {
+      "slug": "retention-and-memory",
+      "title": "Retention, Memory and Knowledge Persistence",
+      "summary": "Stateful interaction without amnesia: lightweight retention architectures, evaluated as whole systems with privacy as a design constraint.",
+      "description": "Retention-augmented interaction (SPECOM 2025) treats memory as an architectural component with costs: what to keep, what to forget, and what must never be stored. This connects directly to continual learning and catastrophic forgetting in the wider programme.",
+      "status": "active",
+      "featured": false,
+      "visibility": "public",
+      "themes": [
+        "memory",
+        "retention",
+        "continual learning",
+        "privacy"
+      ],
+      "relatedPublications": [
+        "retention-augmented-voice-assistant-a-lightweight-architecture-for-stateful"
+      ],
+      "id": "retention-and-memory",
+      "createdAt": "2026-12-24T09:05:53.576Z",
+      "updatedAt": "2026-12-24T09:05:53.576Z"
+    },
+    {
+      "slug": "adaptive-multi-agent-collaboration",
+      "title": "Adaptive Multi-Agent Collaboration in Non-Stationary Settings",
+      "summary": "Monitoring-based adaptation (MIND-META) for teams of agents whose environment — and each other — keep changing.",
+      "description": "When the environment is non-stationary, fixed collaboration strategies decay. MIND-META monitors collaboration health and adapts strategy accordingly. Two co-authored Arabic NLP reviews (NCIIT26) run in parallel as part of the local research community's agenda.",
+      "status": "active",
+      "featured": false,
+      "visibility": "public",
+      "themes": [
+        "multi-agent systems",
+        "adaptation",
+        "non-stationarity",
+        "monitoring"
+      ],
+      "relatedPublications": [
+        "mind-meta-a-monitoring-based-adaptive-strategy-for-non-stationary-multi-agent",
+        "semantic-annotation-of-arabic-text-a-pipeline-centric-review",
+        "arabic-dialect-identification-on-social-media-a-review-of-datasets-models-and"
+      ],
+      "id": "adaptive-multi-agent-collaboration",
+      "createdAt": "2026-12-24T09:05:53.576Z",
+      "updatedAt": "2026-12-24T09:05:53.576Z"
+    }
+  ],
+  "articles": [
+    {
+      "slug": "research-meets-engineering",
+      "title": "Research asks what agents can become; engineering finds out what survives",
+      "excerpt": "Inside a working week split between a PhD on self-improving agents and production AI systems — and why each side keeps the other honest.",
+      "category": "engineering-stories",
+      "status": "published",
+      "visibility": "public",
+      "featured": true,
+      "author": "AbdElKader Seif El Islem Rahmani",
+      "publishedAt": "2026-10-05",
+      "updatedAt": "2026-10-05",
+      "tags": [
+        "research",
+        "engineering",
+        "AI agents",
+        "production ML"
+      ],
+      "relatedProjects": [
+        "systelium-ai-platform"
+      ],
+      "relatedPublications": [
+        "architectural-patterns-for-self-improving-intelligent-agents-a-systematic",
+        "characterizing-stochastic-self-improvement-in-autonomous-llm-agents-mechanism"
+      ],
+      "references": [
+        "Architectural Patterns for Self-Improving Intelligent Agents — SN Computer Science. DOI: 10.1007/s42979-026-05333-6",
+        "Characterizing Stochastic Self-Improvement in Autonomous LLM Agents — NCMAI'26, Ouargla."
+      ],
+      "content": "Research asks what intelligent agents can become. Engineering finds out what survives contact with production. I work on both sides of that sentence, and the friction between them is where most of the learning happens.\n\n## Two different questions\n\nIn the lab, the question is mechanistic: *what changes* when an agent improves, what is retained, what is forgotten, and under which conditions does self-improvement stall or quietly reverse? My survey work on architectural patterns for self-improving agents, and the mechanism analysis presented at NCMAI'26, are attempts to make those questions precise enough to be wrong.\n\nIn production — 70+ releases on a FastAPI and PostgreSQL platform serving a French client — the question is blunter: does it still work at 3 a.m., can it be rolled back, and what did it cost to run? Uptime, latency and release discipline are not bureaucracy; they are an evaluation protocol applied to a whole system.\n\n## What each side teaches the other\n\n- **Production teaches evaluation.** A model that scores well once is a demo. A system evaluated continuously, under drift and load, is evidence.\n- **Research teaches humility about mechanisms.** \"The agent learned\" is not an explanation. Which component changed, through what signal, at what retention cost?\n- **Both teach documentation.** A result you cannot reconstruct — a run, a release, a lecture — does not compound.\n\n> Research helps me identify and investigate difficult problems. Engineering allows me to turn ideas into working systems. Lecturing challenges me to understand concepts deeply enough to explain them clearly.\n\n## The loop I actually work in\n\nResearch → architecture → implementation → experiment → deployment → improvement. The loop is unfashionable as a diagram and unavoidable as a practice. The sections of this site follow it: [research](/research), [engineering](/engineering), and the [publications](/publications) that come out of it.",
+      "id": "research-meets-engineering",
+      "createdAt": "2026-12-24T09:05:53.576Z",
+      "readingTime": 2
+    },
+    {
+      "slug": "notes-on-self-improving-agents",
+      "title": "Notes on self-improving agents: memory, adaptation, evaluation",
+      "excerpt": "A short map of one research programme: retention, stochastic self-improvement, and monitoring-based adaptation — and how they relate.",
+      "category": "research-notes",
+      "status": "published",
+      "visibility": "public",
+      "featured": false,
+      "author": "AbdElKader Seif El Islem Rahmani",
+      "publishedAt": "2026-11-12",
+      "updatedAt": "2026-11-12",
+      "tags": [
+        "self-improvement",
+        "memory",
+        "multi-agent systems",
+        "adaptation"
+      ],
+      "relatedProjects": [
+        "retention-augmented-voice-assistant"
+      ],
+      "relatedPublications": [
+        "architectural-patterns-for-self-improving-intelligent-agents-a-systematic",
+        "retention-augmented-voice-assistant-a-lightweight-architecture-for-stateful",
+        "mind-meta-a-monitoring-based-adaptive-strategy-for-non-stationary-multi-agent"
+      ],
+      "references": [
+        "Architectural Patterns for Self-Improving Intelligent Agents — SN Computer Science. DOI: 10.1007/s42979-026-05333-6",
+        "Retention-Augmented Voice Assistant — SPECOM 2025, Springer Nature Switzerland. DOI: 10.1007/978-3-032-07956-5_11",
+        "MIND-META — NCIIT26, University of Saida."
+      ],
+      "content": "Three threads, one programme: can an intelligent system become *measurably* better through experience, without silently losing what it knew?\n\n## Memory is a cost, not a feature\n\nRetention-augmented design starts from the uncomfortable observation that remembering everything is neither possible nor desirable. The SPECOM 2025 voice-assistant architecture treats retention as an explicit, evaluated component — including what the design refuses to store, on privacy grounds.\n\n## Self-improvement has boundary conditions\n\nIsolating the stochastic mechanisms behind self-improvement in LLM agents (NCMAI'26) is a way of asking where the improvement story stops being true: which gains survive a change of context, and which were noise wearing a lab coat? The systematic survey in SN Computer Science maps the architectural patterns the field has proposed, so the boundary questions can be asked against the whole landscape rather than one system.\n\n## Adaptation needs monitoring\n\nIn multi-agent collaboration under non-stationarity, MIND-META's premise is that strategy should follow monitored health, not habit. Adaptation without monitoring is just drift with better marketing.\n\nThe through-line is evaluation: retention, improvement and adaptation are claims only when something measured them. That is the thread from [the publications](/publications) to the [research programme](/research) behind them.",
+      "id": "notes-on-self-improving-agents",
+      "createdAt": "2026-12-24T09:05:53.576Z",
+      "readingTime": 1
+    },
+    {
+      "slug": "shipping-llm-systems-lessons",
+      "title": "Shipping LLM systems: lessons from 70+ production releases",
+      "excerpt": "What production agentic and RAG systems on FastAPI, PostgreSQL, Docker and CI/CD actually demand — beyond the demo.",
+      "category": "engineering-stories",
+      "status": "published",
+      "visibility": "public",
+      "featured": false,
+      "author": "AbdElKader Seif El Islem Rahmani",
+      "publishedAt": "2026-12-01",
+      "updatedAt": "2026-12-01",
+      "tags": [
+        "LLM systems",
+        "FastAPI",
+        "CI/CD",
+        "production"
+      ],
+      "relatedProjects": [
+        "systelium-ai-platform"
+      ],
+      "relatedPublications": [],
+      "references": [],
+      "content": "A working LLM feature and a production LLM system are different species. Somewhere between the prototype and release number seventy, the second one teaches you things the first one never mentions.\n\n## The unglamorous list\n\n- **Structured outputs, or it did not happen.** Downstream code cannot consume vibes; schemas, validation and failure modes come first.\n- **Async boundaries are architecture.** Document-heavy workflows need queues and backpressure, not longer timeouts.\n- **CI/CD is an evaluation harness.** Every release that ships is a hypothesis tested against production; make rolling back boring.\n- **Observability before cleverness.** If you cannot see what the model saw, you cannot improve what it does.\n\n## Context, honestly\n\nThe numbers attached to this work — 70+ production releases and 99.9% platform uptime for the Systelium engagement — describe that platform and period. They are not a promise about every system, and treating them as one would be exactly the kind of unmeasured claim research trains you to refuse.\n\nThe engineering record lives on the [engineering page](/engineering); the research questions it feeds are on the [research page](/research).",
+      "id": "shipping-llm-systems-lessons",
+      "createdAt": "2026-12-24T09:05:53.576Z",
+      "readingTime": 1
+    }
+  ],
+  "schemaVersion": 2,
+  "skills": [
+    [
+      "Agents / AI",
+      "Agentic AI, LLMs, RAG, embeddings, multi-agent systems, evaluation, tool use, structured outputs"
+    ],
+    [
+      "Backend",
+      "Python, FastAPI, Node.js, TypeScript, JavaScript, PostgreSQL"
+    ],
+    [
+      "Infrastructure",
+      "Docker, CI/CD, GitHub Actions"
+    ],
+    [
+      "ML tooling",
+      "PyTorch, TensorFlow, Hugging Face, LangChain, LangSmith, W&B"
+    ],
+    [
+      "Governance",
+      "ISO/IEC 42001 Lead Implementer training, AI risk and lifecycle management"
+    ]
+  ],
+  "certificates": [
+    {
+      "id": "iso-iec-42001-lead-implementer-certificate-pecb",
+      "slug": "iso-iec-42001-lead-implementer-certificate-pecb",
+      "title": "ISO/IEC 42001 Lead Implementer Certificate, PECB",
+      "issuer": "PECB",
+      "issueDate": "",
+      "expirationDate": "",
+      "credentialId": "",
+      "verificationUrl": "",
+      "image": "",
+      "pdf": "",
+      "description": "",
+      "category": "governance",
+      "featured": true,
+      "visibility": "public",
+      "createdAt": "2026-12-24T09:05:53.722Z",
+      "updatedAt": "2026-12-24T09:05:53.722Z"
+    },
+    {
+      "id": "huawei-seeds-for-the-future-2024",
+      "slug": "huawei-seeds-for-the-future-2024",
+      "title": "Huawei Seeds for the Future 2024",
+      "issuer": "Huawei",
+      "issueDate": "2024",
+      "expirationDate": "",
+      "credentialId": "",
+      "verificationUrl": "",
+      "image": "",
+      "pdf": "",
+      "description": "",
+      "category": "other",
+      "featured": false,
+      "visibility": "public",
+      "createdAt": "2026-12-24T09:05:53.722Z",
+      "updatedAt": "2026-12-24T09:05:53.722Z"
+    },
+    {
+      "id": "2-hackathon-2nd-place",
+      "slug": "2-hackathon-2nd-place",
+      "title": "2× Hackathon 2nd place",
+      "issuer": "",
+      "issueDate": "",
+      "expirationDate": "",
+      "credentialId": "",
+      "verificationUrl": "",
+      "image": "",
+      "pdf": "",
+      "description": "",
+      "category": "other",
+      "featured": false,
+      "visibility": "public",
+      "createdAt": "2026-12-24T09:05:53.722Z",
+      "updatedAt": "2026-12-24T09:05:53.722Z"
     }
   ]
 }

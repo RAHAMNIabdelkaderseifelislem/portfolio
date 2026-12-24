@@ -1,302 +1,289 @@
 "use client";
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Field, TupleList, ObjList } from "../../components/admin/fields";
+import { BLANK, FIELDS, TITLE } from "../../components/admin/defs";
+import { BlogPanel, FilesPanel, MediaPanel, BackupsPanel } from "../../components/admin/panels";
+import { RahmaniMark } from "../../components/Brand";
+import { PUBLIC_THEME_VARIANTS, normalizeThemeChoice } from "../../lib/themes";
+import "./admin.css"; // admin-only styles (kept out of the public CSS bundle)
 
-/* ---------- what a new entry looks like ---------- */
-const BLANK = {
-  stats: { value: "", label: "" },
-  papers: { title: "", authors: "", venue: "", type: "Conference paper", year: "", month: "", pages: "", doi: "", isbn: "", url: "", tags: [] },
-  courses: { year: "", semester: "1st semester", title: "", level: "", institution: "", department: "", scope: "", parts: [], status: "assigned", note: "", materialsUrl: "" },
-  experience: { org: "", role: "", period: "", lines: [["Problem", ""], ["System", ""], ["Result", ""]], footnote: "" },
-  evolution: { date: "", text: "" },
-  researchMap: { label: "", note: "" }
-};
+/* ---------- admin workspace (server-session authenticated) ----------
+   The password is sent once to POST /api/auth/login; afterwards the browser
+   holds only an HttpOnly session cookie. No credential is stored client-side.
 
-/* ---------- which inputs each kind of entry has ---------- */
-const FIELDS = {
-  stats: [["value", "Value (e.g. 70+)"], ["label", "Label"]],
-  papers: [
-    ["title", "Title (never reword)", "area"], ["authors", "Authors", "area"], ["venue", "Venue / publisher"],
-    ["type", "Type"], ["year", "Year"], ["month", "Month (01-12)"], ["pages", "Pages"], ["doi", "DOI (without https://doi.org/)"],
-    ["isbn", "ISBN"], ["url", "Other link (https://…)"], ["tags", "Tags (comma separated)", "list"]
-  ],
-  courses: [
-    ["year", "Academic year (e.g. 2026–2027)"], ["semester", "Semester"], ["title", "Course title"], ["level", "Level / specialty"],
-    ["institution", "University"], ["department", "Department / faculty"], ["scope", "Scope (e.g. Full module, TD only)"],
-    ["parts", "Parts (comma separated: Course, TD, TP, Exam)", "list"],
-    ["status", "Status", "select", ["completed", "assigned", "pending"]], ["note", "Note (optional)"],
-    ["materialsUrl", "Coursework materials (Drive link, optional)"]
-  ],
-  experience: [
-    ["org", "Organization"], ["role", "Role"], ["period", "Period and place (e.g. 06/2025 – present · Remote)"],
-    ["lines", "Details", "tuples", { labels: ["Label", "Text"], noun: "detail" }], ["footnote", "Footnote (optional)"]
-  ],
-  evolution: [["date", "Date and venue (e.g. Sep 2026 · SN Computer Science)"], ["text", "What happened", "area"]],
-  researchMap: [["label", "Branch"], ["note", "Short note (papers, topics)"]]
-};
+   Layout: grouped sidebar (collapsible, mobile drawer) + topbar + content
+   column. The shell carries its own admin token set with an optional admin
+   light/dark mode, so the public visitor theme never restyles this tool. */
 
-const TITLE = {
-  stats: (s) => `${s.value} — ${s.label}`,
-  papers: (p) => `${p.year} · ${p.title}`,
-  courses: (x) => `${x.year} ${x.semester} · ${x.title}`,
-  experience: (e) => `${e.org} — ${e.role}`,
-  evolution: (e) => `${e.date}`,
-  researchMap: (m) => m.label
-};
-
-const moveIn = (arr, i, d) => {
-  const j = i + d; if (j < 0 || j >= arr.length) return arr;
-  const n = [...arr]; [n[i], n[j]] = [n[j], n[i]]; return n;
-};
-
-/* ---------- inputs ---------- */
-function Field({ def, value, onChange }) {
-  const [key, label, kind, extra] = def;
-  const id = useId();
-  if (kind === "tuples") return (<div><p className="sub">{label}</p><TupleList items={value || []} onChange={onChange} {...extra} /></div>);
-  if (kind === "strings") return (<div><p className="sub">{label}</p><StringList items={value || []} onChange={onChange} {...extra} /></div>);
-  const common = { id, value: kind === "list" ? (value || []).join(", ") : value ?? "" };
-  return (
-    <div>
-      <label htmlFor={id}>{label}</label>
-      {kind === "area" ? (
-        <textarea {...common} onChange={(e) => onChange(e.target.value)} />
-      ) : kind === "select" ? (
-        <select {...common} onChange={(e) => onChange(e.target.value)}>{extra.map((o) => <option key={o}>{o}</option>)}</select>
-      ) : (
-        <input {...common} onChange={(e) => onChange(kind === "list" ? e.target.value.split(",").map((s) => s.trim()).filter(Boolean) : e.target.value)} />
-      )}
-    </div>
-  );
-}
-
-function RowButtons({ i, items, onChange }) {
-  return (
-    <>
-      <button className="btn" aria-label="Move up" onClick={() => onChange(moveIn(items, i, -1))}>↑</button>
-      <button className="btn" aria-label="Move down" onClick={() => onChange(moveIn(items, i, 1))}>↓</button>
-      <button className="btn d" aria-label="Remove" onClick={() => onChange(items.filter((_, j) => j !== i))}>✕</button>
-    </>
-  );
-}
-
-// list of plain strings (certifications, CV lines, about paragraphs)
-function StringList({ items, onChange, noun = "item", area = false }) {
-  return (
-    <div>
-      {items.map((t, i) => (
-        <div className="srow" key={i}>
-          {area ? <textarea aria-label={noun} value={t} onChange={(e) => onChange(items.map((x, j) => (j === i ? e.target.value : x)))} />
-                : <input aria-label={noun} value={t} onChange={(e) => onChange(items.map((x, j) => (j === i ? e.target.value : x)))} />}
-          <RowButtons i={i} items={items} onChange={onChange} />
-        </div>
-      ))}
-      <div className="row"><button className="btn" onClick={() => onChange([...items, ""])}>+ Add {noun}</button></div>
-    </div>
-  );
-}
-
-// list of small records like [label, text] or [name, url, description]
-function TupleList({ items, onChange, labels, noun = "row", area = true }) {
-  const upd = (i, j, v) => onChange(items.map((t, a) => (a === i ? labels.map((_, b) => (b === j ? v : t[b] ?? "")) : t)));
-  return (
-    <div>
-      {items.map((t, i) => (
-        <div className="tuple" key={i}>
-          <div className="g2">
-            {labels.map((l, j) => {
-              const last = j === labels.length - 1 && area;
-              return (
-                <div key={j} style={last && labels.length > 2 ? { gridColumn: "1 / -1" } : undefined}>
-                  <Field def={[String(j), l, last ? "area" : "text"]} value={t[j]} onChange={(v) => upd(i, j, v)} />
-                </div>
-              );
-            })}
-          </div>
-          <div className="row"><RowButtons i={i} items={items} onChange={onChange} /></div>
-        </div>
-      ))}
-      <div className="row"><button className="btn" onClick={() => onChange([...items, labels.map(() => "")])}>+ Add {noun}</button></div>
-    </div>
-  );
-}
-
-// list of full entries (papers, courses, experience ...)
-function ObjList({ kind, items, onChange }) {
-  const upd = (i, k, v) => onChange(items.map((it, j) => (j === i ? { ...it, [k]: v } : it)));
-  return (
-    <div>
-      <div className="row"><button className="btn p" onClick={() => onChange([structuredClone(BLANK[kind]), ...items])}>+ Add new (at top)</button></div>
-      {items.map((it, i) => (
-        <details key={i}>
-          <summary>{TITLE[kind](it) || "(untitled)"}</summary>
-          <div className="g2">
-            {FIELDS[kind].map((d) => (
-              <div key={d[0]} style={d[2] === "area" || d[2] === "tuples" ? { gridColumn: "1 / -1" } : undefined}>
-                <Field def={d} value={it[d[0]]} onChange={(v) => upd(i, d[0], v)} />
-              </div>
-            ))}
-          </div>
-          <div className="row">
-            <RowButtons i={i} items={items} onChange={onChange} />
-          </div>
-        </details>
-      ))}
-    </div>
-  );
-}
-
-function resizeImage(file, max = 1000) {
-  return createImageBitmap(file).then((bmp) => {
-    const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
-    const cv = document.createElement("canvas");
-    cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
-    cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
-    return new Promise((res, rej) => cv.toBlob((b) => (b ? res(b) : rej(new Error("toBlob"))), "image/jpeg", 0.88));
-  });
-}
-
-function FilesPanel({ c, pw, reload, setMsg }) {
-  const [busy, setBusy] = useState(false);
-  const photo = c.assets?.photo;
-  const cv = c.assets?.cv;
-  const when = (m) => new Date(m.updated).toLocaleString();
-
-  async function send(kind, body, type, name) {
-    setBusy(true); setMsg(null);
-    try {
-      const r = await fetch(`/api/asset/${kind}`, { method: "PUT", headers: { "x-admin-password": pw, "Content-Type": type, "x-filename": name || "" }, body });
-      const j = await r.json().catch(() => ({}));
-      if (r.ok) { await reload(); setMsg({ t: kind === "photo" ? "Photo updated." : "Resume updated." }); }
-      else setMsg({ e: true, t: j.error || "Upload failed." });
-    } catch { setMsg({ e: true, t: "Upload failed. Check your connection." }); }
-    setBusy(false);
-  }
-  async function remove(kind) {
-    if (!confirm("Remove the uploaded file and go back to the default?")) return;
-    setBusy(true); setMsg(null);
-    const r = await fetch(`/api/asset/${kind}`, { method: "DELETE", headers: { "x-admin-password": pw } });
-    const j = await r.json().catch(() => ({}));
-    if (r.ok) { await reload(); setMsg({ t: "Removed." }); } else setMsg({ e: true, t: j.error || "Could not remove." });
-    setBusy(false);
-  }
-  async function pickPhoto(e) {
-    const f = e.target.files?.[0]; e.target.value = "";
-    if (!f) return;
-    if (!f.type.startsWith("image/")) return setMsg({ e: true, t: "Choose an image file (JPG, PNG or WebP)." });
-    try { await send("photo", await resizeImage(f), "image/jpeg"); }
-    catch { setMsg({ e: true, t: "This browser could not read that image. Try a JPG or PNG." }); }
-  }
-  async function pickCv(e) {
-    const f = e.target.files?.[0]; e.target.value = "";
-    if (!f) return;
-    if (!/\.pdf$/i.test(f.name)) return setMsg({ e: true, t: "The resume must be a PDF." });
-    if (f.size > 4.5 * 1024 * 1024) return setMsg({ e: true, t: "PDF is over 4.5 MB. Compress it and try again." });
-    await send("cv", f, "application/pdf", f.name);
-  }
-
-  return (
-    <div className="g2">
-      <div className="filebox">
-        <h3>Photo</h3>
-        <div className="ph" style={{ margin: "12px 0" }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={photo ? `/api/asset/photo?v=${photo.updated}` : "/photo.jpg"} alt="Current portrait" onError={(e) => (e.currentTarget.style.display = "none")} />
-          <span>No photo</span>
-        </div>
-        <p className="meta">{photo ? `Uploaded ${when(photo)}` : "Nothing uploaded. The site uses public/photo.jpg if it exists."}</p>
-        <label htmlFor="photo-in">Choose JPG, PNG or WebP (resized to 1000 px in your browser)</label>
-        <input id="photo-in" type="file" accept="image/*" onChange={pickPhoto} disabled={busy} />
-        {photo && <div className="row"><button className="btn d" onClick={() => remove("photo")} disabled={busy}>Remove uploaded photo</button></div>}
-      </div>
-      <div className="filebox">
-        <h3>Resume (PDF)</h3>
-        <p className="meta" style={{ margin: "12px 0" }}>
-          {cv ? <>Uploaded {when(cv)} · {(cv.size / 1024).toFixed(0)} KB · <a href={`/api/asset/cv?v=${cv.updated}`} target="_blank" rel="noreferrer">Open</a></> : "Nothing uploaded. The site links to the PDF in public/ named in data/content.json."}
-        </p>
-        <label htmlFor="cv-in">Choose a PDF, 4.5 MB maximum</label>
-        <input id="cv-in" type="file" accept="application/pdf,.pdf" onChange={pickCv} disabled={busy} />
-        {cv && <div className="row"><button className="btn d" onClick={() => remove("cv")} disabled={busy}>Remove uploaded resume</button></div>}
-      </div>
-    </div>
-  );
-}
-
-
-const TABS = [
-  ["overview", "Overview"], ["stats", "Stats"], ["papers", "Papers"], ["courses", "Courses"], ["experience", "Experience"],
-  ["cv", "CV lists"], ["skills", "Skills"], ["research", "Research"], ["text", "Headline & about"], ["contact", "Contact"],
-  ["files", "Photo & resume"], ["raw", "Raw JSON"]
+const NAV_GROUPS = [
+  ["Dashboard", [["overview", "Overview"], ["stats", "Statistics"]]],
+  ["Content", [
+    ["profile", "Profile"], ["papers", "Publications"], ["researchProjects", "Research Projects"],
+    ["projects", "Engineering Projects"], ["experience", "Experience"], ["certificates", "Certifications"],
+    ["blog", "Blog"], ["courses", "Lecturing"], ["skills", "Skills"], ["timeline", "Timeline"], ["contact", "Contact"],
+  ]],
+  ["Configuration", [["cv", "CV & Documents"], ["media", "Media Library"], ["seo", "SEO"], ["appearance", "Appearance"]]],
+  ["System", [["backups", "Backups & Revisions"], ["raw", "Advanced JSON"], ["security", "Security / Session"]]],
 ];
+const SECTION_META = {
+  overview: ["Overview", "What is on the site right now, computed from the records themselves. Click a card or a recent item to edit it."],
+  stats: ["Statistics", "The numbers shown in the homepage statistics strip. Publication and lecturing counts can be synced from your lists."],
+  profile: ["Profile", "Identity, headline and the paragraphs behind the homepage."],
+  papers: ["Publications", "Status is honest by record: published / accepted / in-press / preprint / submitted / in-progress. Slugs must be unique. “Hidden” removes a record from every public page and the sitemap."],
+  researchProjects: ["Research Projects", "The research programme entries shown on the Research page."],
+  projects: ["Engineering Projects", "Public open-source projects need a GitHub URL and a deployment URL to save — or an explicit non-deployed exception reason. Never invent links; confidential work stays describable by architecture and results alone."],
+  experience: ["Experience", "Roles and engagements, in display order (use the ↑ ↓ buttons to reorder)."],
+  certificates: ["Certifications", "Credentials, with per-certificate media managed in Media Library."],
+  blog: ["Blog", "Articles. Drafts are never public; publishing requires a title, content and a publication date (enforced at Save)."],
+  courses: ["Lecturing", "University lecturing assignments, grouped by year and semester on the public page."],
+  skills: ["Skills", "Capability areas with their skill lists."],
+  timeline: ["Timeline", "The research map centre and the research-evolution timeline."],
+  contact: ["Contact", "Public contact addresses, profile links and complementary service buttons."],
+  cv: ["CV & Documents", "CV text blocks plus the uploaded portrait and résumé PDF."],
+  media: ["Media Library", "Uploaded images and PDFs, validated server-side by content, never by file name."],
+  seo: ["SEO", "Search and sharing behaviour is generated from these records; the fields below override the homepage title/description only."],
+  appearance: ["Appearance", "The five public themes. Choose the default for first-time visitors; returning visitors keep the theme they picked themselves. This panel does not change the admin appearance."],
+  backups: ["Backups & Revisions", "Named snapshots plus the automatic revision taken before every save."],
+  raw: ["Advanced JSON", "The whole site as JSON (schema v2). Apply validates on Save; Import reads a file."],
+  security: ["Security / Session", "How this workspace is authenticated and what the server currently holds."],
+};
 const DRAFT = "adm-draft";
-const strip = (c) => { const { assets, ...rest } = c; return rest; }; // eslint-disable-line no-unused-vars
+const ADMIN_MODE_KEY = "admin-appearance";
+const strip = (c) => { const { assets, ...rest } = c || {}; return rest; };
+const adminFetch = (url, init = {}) =>
+  fetch(url, { ...init, headers: { "x-admin-request": "1", ...(init.headers || {}) } });
 
 export default function Admin() {
-  const [pw, setPw] = useState("");
+  const [checking, setChecking] = useState(true);
   const [authed, setAuthed] = useState(false);
+  const [password, setPassword] = useState("");
   const [c, setC] = useState(null);
   const [tab, setTab] = useState("overview");
   const [msg, setMsg] = useState(null);
+  const [issues, setIssues] = useState([]);
   const [raw, setRaw] = useState("");
   const [dirty, setDirty] = useState(false);
   const [draft, setDraft] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [closedGroups, setClosedGroups] = useState({});
+  const [adminMode, setAdminMode] = useState("dark");
+  useEffect(() => {
+    try {
+      const m = localStorage.getItem(ADMIN_MODE_KEY);
+      if (m === "light" || m === "dark") setAdminMode(m);
+    } catch { /* default dark */ }
+  }, []);
+  const [sessionInfo, setSessionInfo] = useState(null);
+  const [activity, setActivity] = useState(null);
   const dirtyRef = useRef(false);
   dirtyRef.current = dirty;
 
-  useEffect(() => {
-    const saved = sessionStorage.getItem("adm");
-    if (saved) login(saved);
-    const warn = (e) => { if (dirtyRef.current) { e.preventDefault(); e.returnValue = ""; } };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-    // eslint-disable-next-line
+  const toggleAdminMode = () => {
+    setAdminMode((m) => {
+      const next = m === "dark" ? "light" : "dark";
+      try { localStorage.setItem(ADMIN_MODE_KEY, next); } catch { /* ignore */ }
+      return next;
+    });
+  };
+
+  const loadContent = useCallback(async () => {
+    const r = await fetch("/api/content", { cache: "no-store" });
+    if (!r.ok) throw new Error("Could not load content.");
+    const data = await r.json();
+    if (Array.isArray(data.capabilities)) data.skills = data.capabilities;
+    if (!data.seo || typeof data.seo !== "object") data.seo = {};
+    setC(data);
+    return data;
   }, []);
 
-  // keep unsaved work in this browser so a refresh or crash never loses it
-  useEffect(() => { if (dirty && c) localStorage.setItem(DRAFT, JSON.stringify(strip(c))); }, [dirty, c]);
+  const loadSessionInfo = useCallback(async () => {
+    try {
+      const s = await (await fetch("/api/auth/session", { cache: "no-store" })).json();
+      setSessionInfo(s);
+    } catch { setSessionInfo(null); }
+  }, []);
 
-  async function login(p) {
+  const loadActivity = useCallback(async () => {
+    try {
+      const r = await fetch("/api/backups", { cache: "no-store" });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) {
+        const all = [...(j.backups || []), ...(j.revisions || [])]
+          .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")))
+          .slice(0, 4);
+        setActivity(all);
+      }
+    } catch { /* activity panel simply stays empty */ }
+  }, []);
+
+  // Session check on mount: the HttpOnly cookie decides, never stored JS state.
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const s = await (await fetch("/api/auth/session", { cache: "no-store" })).json().catch(() => ({ ok: false }));
+        if (s.ok && alive) {
+          await loadContent();
+          try { const d = localStorage.getItem(DRAFT); if (d) setDraft(JSON.parse(d)); } catch { /* ignore */ }
+          setAuthed(true);
+          loadSessionInfo();
+        }
+      } catch { /* stay logged out */ }
+      if (alive) setChecking(false);
+    })();
+    const warn = (e) => { if (dirtyRef.current) { e.preventDefault(); e.returnValue = ""; } };
+    window.addEventListener("beforeunload", warn);
+    return () => { alive = false; window.removeEventListener("beforeunload", warn); };
+  }, [loadContent, loadSessionInfo]);
+
+  useEffect(() => { if (authed && tab === "overview") loadActivity(); }, [authed, tab, loadActivity]);
+  useEffect(() => { if (authed && tab === "security") loadSessionInfo(); }, [authed, tab, loadSessionInfo]);
+
+  // Keep unsaved work in this browser so a refresh or crash never loses it.
+  useEffect(() => { if (dirty && c) { try { localStorage.setItem(DRAFT, JSON.stringify(strip(c))); } catch { /* quota */ } } }, [dirty, c]);
+
+  async function login() {
     setMsg(null);
-    const r = await fetch("/api/content", { method: "POST", headers: { "x-admin-password": p } });
-    if (!r.ok) { setMsg({ e: true, t: (await r.json()).error || "Login failed." }); sessionStorage.removeItem("adm"); return; }
-    sessionStorage.setItem("adm", p); setPw(p);
-    setC(await (await fetch("/api/content", { cache: "no-store" })).json());
-    try { const d = localStorage.getItem(DRAFT); if (d) setDraft(JSON.parse(d)); } catch {}
-    setAuthed(true);
+    try {
+      const r = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { setMsg({ e: true, t: j.error || "Login failed." }); return; }
+      setPassword("");
+      await loadContent();
+      try { const d = localStorage.getItem(DRAFT); if (d) setDraft(JSON.parse(d)); } catch { /* ignore */ }
+      setAuthed(true);
+      loadSessionInfo();
+      setMsg({ t: "Signed in." });
+    } catch { setMsg({ e: true, t: "Could not reach the server. Is the site deployed?" }); }
+  }
+
+  async function logout() {
+    if (dirty && !confirm("You have unsaved changes. Sign out anyway? (They remain as a local draft.)")) return;
+    await adminFetch("/api/auth/logout", { method: "POST" }).catch(() => null);
+    localStorage.removeItem(DRAFT);
+    setAuthed(false); setC(null); setDirty(false); setDraft(null); setIssues([]);
   }
 
   const set = (k) => (v) => { setC((p) => ({ ...p, [k]: v })); setDirty(true); };
   const setIn = (k, sub) => (v) => { setC((p) => ({ ...p, [k]: { ...(p[k] || {}), [sub]: v } })); setDirty(true); };
 
   async function save(obj = c) {
-    setMsg(null);
-    const r = await fetch("/api/content", { method: "PUT", headers: { "x-admin-password": pw, "Content-Type": "application/json" }, body: JSON.stringify(strip(obj)) });
-    const j = await r.json();
-    if (r.ok) { setDirty(false); localStorage.removeItem(DRAFT); setMsg({ t: "Saved. The public site shows the change on next load." }); }
-    else setMsg({ e: true, t: j.error || "Save failed." });
+    setSaving(true); setMsg(null);
+    try {
+      const r = await adminFetch("/api/content", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(strip(obj)) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) {
+        setDirty(false);
+        setIssues([]);
+        try { localStorage.removeItem(DRAFT); } catch { /* ignore */ }
+        setMsg({ t: "Saved. The public site reflects the change on next load." });
+        await loadContent().catch(() => null);
+      } else if (j.issues?.length) {
+        setIssues(j.issues);
+        setMsg({ e: true, t: `Could not save — ${j.issues.length} problem${j.issues.length === 1 ? "" : "s"} to fix (shown next to the fields).` });
+      } else if (j.errors?.length) setMsg({ e: true, t: `Could not save — ${j.errors.join(" ")}` });
+      else setMsg({ e: true, t: j.error || "Save failed." });
+    } catch { setMsg({ e: true, t: "Save failed. Check your connection." }); }
+    setSaving(false);
   }
+
+  async function discardChanges() {
+    if (!dirty) return;
+    if (!confirm("Discard all unsaved edits and reload the saved content? A local draft copy also exists — it will be removed.")) return;
+    try { localStorage.removeItem(DRAFT); } catch { /* ignore */ }
+    setDraft(null);
+    setIssues([]);
+    await loadContent().catch(() => null);
+    setDirty(false);
+    setMsg({ t: "Unsaved edits discarded. Showing the saved content." });
+  }
+
   function exportJson() {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(strip(c), null, 2)], { type: "application/json" }));
     a.download = "content.json"; a.click();
+    URL.revokeObjectURL(a.href);
   }
-  function applyRaw() {
-    try { setC((p) => ({ ...JSON.parse(raw), assets: p.assets })); setDirty(true); setMsg({ t: "JSON applied. Press Save to publish." }); }
-    catch { setMsg({ e: true, t: "That is not valid JSON." }); }
+  function applyRaw(parsed) {
+    setC((p) => ({ ...parsed, assets: p.assets, seo: parsed.seo || p.seo || {} }));
+    setDirty(true);
+    setMsg({ t: "Applied. Press Save to publish (validation runs on save)." });
+  }
+  async function importFile(e) {
+    const f = e.target.files?.[0]; e.target.value = "";
+    if (!f) return;
+    try { applyRaw(JSON.parse(await f.text())); }
+    catch { setMsg({ e: true, t: "That file is not valid JSON." }); }
   }
   function syncStats() {
-    const next = c.stats.map((s) => /paper/i.test(s.label) ? { ...s, value: String(c.papers.length) } : /teaching|course/i.test(s.label) ? { ...s, value: String(c.courses.length) } : s);
-    set("stats")(next); setMsg({ t: "Updated the paper and teaching counts from your lists. Press Save to publish." });
+    const next = (c.stats || []).map((s) =>
+      /paper|publication/i.test(s.label) ? { ...s, value: String((c.papers || []).length) }
+      : /lecturing|teaching|course/i.test(s.label) ? { ...s, value: String((c.courses || []).length) }
+      : s);
+    set("stats")(next);
+    setMsg({ t: "Updated the publication and lecturing counts from your lists. Press Save to publish." });
+  }
+  async function reloadAssets() {
+    const data = await loadContent().catch(() => null);
+    if (data) setC((prev) => ({ ...prev, assets: data.assets }));
+  }
+
+  function goTab(k) {
+    setTab(k);
+    setSidebarOpen(false);
+    if (k === "raw") setRaw(JSON.stringify(strip(c), null, 2));
+  }
+
+  // Field-level validation errors from the last failed save.
+  const colIssues = (kind) => (issues || [])
+    .filter((i) => i.path?.[0] === kind && typeof i.path[1] === "number")
+    .map((i) => ({ index: i.path[1], field: String(i.path[2] || ""), message: i.message }));
+  const ferr = (obj, field) => (issues || []).find((i) => i.path?.[0] === obj && i.path?.[1] === field)?.message;
+
+  const shellProps = { className: "ad-shell", "data-admin-mode": adminMode, suppressHydrationWarning: true };
+
+  if (checking) {
+    return (
+      <div {...shellProps}>
+        <div className="ad-login"><p className="meta" role="status">Checking session…</p></div>
+      </div>
+    );
   }
 
   if (!authed) {
     return (
-      <div className="ad">
-        <h1>Admin</h1>
-        <p className="mute">Enter the admin password set in Netlify (ADMIN_PASSWORD).</p>
-        <label htmlFor="pw">Password</label>
-        <input id="pw" type="password" value={pw} onChange={(e) => setPw(e.target.value)} onKeyDown={(e) => e.key === "Enter" && login(pw)} autoComplete="current-password" />
-        <div className="row"><button className="btn p" onClick={() => login(pw)}>Sign in</button></div>
-        {msg && <div className={`msg ${msg.e ? "e" : "s"}`}>{msg.t}</div>}
+      <div {...shellProps}>
+        <div className="ad-login">
+          <div className="login-wrap">
+            <div className="login-card">
+              <p className="annotation" style={{ marginBottom: 10 }}>Admin workspace</p>
+              <h1 style={{ fontSize: "1.7rem" }}>Sign in</h1>
+              <p className="mute" style={{ fontSize: 15, marginTop: 8 }}>
+                Server-side authentication: your password is checked on the server and exchanged for an
+                HttpOnly session cookie. Nothing credential-bearing is stored in this browser.
+              </p>
+              <label htmlFor="pw">Password</label>
+              <input
+                id="pw" type="password" value={password} autoComplete="current-password" autoFocus
+                onChange={(e) => setPassword(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && password && login()}
+              />
+              <div className="row">
+                <button type="button" className="btn p" onClick={login} disabled={!password}>Sign in</button>
+                <button type="button" className="btn" onClick={toggleAdminMode} aria-pressed={adminMode === "light"}>
+                  Admin appearance: {adminMode === "dark" ? "Dark" : "Light"}
+                </button>
+              </div>
+              {msg && <div className={`msg ${msg.e ? "e" : "s"}`} role="alert">{msg.t}</div>}
+              <p className="kbd-hint">Requires ADMIN_PASSWORD on the server. Maps to /api/auth/login.</p>
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
@@ -304,113 +291,443 @@ export default function Admin() {
   const cv = c.cv || {};
   const ct = c.contact || {};
   const pr = c.profile || {};
-  const counts = [
-    ["papers", c.papers.length, "Papers"], ["courses", c.courses.length, "Courses"], ["experience", c.experience.length, "Experience"],
-    ["cv", (cv.certifications || []).length, "Certifications"], ["skills", (c.capabilities || []).length, "Skill areas"],
-    ["research", (c.evolution || []).length, "Timeline entries"], ["stats", c.stats.length, "Stats"], ["contact", (ct.links || []).length, "Profile links"]
+  const seo = c.seo || {};
+  const coll = (k) => (Array.isArray(c[k]) ? c[k] : []);
+  const publishedPapers = coll("papers").filter((p) => !p.status || p.status === "published").length;
+  const draftArticles = coll("articles").filter((a) => (a.status || "draft") === "draft");
+  const statCards = [
+    ["papers", coll("papers").length, "Publications", `${publishedPapers} published`],
+    ["researchProjects", coll("researchProjects").length, "Research projects", "Research programme"],
+    ["projects", coll("projects").length, "Engineering projects", `${coll("projects").filter((p) => p.category === "open-source").length} open source`],
+    ["blog", coll("articles").length, "Articles", `${coll("articles").length - draftArticles.length} published · ${draftArticles.length} draft${draftArticles.length === 1 ? "" : "s"}`],
+    ["courses", coll("courses").length, "Lecturing assignments", `${new Set(coll("courses").map((x) => x.institution).filter(Boolean)).size} institutions`],
+    ["certificates", coll("certificates").length, "Certifications", "Credentials on record"],
+    ["experience", coll("experience").length, "Experience records", "Roles & engagements"],
+    ["skills", coll("capabilities").length, "Skill areas", "Capability groups"],
   ];
+  const recentPool = [
+    ...coll("papers").map((x) => ({ tab: "papers", label: x.title || x.slug, when: x.updatedAt || x.createdAt })),
+    ...coll("projects").map((x) => ({ tab: "projects", label: x.name || x.slug, when: x.updatedAt || x.createdAt })),
+    ...coll("articles").map((x) => ({ tab: "blog", label: x.title || x.slug, when: x.updatedAt || x.createdAt })),
+    ...coll("researchProjects").map((x) => ({ tab: "researchProjects", label: x.title || x.slug, when: x.updatedAt || x.createdAt })),
+    ...coll("certificates").map((x) => ({ tab: "certificates", label: x.title || x.slug, when: x.updatedAt || x.createdAt })),
+    ...coll("experience").map((x) => ({ tab: "experience", label: x.role ? `${x.role} — ${x.org || ""}` : x.org, when: x.updatedAt || x.createdAt })),
+    ...coll("courses").map((x) => ({ tab: "courses", label: x.title || x.slug, when: x.updatedAt || x.createdAt })),
+  ].filter((x) => x.label && x.when && !Number.isNaN(Date.parse(x.when)))
+    .sort((a, b) => Date.parse(b.when) - Date.parse(a.when)).slice(0, 6);
+  const attention = [
+    ...draftArticles.map((a) => ({ tab: "blog", text: `Draft article: “${a.title || "(untitled)"}” is not public yet.` })),
+    ...coll("papers").filter((p) => p.status && p.status !== "published").slice(0, 3)
+      .map((p) => ({ tab: "papers", text: `Publication not yet published: “${p.title || p.slug}” (${p.status}).` })),
+    ...coll("projects").filter((p) => p.category === "open-source" && (p.visibility ?? "public") === "public" && !String(p.nonDeployedException || "").trim() && (!p.githubUrl || !p.deploymentUrl))
+      .map((p) => ({ tab: "projects", text: `Open-source project missing links: “${p.name || p.slug}”.` })),
+  ];
+  const hiddenCount = ["papers", "projects", "articles", "certificates", "researchProjects", "courses", "experience"]
+    .reduce((n, k) => n + coll(k).filter((x) => x.visibility === "hidden").length, 0);
+  if (hiddenCount > 0) attention.push({ tab: "overview", text: `${hiddenCount} hidden record${hiddenCount === 1 ? "" : "s"} excluded from the public site.` });
+  const completeness = [
+    ["Full name", Boolean(pr.name)],
+    ["Headline", Boolean(pr.headline)],
+    ["Intro statement", Boolean(pr.intro)],
+    ["Research areas", Boolean(pr.researchAreas)],
+    ["About paragraphs", (pr.aboutParagraphs || []).length > 0],
+    ["Portrait (uploaded or bundled)", Boolean(c.assets?.photo)],
+    ["Contact email", Boolean(ct.academicEmail || ct.professionalEmail)],
+    ["At least one publication", coll("papers").length > 0],
+    ["At least one project", coll("projects").length > 0],
+  ];
+  const completenessPct = Math.round((completeness.filter(([, ok]) => ok).length / completeness.length) * 100);
+  const defaultChoice = normalizeThemeChoice(pr.defaultTheme);
+
+  const projectOptions = (c.projects || []).map((x) => ({ slug: x.slug, label: x.name || x.slug, sub: [x.category, x.visibility === "hidden" ? "hidden" : ""].filter(Boolean).join(" · ") }));
+  const paperOptions = (c.papers || []).map((x) => ({ slug: x.slug, label: x.title || x.slug, sub: [x.year, x.status, x.visibility === "hidden" ? "hidden" : ""].filter(Boolean).join(" · ") }));
+  const objList = (kind, noun) => (
+    <ObjList kind={kind} noun={noun} items={c[kind] || []} onChange={set(kind)} blank={BLANK[kind]} fields={FIELDS[kind]} titleOf={TITLE[kind]} errors={colIssues(kind)} linkOptions={{ relatedProjects: projectOptions, relatedPublications: paperOptions }} />
+  );
+
+  const setDefaultTheme = (choice) => {
+    setIn("profile", "defaultTheme")(choice);
+    const v = PUBLIC_THEME_VARIANTS.find((x) => x.choice === choice);
+    setMsg({ t: `${v?.name || choice} will be the default theme for first-time visitors once you press Save. Visitors with their own saved choice keep theirs, and the admin appearance is unaffected.` });
+  };
+
+  const [metaTitle, metaDesc] = SECTION_META[tab] || ["Admin", ""];
 
   return (
-    <div className="ad">
-      <h1>Portfolio dashboard</h1>
-      <p className="mute">Edit anything, then press Save. <a href="/" target="_blank" rel="noreferrer">Open site</a></p>
-      {draft && (
-        <div className="msg">
-          Unsaved edits from an earlier session were found in this browser.{" "}
-          <button className="btn" onClick={() => { setC((p) => ({ ...draft, assets: p.assets })); setDirty(true); setDraft(null); }}>Restore</button>{" "}
-          <button className="btn" onClick={() => { localStorage.removeItem(DRAFT); setDraft(null); }}>Discard</button>
-        </div>
-      )}
-      <div className="tabs" role="tablist">
-        {TABS.map(([k, l]) => (
-          <button key={k} role="tab" aria-selected={tab === k} onClick={() => { setTab(k); if (k === "raw") setRaw(JSON.stringify(strip(c), null, 2)); }}>{l}</button>
-        ))}
-      </div>
-      {msg && <div className={`msg ${msg.e ? "e" : "s"}`}>{msg.t}</div>}
-
-      {tab === "overview" && (
-        <div>
-          <p className="mute">What is on your site right now. Click a card to edit it. New paper, course, job or certificate? Open its tab, add it, press Save.</p>
-          <div className="grid">{counts.map(([k, n, l]) => (<button key={l} className="ovc" onClick={() => setTab(k)}><b>{n}</b>{l}</button>))}</div>
-        </div>
-      )}
-      {tab === "stats" && (
-        <div>
-          <div className="row"><button className="btn" onClick={syncStats}>Set paper and teaching counts from my lists</button></div>
-          <ObjList kind="stats" items={c.stats} onChange={set("stats")} />
-        </div>
-      )}
-      {tab === "papers" && <ObjList kind="papers" items={c.papers} onChange={set("papers")} />}
-      {tab === "courses" && <ObjList kind="courses" items={c.courses} onChange={set("courses")} />}
-      {tab === "experience" && <ObjList kind="experience" items={c.experience} onChange={set("experience")} />}
-      {tab === "cv" && (
-        <div>
-          <Field def={["h", "CV headline"]} value={cv.headline} onChange={setIn("cv", "headline")} />
-          <Field def={["e", "Experience lines", "strings", { noun: "line" }]} value={cv.experience} onChange={setIn("cv", "experience")} />
-          <Field def={["d", "Education", "strings", { noun: "degree" }]} value={cv.education} onChange={setIn("cv", "education")} />
-          <Field def={["c", "Certifications & achievements", "strings", { noun: "certification" }]} value={cv.certifications} onChange={setIn("cv", "certifications")} />
-          <Field def={["f", "Fallback PDF file name in public/ (only used if no resume is uploaded)"]} value={cv.file} onChange={setIn("cv", "file")} />
-        </div>
-      )}
-      {tab === "skills" && <TupleList items={c.capabilities || []} onChange={set("capabilities")} labels={["Area", "Skills (comma separated text)"]} noun="skill area" />}
-      {tab === "research" && (
-        <div>
-          <Field def={["a", "Research focus", "area"]} value={pr.researchFocus} onChange={setIn("profile", "researchFocus")} />
-          <Field def={["b", "Research areas", "area"]} value={pr.researchAreas} onChange={setIn("profile", "researchAreas")} />
-          <p className="sub">Research map</p>
-          <Field def={["r", "Center of the map"]} value={pr.researchRoot} onChange={setIn("profile", "researchRoot")} />
-          <ObjList kind="researchMap" items={c.researchMap || []} onChange={set("researchMap")} />
-          <p className="sub">Research evolution (timeline)</p>
-          <ObjList kind="evolution" items={c.evolution || []} onChange={set("evolution")} />
-        </div>
-      )}
-      {tab === "text" && (
-        <div>
-          <div className="g2">
-            <Field def={["n", "Full name"]} value={pr.name} onChange={setIn("profile", "name")} />
-            <Field def={["s", "Short name (navigation bar)"]} value={pr.shortName} onChange={setIn("profile", "shortName")} />
+    <div {...shellProps}>
+      <div className="ad-layout">
+        {sidebarOpen && <button type="button" className="ad-scrim" aria-label="Close navigation" onClick={() => setSidebarOpen(false)} />}
+        <aside className={`ad-sidebar${sidebarOpen ? " open" : ""}`} id="ad-sidebar" aria-label="Admin navigation">
+          <div className="ad-side-brand">
+            <span style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <RahmaniMark variant="plain" decorative className="mark" />
+              <span className="ad-side-title">ADMIN</span>
+            </span>
+            <span className="ad-side-sub">RAHMANI portfolio<br />content workspace</span>
           </div>
-          <Field def={["k", "Line above the headline"]} value={pr.kicker} onChange={setIn("profile", "kicker")} />
-          <Field def={["h", "Headline", "area"]} value={pr.headline} onChange={setIn("profile", "headline")} />
-          <Field def={["i", "Intro", "area"]} value={pr.intro} onChange={setIn("profile", "intro")} />
-          <Field def={["p", "About paragraphs", "strings", { noun: "paragraph", area: true }]} value={pr.aboutParagraphs} onChange={setIn("profile", "aboutParagraphs")} />
-        </div>
-      )}
-      {tab === "contact" && (
-        <div>
-          <div className="g2">
-            <Field def={["a", "Academic email"]} value={ct.academicEmail} onChange={setIn("contact", "academicEmail")} />
-            <Field def={["p", "Professional email"]} value={ct.professionalEmail} onChange={setIn("contact", "professionalEmail")} />
-            <Field def={["w", "WhatsApp number (digits, with country code)"]} value={ct.whatsapp} onChange={setIn("contact", "whatsapp")} />
-          </div>
-          <p className="sub">Profile links</p>
-          <TupleList items={ct.links || []} onChange={setIn("contact", "links")} labels={["Name", "URL (https://…)", "Short description"]} noun="link" />
-          <p className="sub">WhatsApp buttons</p>
-          <TupleList items={ct.services || []} onChange={setIn("contact", "services")} labels={["Button text", "Phrase in the message (…interested in your service: X)"]} noun="button" area={false} />
-        </div>
-      )}
-      {tab === "files" && (
-        <FilesPanel c={c} pw={pw} setMsg={setMsg}
-          reload={async () => { const n = await (await fetch("/api/content", { cache: "no-store" })).json(); setC((prev) => ({ ...prev, assets: n.assets })); }} />
-      )}
-      {tab === "raw" && (
-        <div>
-          <p className="mute">Advanced: the whole site as JSON.</p>
-          <textarea style={{ minHeight: 420, fontFamily: "var(--mono)", fontSize: 13 }} value={raw} onChange={(e) => setRaw(e.target.value)} aria-label="Raw JSON" />
-          <div className="row"><button className="btn" onClick={applyRaw}>Apply JSON</button></div>
-        </div>
-      )}
+          {NAV_GROUPS.map(([group, items]) => {
+            const closed = Boolean(closedGroups[group]);
+            return (
+              <div className="ad-nav-group" key={group}>
+                <button
+                  type="button"
+                  className="ad-nav-group-head"
+                  aria-expanded={!closed}
+                  onClick={() => setClosedGroups((p) => ({ ...p, [group]: !p[group] }))}
+                >
+                  <span>{group}</span>
+                  <span aria-hidden="true">{closed ? "▸" : "▾"}</span>
+                </button>
+                {!closed && (
+                  <div className="ad-nav-items">
+                    {items.map(([k, l]) => (
+                      <button
+                        key={k}
+                        type="button"
+                        className="ad-nav-item"
+                        aria-current={tab === k ? "page" : undefined}
+                        onClick={() => goTab(k)}
+                      >
+                        {l}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </aside>
 
-      <div className="bar">
-        <button className="btn p" onClick={() => save()}>Save{dirty ? " *" : ""}</button>
-        <button className="btn" onClick={exportJson}>Export JSON</button>
-        <button className="btn d" onClick={async () => {
-          if (!confirm("Discard all admin edits and return to the built-in data?")) return;
-          const r = await fetch("/api/content", { method: "DELETE", headers: { "x-admin-password": pw } });
-          if (r.ok) { setC(await (await fetch("/api/content", { cache: "no-store" })).json()); setDirty(false); localStorage.removeItem(DRAFT); setMsg({ t: "Reset to built-in data." }); }
-          else setMsg({ e: true, t: (await r.json()).error });
-        }}>Reset to built-in</button>
-        <button className="btn" onClick={() => { sessionStorage.removeItem("adm"); location.reload(); }}>Sign out</button>
+        <div className="ad-main">
+          <header className="ad-topbar">
+            <button
+              type="button"
+              className="ad-menu-btn"
+              aria-expanded={sidebarOpen}
+              aria-controls="ad-sidebar"
+              onClick={() => setSidebarOpen((v) => !v)}
+            >
+              {sidebarOpen ? "Close menu" : "Menu"}
+            </button>
+            <div>
+              <h1>Portfolio dashboard</h1>
+              <p className="meta" style={{ margin: 0 }}>Edit anything, then press Save. <a href="/" target="_blank" rel="noreferrer">Open site ↗</a></p>
+            </div>
+            <span className="spacer" />
+            <span className={`ad-save-state${dirty ? " dirty" : ""}`} role="status">
+              <span className="dot" aria-hidden="true" />
+              {saving ? "Saving…" : dirty ? "Unsaved changes" : "All saved"}
+            </span>
+            <button type="button" className="btn" onClick={toggleAdminMode} aria-pressed={adminMode === "light"}>
+              Admin: {adminMode === "dark" ? "Dark" : "Light"}
+            </button>
+            <button type="button" className="btn" onClick={logout}>Sign out</button>
+          </header>
+
+          <main className="ad-content" id="ad-content">
+            {draft && (
+              <div className="msg" role="status">
+                Unsaved edits from an earlier session were found in this browser.{" "}
+                <button type="button" className="btn" onClick={() => { setC((p) => ({ ...draft, assets: p.assets })); setDirty(true); setDraft(null); }}>Restore draft</button>{" "}
+                <button type="button" className="btn d" onClick={() => { localStorage.removeItem(DRAFT); setDraft(null); }}>Discard draft</button>
+              </div>
+            )}
+            {msg && <div className={`msg ${msg.e ? "e" : "s"}`} role="alert">{msg.t}</div>}
+
+            <section className="ad-panel" aria-label={metaTitle}>
+              <div className="ad-section-head">
+                <h2>{metaTitle}</h2>
+                {metaDesc && <p>{metaDesc}</p>}
+              </div>
+
+              {tab === "overview" && (
+                <div>
+                  <div className="ov-grid">
+                    {statCards.map(([k, n, l, sub]) => (
+                      <button key={k} type="button" className="ov-card" onClick={() => goTab(k)}>
+                        <b>{n}</b>
+                        <span className="ov-label">{l}</span>
+                        <span className="ov-sub">{sub}</span>
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="ov-cols" style={{ marginTop: 22 }}>
+                    <div>
+                      <h3 className="ov-h">Recently modified</h3>
+                      {recentPool.length === 0 ? (
+                        <p className="ov-empty">No dated records yet — timestamps appear here as content is saved.</p>
+                      ) : (
+                        <ul className="ov-list">
+                          {recentPool.map((x, i) => (
+                            <li key={i}>
+                              <button type="button" className="btn" style={{ justifyContent: "flex-start", textAlign: "left" }} onClick={() => goTab(x.tab)}>{x.label}</button>
+                              <span className="meta">{new Date(x.when).toLocaleDateString()}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      <h3 className="ov-h" style={{ marginTop: 22 }}>Drafts &amp; attention needed</h3>
+                      {attention.length === 0 ? (
+                        <p className="ov-empty">Nothing needs attention: no draft articles, and every public record is publication-ready.</p>
+                      ) : (
+                        <ul className="ov-list">
+                          {attention.map((x, i) => (
+                            <li key={i}>
+                              <span>{x.text}</span>
+                              {x.tab && x.tab !== "overview" && (
+                                <button type="button" className="btn" onClick={() => goTab(x.tab)}>Review</button>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                    <div>
+                      <h3 className="ov-h">Quick actions</h3>
+                      <div className="quick-actions" style={{ marginTop: 10 }}>
+                        <button type="button" className="btn p" onClick={() => goTab("papers")}>Add a publication</button>
+                        <button type="button" className="btn p" onClick={() => goTab("projects")}>Add a project</button>
+                        <button type="button" className="btn p" onClick={() => goTab("blog")}>New article</button>
+                        <button type="button" className="btn" onClick={() => goTab("backups")}>Create a backup</button>
+                        <a className="btn" href="/" target="_blank" rel="noreferrer">View public site ↗</a>
+                      </div>
+                      <h3 className="ov-h" style={{ marginTop: 24 }}>Profile completeness — {completenessPct}%</h3>
+                      <div className="progress" role="progressbar" aria-valuenow={completenessPct} aria-valuemin={0} aria-valuemax={100} aria-label="Profile completeness">
+                        <i style={{ width: `${completenessPct}%` }} />
+                      </div>
+                      <ul className="checklist">
+                        {completeness.map(([label, ok]) => (
+                          <li key={label}>
+                            <span className={ok ? "done" : "missing"}>{ok ? "Done" : "Missing"}</span> — {label}
+                          </li>
+                        ))}
+                      </ul>
+                      <h3 className="ov-h" style={{ marginTop: 24 }}>Recent snapshots</h3>
+                      {activity && activity.length > 0 ? (
+                        <ul className="ov-list">
+                          {activity.map((s) => (
+                            <li key={s.id}>
+                              <span>{s.label ? `“${s.label}”` : "Automatic revision"}</span>
+                              <span className="meta">{s.createdAt ? new Date(s.createdAt).toLocaleString() : ""}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="ov-empty">No snapshots recorded in this deployment yet. Every Save automatically stores a revision you can restore from Backups &amp; Revisions.</p>
+                      )}
+                    </div>
+                  </div>
+                  <p className="meta" style={{ marginTop: 18 }}>
+                    Security: HttpOnly server session · drafts are never public · every Save snapshots a revision
+                    (Backups &amp; Revisions) · schema v{c.schemaVersion || 2}.
+                  </p>
+                </div>
+              )}
+
+              {tab === "profile" && (
+                <div>
+                  <div className="g2">
+                    <Field def={["n", "Full name", undefined, undefined, "The full professional name, used in the footer, CV and structured data."]} value={pr.name} onChange={setIn("profile", "name")} error={ferr("profile", "name")} />
+                    <Field def={["s", "Short name (navigation bar)"]} value={pr.shortName} onChange={setIn("profile", "shortName")} error={ferr("profile", "shortName")} />
+                  </div>
+                  <Field def={["k", "Line above the headline"]} value={pr.kicker} onChange={setIn("profile", "kicker")} error={ferr("profile", "kicker")} />
+                  <Field def={["h", "Headline", "area", undefined, "The large hero title. Keep it factual — it is also used in search results."]} value={pr.headline} onChange={setIn("profile", "headline")} error={ferr("profile", "headline")} />
+                  <Field def={["i", "Intro", "area", undefined, "One or two sentences under the headline."]} value={pr.intro} onChange={setIn("profile", "intro")} error={ferr("profile", "intro")} />
+                  <Field def={["rf", "Research focus", "area"]} value={pr.researchFocus} onChange={setIn("profile", "researchFocus")} error={ferr("profile", "researchFocus")} />
+                  <Field def={["ra", "Research areas", "area"]} value={pr.researchAreas} onChange={setIn("profile", "researchAreas")} error={ferr("profile", "researchAreas")} />
+                  <Field def={["p", "About paragraphs", "strings", { noun: "paragraph", area: true }]} value={pr.aboutParagraphs} onChange={setIn("profile", "aboutParagraphs")} error={ferr("profile", "aboutParagraphs")} />
+                </div>
+              )}
+
+              {tab === "stats" && (
+                <div>
+                  <div className="row"><button type="button" className="btn" onClick={syncStats}>Set publication and lecturing counts from my lists</button></div>
+                  {objList("stats", "stat")}
+                </div>
+              )}
+
+              {tab === "papers" && objList("papers", "publication")}
+              {tab === "researchProjects" && objList("researchProjects", "research project")}
+              {tab === "projects" && objList("projects", "project")}
+              {tab === "experience" && objList("experience", "experience record")}
+              {tab === "certificates" && objList("certificates", "certificate")}
+              {tab === "blog" && <BlogPanel items={c.articles || []} onChange={set("articles")} errors={colIssues("articles")} setMsg={setMsg} projects={c.projects || []} papers={c.papers || []} />}
+              {tab === "courses" && objList("courses", "course")}
+
+              {tab === "skills" && (
+                <div>
+                  <TupleList items={c.capabilities || []} onChange={set("capabilities")} labels={["Area", "Skills (comma separated text)"]} noun="skill area" />
+                </div>
+              )}
+
+              {tab === "timeline" && (
+                <div>
+                  <Field def={["r", "Center of the research map"]} value={pr.researchRoot} onChange={setIn("profile", "researchRoot")} error={ferr("profile", "researchRoot")} />
+                  <p className="sub">Research map</p>
+                  {objList("researchMap", "map entry")}
+                  <p className="sub">Research evolution (timeline)</p>
+                  {objList("evolution", "timeline entry")}
+                </div>
+              )}
+
+              {tab === "contact" && (
+                <div>
+                  <div className="g2">
+                    <Field def={["a", "Academic email"]} value={ct.academicEmail} onChange={setIn("contact", "academicEmail")} error={ferr("contact", "academicEmail")} />
+                    <Field def={["p", "Professional email"]} value={ct.professionalEmail} onChange={setIn("contact", "professionalEmail")} error={ferr("contact", "professionalEmail")} />
+                    <Field def={["w", "WhatsApp number (digits, with country code)", undefined, undefined, "Example: 213668704202 — digits only, no plus sign or spaces."]} value={ct.whatsapp} onChange={setIn("contact", "whatsapp")} error={ferr("contact", "whatsapp")} />
+                  </div>
+                  <p className="sub">Profile links</p>
+                  <TupleList items={ct.links || []} onChange={setIn("contact", "links")} labels={["Name", "URL (https://…)", "Short description"]} noun="link" />
+                  <p className="sub">WhatsApp buttons (complementary professional activities)</p>
+                  <TupleList items={ct.services || []} onChange={setIn("contact", "services")} labels={["Button text", "Phrase in the message (…interested in your service: X)"]} noun="button" area={false} />
+                </div>
+              )}
+
+              {tab === "cv" && (
+                <div>
+                  <Field def={["h", "CV headline"]} value={cv.headline} onChange={setIn("cv", "headline")} error={ferr("cv", "headline")} />
+                  <Field def={["e", "Experience lines", "strings", { noun: "line" }]} value={cv.experience} onChange={setIn("cv", "experience")} />
+                  <Field def={["d", "Education", "strings", { noun: "degree" }]} value={cv.education} onChange={setIn("cv", "education")} />
+                  <Field def={["c", "Certifications & achievements (legacy list)", "strings", { noun: "certification" }]} value={cv.certifications} onChange={setIn("cv", "certifications")} />
+                  <Field def={["f", "Fallback PDF file name in public/ (only used if no resume is uploaded)"]} value={cv.file} onChange={setIn("cv", "file")} error={ferr("cv", "file")} />
+                  <p className="sub">Photo &amp; resume uploads</p>
+                  <FilesPanel content={c} reloadAssets={reloadAssets} setMsg={setMsg} />
+                </div>
+              )}
+
+              {tab === "media" && <MediaPanel content={c} certificates={c.certificates || []} reloadAssets={reloadAssets} setMsg={setMsg} />}
+
+              {tab === "seo" && (
+                <div>
+                  <p className="meta">
+                    Canonical domain is fixed to <b>https://aekrahmani.netlify.app</b> (override with NEXT_PUBLIC_SITE_URL).
+                    Per-page titles, Open Graph, JSON-LD, sitemap and RSS are generated from these records; drafts and
+                    hidden items are excluded everywhere. The fields below override the homepage title/description only.
+                  </p>
+                  <Field def={["t", "Homepage title (optional override)"]} value={seo.title} onChange={setIn("seo", "title")} error={ferr("seo", "title")} />
+                  <Field def={["d", "Homepage meta description (optional override)", "area"]} value={seo.description} onChange={setIn("seo", "description")} error={ferr("seo", "description")} />
+                  <dl className="spec" style={{ marginTop: 20 }}>
+                    <div className="spec-row"><dt>Sitemap</dt><dd>/sitemap.xml — static pages + published articles, visible publications and projects</dd></div>
+                    <div className="spec-row"><dt>Robots</dt><dd>/robots.txt — /admin and /api/ disallowed; drafts noindex + 404</dd></div>
+                    <div className="spec-row"><dt>RSS</dt><dd>/rss.xml — published articles only</dd></div>
+                    <div className="spec-row"><dt>Structured data</dt><dd>Person, ScholarlyArticle, Article, BreadcrumbList, SoftwareApplication</dd></div>
+                  </dl>
+                </div>
+              )}
+
+              {tab === "appearance" && (
+                <div>
+                  <div className="appearance-grid">
+                    {PUBLIC_THEME_VARIANTS.map((th) => {
+                      const isDefault = th.choice === defaultChoice;
+                      return (
+                        <article key={th.choice} className={`theme-card${isDefault ? " is-default" : ""}`}>
+                          <div className="theme-card-preview" data-public-theme={th.themeId} data-public-scheme={th.scheme} aria-label={`Preview of ${th.name}`}>
+                            <div className="tp-row">
+                              <span className="tp-name">Research preview</span>
+                              <span className="tp-aa" aria-hidden="true">Aa</span>
+                            </div>
+                            <div className="tp-card">
+                              <div className="tp-line" style={{ width: "74%" }} />
+                              <div className="tp-line" style={{ width: "52%" }} />
+                              <div className="tp-actions">
+                                <span className="tp-btn">Primary button</span>
+                                <span className="tp-chip">Secondary accent</span>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="theme-card-body">
+                            <h3>{th.name} {isDefault && <span className="default-badge">Site default</span>}</h3>
+                            <p>{th.description}</p>
+                            <p className="theme-hexes">
+                              bg {th.swatches.bg} · surface {th.swatches.surface} · text {th.swatches.text} · accent {th.swatches.accent} · accent2 {th.swatches.accent2} · {th.scheme}
+                            </p>
+                            <div className="row" style={{ margin: "4px 0 0" }}>
+                              <button type="button" className="btn p" disabled={isDefault} onClick={() => setDefaultTheme(th.choice)}>
+                                {isDefault ? "Current site default" : "Set as site default"}
+                              </button>
+                              <a className="btn" href="/" target="_blank" rel="noreferrer">Preview public site ↗</a>
+                            </div>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                  <p className="meta" style={{ marginTop: 16 }}>
+                    How it works: the default below themes first-time visitors only. A returning visitor&apos;s own
+                    choice (saved in their browser, or “System”) always wins and is never overwritten by this setting.
+                    Changing the default takes effect after you press Save. The admin workspace keeps its own
+                    appearance (top-right toggle) regardless of public themes.
+                  </p>
+                </div>
+              )}
+
+              {tab === "backups" && <BackupsPanel setMsg={setMsg} reloadContent={async () => { await loadContent(); setDirty(false); }} />}
+
+              {tab === "raw" && (
+                <div>
+                  <textarea style={{ minHeight: 420, fontFamily: "var(--mono)", fontSize: 13 }} value={raw} onChange={(e) => setRaw(e.target.value)} aria-label="Raw JSON" />
+                  <div className="row">
+                    <button type="button" className="btn" onClick={() => { try { applyRaw(JSON.parse(raw)); } catch { setMsg({ e: true, t: "That is not valid JSON." }); } }}>Apply JSON</button>
+                    <label htmlFor="import-json" className="btn" style={{ display: "inline-flex" }}>Import JSON file</label>
+                    <input id="import-json" type="file" accept="application/json,.json" onChange={importFile} className="sr-only" />
+                  </div>
+                </div>
+              )}
+
+              {tab === "security" && (
+                <div>
+                  <dl className="spec">
+                    <div className="spec-row"><dt>Authentication</dt><dd>Server-side: the password is verified by POST /api/auth/login and exchanged for a signed, expiring HttpOnly session cookie. No credential is stored in this browser.</dd></div>
+                    <div className="spec-row"><dt>This session</dt><dd>
+                      {sessionInfo?.ok
+                        ? <>Signed in. Session expires {sessionInfo.expiresAt ? new Date(sessionInfo.expiresAt).toLocaleString() : "at the server-configured time"}.</>
+                        : "Session state could not be confirmed right now — the workspace above stays protected server-side."}
+                    </dd></div>
+                    <div className="spec-row"><dt>Unsaved changes</dt><dd>{dirty ? "You have unsaved edits (a draft copy is kept in this browser, and closing the tab warns you)." : "None — everything shown is saved."}</dd></div>
+                    <div className="spec-row"><dt>Content schema</dt><dd>v{c.schemaVersion || 2} · {coll("papers").length} publications · {coll("projects").length} projects · {coll("articles").length} articles</dd></div>
+                    <div className="spec-row"><dt>Storage</dt><dd>Server-side document store (Netlify Blobs in production, in-memory during local development). Every save first snapshots the previous document as a revision.</dd></div>
+                    <div className="spec-row"><dt>Admin appearance</dt><dd>Your own {adminMode} workspace appearance (top-right toggle) — independent of the public visitor themes.</dd></div>
+                  </dl>
+                  <div className="row">
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={async () => {
+                        const r = await adminFetch("/api/backups", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ label: "manual backup (Security panel)" }) });
+                        setMsg(r.ok ? { t: "Backup created. Find it under Backups & Revisions." } : { e: true, t: (await r.json().catch(() => ({}))).error || "Backup failed." });
+                      }}
+                    >
+                      Create backup now
+                    </button>
+                    <button type="button" className="btn d" onClick={logout}>End this session</button>
+                  </div>
+                </div>
+              )}
+            </section>
+
+            <div className="ad-savebar">
+              <button type="button" className="btn p" onClick={() => save()} disabled={saving || !dirty}>{saving ? "Saving…" : dirty ? "Save changes *" : "Saved"}</button>
+              <button type="button" className="btn" onClick={discardChanges} disabled={!dirty || saving}>Discard changes</button>
+              <button type="button" className="btn" onClick={exportJson}>Export JSON</button>
+              <button
+                type="button"
+                className="btn d"
+                onClick={async () => {
+                  if (!confirm("Discard all admin edits and return to the built-in data (data/content.json)? A revision snapshot is NOT created by reset — export first if unsure.")) return;
+                  const r = await adminFetch("/api/content", { method: "DELETE" });
+                  if (r.ok) { await loadContent(); setDirty(false); setIssues([]); localStorage.removeItem(DRAFT); setMsg({ t: "Reset to built-in data." }); }
+                  else setMsg({ e: true, t: (await r.json().catch(() => ({}))).error || "Reset failed." });
+                }}
+              >
+                Reset to built-in
+              </button>
+              <span className="kbd-hint">{dirty ? "Unsaved changes — a draft copy is kept in this browser." : "All changes saved."}</span>
+            </div>
+          </main>
+        </div>
       </div>
     </div>
   );
