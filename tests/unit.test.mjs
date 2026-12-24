@@ -321,7 +321,9 @@ test("course studio public serialization never leaks hidden items or drive ids",
   assert.ok(!json.includes("privateFileId333"), "unshared presentation id leaked");
   assert.ok(!json.includes('"driveFileId"'), "driveFileId key leaked");
   const byId = Object.fromEntries(pub.presentations.map((p) => [p.id, p]));
-  assert.ok(byId.a1.previewUrl.includes("drive.google.com/file/d/publicFileId111/preview"));
+  // Google Slides decks load in the deck player, not the scrolling preview.
+  assert.ok(byId.a1.previewUrl.includes("docs.google.com/presentation/d/publicFileId111/embed"));
+  assert.ok(byId.a1.openUrl.includes("drive.google.com/file/d/publicFileId111/view"));
   assert.ok(byId.a1.downloadUrl.startsWith("/api/studio/download?"));
   assert.equal(byId.c3.previewUrl, null);
   assert.equal(byId.c3.downloadUrl, null);
@@ -452,4 +454,23 @@ test("lecturing drive links plan hidden studio drafts", async () => {
   assert.equal(relinked.changed, true);
   assert.equal(relinked.studioCourses[0].driveFolderId, "NEWfolderId123456");
   assert.deepEqual(relinked.syncQueue, [sc.slug]);
+});
+
+test("pptx previews use the office deck viewer, pdfs keep drive preview", async () => {
+  const { publicStudioCourse } = await import("../lib/studio.js");
+  const course = {
+    slug: "c", title: "C", visibility: "public",
+    presentations: [
+      { id: "p1", title: "Deck", kind: "pptx", driveFileId: "pptxFileId123", sharedPublicly: true, allowPreview: true, allowDownload: false, visibility: "public" },
+      { id: "p2", title: "Doc", kind: "pdf", driveFileId: "pdfFileId1234", sharedPublicly: true, allowPreview: true, allowDownload: false, visibility: "public" },
+    ],
+  };
+  const pub = publicStudioCourse(course);
+  const byId = Object.fromEntries(pub.presentations.map((p) => [p.id, p]));
+  assert.ok(byId.p1.previewUrl.startsWith("https://view.officeapps.live.com/op/embed.aspx?src="));
+  assert.ok(decodeURIComponent(byId.p1.previewUrl).includes("uc?export=download&id=pptxFileId123"));
+  assert.ok(byId.p2.previewUrl.includes("drive.google.com/file/d/pdfFileId1234/preview"));
+  // Preview does not require download permission.
+  assert.equal(byId.p1.downloadUrl, null);
+  assert.ok(byId.p1.openUrl.includes("drive.google.com/file/d/pptxFileId123/view"));
 });

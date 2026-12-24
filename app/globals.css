@@ -440,3 +440,8 @@ footer.site .fine{font:400 12px var(--mono);color:var(--faint);line-height:1.7}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .skip-link{position:absolute;left:-9999px;top:0;background:var(--accent);color:var(--on-accent);padding:10px 16px;z-index:50;font:500 13px var(--mono)}
 .skip-link:focus{left:12px;top:12px}
+
+/* Course Studio viewer stage: near-full-viewport deck area + true fullscreen */
+.studio-stage{width:100%;height:min(84vh,900px);border:1px solid var(--line);background:#000}
+.studio-stage iframe{width:100%;height:100%;border:0;display:block}
+.studio-stage:fullscreen{height:100%;border:0}

@@ -27,7 +27,23 @@ export default function StudioViewer({ presentations }) {
   const items = useMemo(() => (Array.isArray(presentations) ? presentations : []), [presentations]);
   const firstPreview = items.findIndex((p) => p.previewUrl);
   const [index, setIndex] = useState(firstPreview >= 0 ? firstPreview : 0);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const topRef = useRef(null);
+  const stageRef = useRef(null);
+
+  useEffect(() => {
+    const onChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+
+  const toggleFullscreen = useCallback(() => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {});
+    } else {
+      stageRef.current?.requestFullscreen?.().catch(() => {});
+    }
+  }, []);
 
   const clamped = Math.min(Math.max(index, 0), Math.max(0, items.length - 1));
   const selected = items[clamped] || null;
@@ -76,30 +92,35 @@ export default function StudioViewer({ presentations }) {
         <span className="mono" aria-live="polite" style={{ fontSize: 13 }}>
           {numberOf(selected, clamped)} / {String(items.length).padStart(2, "0")} · {selected.title}
         </span>
-        <span className="chip">{KIND_LABELS[selected.kind] || "File"}</span>
+        <span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
+          <span className="chip">{KIND_LABELS[selected.kind] || "File"}</span>
+          <button type="button" className="btn" onClick={toggleFullscreen} aria-label={isFullscreen ? "Exit full screen" : "View full screen"}>
+            {isFullscreen ? "Exit full screen" : "Full screen"}
+          </button>
+        </span>
       </div>
 
-      {selected.previewUrl ? (
-        <iframe
-          key={selected.id}
-          src={selected.previewUrl}
-          title={`${selected.title} — preview`}
-          loading="lazy"
-          style={{ width: "100%", aspectRatio: "16 / 9", border: "1px solid var(--line)", background: "#000" }}
-          allowFullScreen
-        />
-      ) : (
-        <div
-          style={{
-            width: "100%", aspectRatio: "16 / 9", border: "1px solid var(--line)",
-            display: "flex", alignItems: "center", justifyContent: "center", padding: 24, textAlign: "center",
-          }}
-        >
-          <p style={{ color: "var(--muted)", margin: 0 }}>
-            No inline preview for this file. Download it below to view it in full.
-          </p>
-        </div>
-      )}
+      <div ref={stageRef} className="studio-stage">
+        {selected.previewUrl ? (
+          <iframe
+            key={selected.id}
+            src={selected.previewUrl}
+            title={`${selected.title} — preview`}
+            loading="lazy"
+            allowFullScreen
+          />
+        ) : (
+          <div
+            style={{
+              height: "100%", display: "flex", alignItems: "center", justifyContent: "center", padding: 24, textAlign: "center",
+            }}
+          >
+            <p style={{ color: "var(--muted)", margin: 0 }}>
+              No inline preview for this file. Download it below to view it in full.
+            </p>
+          </div>
+        )}
+      </div>
 
       <h2 style={{ fontSize: "1.5rem", margin: "20px 0 6px" }}>
         {numberOf(selected, clamped)}. {selected.title}
@@ -112,7 +133,7 @@ export default function StudioViewer({ presentations }) {
       </p>
 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", marginTop: 8 }}>
-        <div>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           {selected.downloadUrl ? (
             <a className="btn" href={selected.downloadUrl} download>
               Download {KIND_LABELS[selected.kind] || "file"}
@@ -120,6 +141,11 @@ export default function StudioViewer({ presentations }) {
           ) : (
             <span className="meta">Downloads are not enabled for this file.</span>
           )}
+          {selected.openUrl ? (
+            <a className="btn" href={selected.openUrl} target="_blank" rel="noopener noreferrer">
+              Open in Drive ↗
+            </a>
+          ) : null}
         </div>
         <button
           type="button"

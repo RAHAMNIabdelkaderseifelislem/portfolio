@@ -208,8 +208,13 @@ id, size, modified time, sharing state, per-item `visibility`,
   binary streams through the endpoint (the Drive file stays private);
   with only an API key, publicly-shared files redirect to Google's
   download URL.
-- **CSP**: `frame-src` additionally allows `https://drive.google.com` for
-  the preview embed (in both `next.config.mjs` and `netlify.toml`).
+- **Preview players**: PPTX loads in Microsoft's Office viewer and Google
+  Slides in the Slides embed player (true slide decks with ←/→ navigation);
+  PDFs use the Drive preview. `frame-src` allows `drive.google.com`,
+  `docs.google.com` and `view.officeapps.live.com` (in both
+  `next.config.mjs` and `netlify.toml`). The viewer stage is near-fullscreen
+  with a Full screen toggle; an “Open in Drive” fallback link is shown
+  whenever the file is shared.
 - Course Studio is a presentation viewer, deliberately not an LMS: no
   student accounts, assignments, grading, analytics, or generated content.
 
