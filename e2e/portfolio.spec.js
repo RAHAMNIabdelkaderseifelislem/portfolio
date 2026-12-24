@@ -118,6 +118,7 @@ test("capture homepage screenshots in all five themes", async ({ page }, testInf
     await expect(page.locator("html")).toHaveAttribute("data-theme", "forest-intelligence");
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "forest-intelligence");
+    if (await menuBtn.isVisible()) await menuBtn.click();
     await expect(page.getByRole("button", { name: /Theme: Forest Intelligence/ })).toBeVisible();
     // System option resolves against the OS preference (Playwright defaults to light here).
     await page.getByRole("button", { name: /Theme:/ }).click();
@@ -250,6 +251,8 @@ test.describe("admin + publishing flows", () => {
     const list = await (await page.context().request.get("/api/backups")).json();
     expect(list.backups.some((b) => b.label === "e2e backup")).toBeTruthy();
     await page.goto("/admin");
+    const navMenuBtn = page.getByRole("button", { name: "Menu", exact: true });
+    if (await navMenuBtn.isVisible()) await navMenuBtn.click();
     await page.getByRole("button", { name: "Backups & Revisions" }).click();
     await expect(page.getByText("e2e backup").first()).toBeVisible();
   });
@@ -277,7 +280,11 @@ test.describe("admin + publishing flows", () => {
     await page.getByRole("button", { name: "Set as site default" }).first().click();
     await expect(page.getByText("will be the default theme for first-time visitors")).toBeVisible();
     await page.getByRole("button", { name: /Save changes/ }).click();
-    await expect(page.getByText("Saved. The public site reflects")).toBeVisible();
+    const outcome = page.locator(".msg").first();
+    await expect(outcome).toBeVisible();
+    const outcomeText = ((await outcome.innerText()) || "").trim();
+    const fieldErrors = await page.locator(".field-error").allInnerTexts().catch(() => []);
+    expect(outcomeText.startsWith("Saved."), `Save outcome: ${outcomeText} | field errors: ${fieldErrors.join(" | ") || "none"}`).toBeTruthy();
     // Restore the shipped default through the API so other tests see factory content.
     const content = await getFullContent(page);
     content.profile.defaultTheme = "midnight-editorial";
