@@ -345,3 +345,37 @@ test("studio download lookup enforces every rule on the full document", async ()
   assert.equal(findStudioPresentation(content, "missing", "ok"), null);
   assert.equal(findStudioPresentation({ studioCourses: [{ ...content.studioCourses[0], visibility: "hidden" }] }, "s1", "ok"), null);
 });
+
+test("drive error mapping gives actionable messages", async () => {
+  const { describeDriveError, getDriveFileMeta } = await import("../lib/drive.js");
+  assert.equal(describeDriveError(404, "notFound").status, 404);
+  assert.match(describeDriveError(404, "notFound").message, /anyone with the link/);
+  assert.match(describeDriveError(403, "apiKeyInvalid").message, /GOOGLE_DRIVE_API_KEY/);
+  assert.match(describeDriveError(403, "accessNotConfigured").message, /not enabled/);
+  assert.match(describeDriveError(403, "rateLimitExceeded").message, /quota/);
+
+  const fetchImpl = async () => new Response(
+    JSON.stringify({ error: { code: 404, status: "notFound", errors: [{ reason: "notFound", message: "File not found: secret-details" }] } }),
+    { status: 404, headers: { "Content-Type": "application/json" } },
+  );
+  await assert.rejects(
+    getDriveFileMeta("someFileId123456", { env: { GOOGLE_DRIVE_API_KEY: "k" }, fetchImpl }),
+    /anyone with the link/,
+  );
+});
+
+test("folder sync recurses into subfolders (metadata only)", async () => {
+  const { listDriveFolder } = await import("../lib/drive.js");
+  const env = { GOOGLE_DRIVE_API_KEY: "test-key" };
+  const fetchImpl = async (url) => {
+    const body = String(url).includes("root1")
+      ? { files: [
+          { id: "a", name: "Lecture.pdf", mimeType: "application/pdf" },
+          { id: "sub1", name: "Week 2", mimeType: "application/vnd.google-apps.folder" },
+        ] }
+      : { files: [{ id: "b", name: "Deck", mimeType: "application/vnd.google-apps.presentation" }] };
+    return new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+  const files = await listDriveFolder("root1", { env, fetchImpl });
+  assert.deepEqual(files.map((f) => f.id).sort(), ["a", "b"]);
+});

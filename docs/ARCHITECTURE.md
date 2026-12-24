@@ -182,10 +182,13 @@ id, size, modified time, sharing state, per-item `visibility`,
   official Google Drive API v3. Two credential modes — an API key
   (`GOOGLE_DRIVE_API_KEY`, public/shared files) or an OAuth refresh token
   (`GOOGLE_DRIVE_CLIENT_ID/_SECRET/_REFRESH_TOKEN`, the owner's files).
-  Sync fetches metadata only and merges it server-side; admin-curated
-  fields (visibility, preview/download flags, custom titles, descriptions)
-  survive re-syncs, and **new items default to hidden with preview and
-  download off** (fail-closed).
+  Sync fetches metadata only (recursing into subfolders, bounded) and
+  merges it server-side; admin-curated fields (visibility,
+  preview/download flags, custom titles, descriptions) survive re-syncs,
+  and **new items default to hidden with preview and download off**
+  (fail-closed). Sync failures map Google's error reasons to actionable
+  messages (not shared “anyone with the link”, invalid/restricted API
+  key, Drive API not enabled, quota).
 - **Privacy contract** (`lib/studio.js`): the public serializer
   (`getPublicContent`) drops hidden courses/presentations and never emits
   a Drive file id. Preview URLs (Drive embed) exist only for files shared

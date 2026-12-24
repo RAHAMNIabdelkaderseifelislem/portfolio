@@ -37,7 +37,7 @@ export async function POST(req) {
       ? syncableFiles(await listDriveFolder(parsed.id))
       : syncableFiles([meta]);
     if (!files.length) {
-      return json({ error: "No PDF, Slides or PowerPoint files found there." }, { status: 404 });
+      return json({ error: "No PDF, Google Slides or PowerPoint files were found in that folder or its subfolders." }, { status: 404 });
     }
     const merged = mergeSyncedPresentations(
       Array.isArray(body?.presentations) ? body.presentations : [],
