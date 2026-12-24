@@ -140,13 +140,13 @@ export function ThemeToggle(props) {
   return <ThemeSelector {...props} />;
 }
 
-export function Portrait({ alt, src = "/photo.jpg", small = false }) {
+export function Portrait({ alt, src = "/photo.jpg", small = false, eager = false }) {
   const [ok, setOk] = useState(true);
   return (
     <div className={`ph${small ? " small" : ""}`} style={{ cursor: "default" }}>
       {ok ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt={alt} width={small ? 150 : 200} height={small ? 180 : 240} loading="lazy" onError={() => setOk(false)} />
+        <img src={src} alt={alt} width={small ? 150 : 200} height={small ? 180 : 240} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} onError={() => setOk(false)} />
       ) : (
         <span>
           Photo

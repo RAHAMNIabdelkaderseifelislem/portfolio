@@ -29,7 +29,7 @@ export const metadata = {
   },
 };
 
-export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#172438" };
 
 // Pre-paint theme resolution (runs before first render — no flash):
 // visitor's stored choice (incl. "system") wins; the legacy dark/light key is

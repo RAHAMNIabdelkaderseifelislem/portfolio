@@ -123,6 +123,97 @@ export function TupleList({ items, onChange, labels, noun = "row", area = true }
   );
 }
 
+// Searchable picker for linking to existing records by slug (e.g. an
+// article's related projects/publications). Data shape is unchanged — an
+// array of slugs — but selection is by searchable dropdown over the real
+// records instead of hand-typed comma-separated slugs. Unknown legacy
+// slugs are preserved as removable "not found" chips, never dropped.
+export function SlugPicker({ label, help, error, options = [], selected, onChange, placeholder }) {
+  const [query, setQuery] = useState("");
+  const [focused, setFocused] = useState(false);
+  const id = useId();
+  const sel = Array.isArray(selected) ? selected : [];
+  const bySlug = new Map(options.map((o) => [o.slug, o]));
+  const add = (slug) => {
+    if (!slug || sel.includes(slug)) return;
+    onChange([...sel, slug]);
+    setQuery("");
+  };
+  const remove = (slug) => onChange(sel.filter((s) => s !== slug));
+  const q = query.trim().toLowerCase();
+  const shown = options
+    .filter((o) => !sel.includes(o.slug))
+    .filter((o) => !q || `${o.label} ${o.slug} ${o.sub || ""}`.toLowerCase().includes(q))
+    .slice(0, 30);
+  const showList = focused && options.length > 0;
+  return (
+    <div>
+      <label htmlFor={id}>{label}</label>
+      {help && <p className="field-help">{help}</p>}
+      {sel.length > 0 && (
+        <div className="chip-row" style={{ margin: "8px 0 4px" }}>
+          {sel.map((s) => {
+            const o = bySlug.get(s);
+            return (
+              <span key={s} className="chip" style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
+                <span>{o ? o.label : s}</span>
+                {!o && <span style={{ color: "var(--danger)" }}>(not found)</span>}
+                <button
+                  type="button"
+                  aria-label={`Remove ${o ? o.label : s}`}
+                  onClick={() => remove(s)}
+                  style={{ background: "none", border: 0, color: "inherit", cursor: "pointer", font: "inherit", padding: 0, lineHeight: 1 }}
+                >×</button>
+              </span>
+            );
+          })}
+        </div>
+      )}
+      <input
+        id={id}
+        type="search"
+        value={query}
+        placeholder={placeholder || "Search to add…"}
+        aria-label={label}
+        aria-describedby={error ? `${id}-error` : undefined}
+        aria-invalid={error || undefined}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        onChange={(e) => setQuery(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            const slug = query.trim().toLowerCase();
+            if (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) add(slug);
+          }
+        }}
+      />
+      {showList && (
+        <div className="slug-options" role="listbox" aria-label={`${label} options`}>
+          {shown.length === 0
+            ? <p className="meta" style={{ padding: "10px 12px", margin: 0 }}>No matches.</p>
+            : shown.map((o) => (
+              <button
+                key={o.slug}
+                type="button"
+                role="option"
+                aria-selected="false"
+                className="slug-option"
+                onMouseDown={(e) => { e.preventDefault(); add(o.slug); }}
+                onClick={() => add(o.slug)}
+              >
+                <span>{o.label}</span>
+                <span className="meta">{o.sub ? `${o.sub} · ` : ""}{o.slug}</span>
+              </button>
+            ))}
+        </div>
+      )}
+      {options.length === 0 && <p className="meta">No records yet — add one first, then link it here.</p>}
+      {error && <p className="field-error" id={`${id}-error`} role="alert">{error}</p>}
+    </div>
+  );
+}
+
 // Searchable list of full entries (publications, projects, articles, …)
 export function duplicateItem(item) {
   const copy = structuredClone(item || {});
@@ -133,7 +224,7 @@ export function duplicateItem(item) {
   return copy;
 }
 
-export function ObjList({ items, onChange, blank, fields, titleOf, noun = "entry", searchPlaceholder, errors }) {
+export function ObjList({ items, onChange, blank, fields, titleOf, noun = "entry", searchPlaceholder, errors, linkOptions }) {
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const upd = (i, k, v) => onChange(items.map((it, j) => (j === i ? { ...it, [k]: v } : it)));
@@ -182,7 +273,18 @@ export function ObjList({ items, onChange, blank, fields, titleOf, noun = "entry
           <div className="g2">
             {fields.map((d) => (
               <div key={d[0]} style={d[2] === "area" || d[2] === "md" || d[2] === "tuples" ? { gridColumn: "1 / -1" } : undefined}>
-                <Field def={d} value={it[d[0]]} onChange={(v) => upd(i, d[0], v)} error={errFor(i, d[0])} />
+                {linkOptions && linkOptions[d[0]] ? (
+                  <SlugPicker
+                    label={d[1]}
+                    help="Pick from your existing records — no slugs to type."
+                    options={linkOptions[d[0]]}
+                    selected={it[d[0]] || []}
+                    onChange={(v) => upd(i, d[0], v)}
+                    error={errFor(i, d[0])}
+                  />
+                ) : (
+                  <Field def={d} value={it[d[0]]} onChange={(v) => upd(i, d[0], v)} error={errFor(i, d[0])} />
+                )}
               </div>
             ))}
           </div>

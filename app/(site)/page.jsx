@@ -62,7 +62,7 @@ export default async function Home() {
             <p className="hero-lede">{p.intro}</p>
           </div>
           <figure className="hero-portrait-wrap hero-portrait">
-            <Portrait alt={`Portrait of ${p.name}`} src={photoSrc(c)} />
+            <Portrait alt={`Portrait of ${p.name}`} src={photoSrc(c)} eager />
             <figcaption>{p.name} — AI Researcher &amp; Engineer</figcaption>
           </figure>
           <div className="hero-actions-wrap">
@@ -89,6 +89,7 @@ export default async function Home() {
 
         {/* ---- two pathways ---- */}
         <section className="block" style={{ borderBottom: 0, paddingTop: 40 }}>
+          <h2 className="sr-only">Research and engineering pathways</h2>
           <p className="annotation" style={{ marginBottom: 14 }}>Two disciplines, one practice</p>
           <div className="pathways">
             <a className="pathway" href="/research">

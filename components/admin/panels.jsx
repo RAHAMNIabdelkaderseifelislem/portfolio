@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Field, ObjList, duplicateItem } from "./fields";
+import { Field, ObjList, SlugPicker, duplicateItem } from "./fields";
 import { BLANK, ARTICLE_FIELDS, TITLE } from "./defs";
 import { renderMarkdown } from "../../lib/markdown";
 import { slugify } from "../../lib/slug";
@@ -14,13 +14,20 @@ function resizeImage(file, max = 1000) {
     const cv = document.createElement("canvas");
     cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
     cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
-    return new Promise((res, rej) => cv.toBlob((b) => (b ? res(b) : rej(new Error("toBlob"))), "image/jpeg", 0.88));
+    // WebP first (≈half the bytes of JPEG at the same quality); engines
+    // without WebP encoding fall back to the canvas default (PNG), so
+    // explicitly re-encode as JPEG in that case.
+    return new Promise((res, rej) => cv.toBlob((b) => {
+      if (!b) return rej(new Error("toBlob"));
+      if (b.type === "image/webp") return res(b);
+      cv.toBlob((j) => (j ? res(j) : rej(new Error("toBlob"))), "image/jpeg", 0.88);
+    }, "image/webp", 0.88));
   });
 }
 
 /* ---------------- Blog panel (with Markdown preview) ---------------- */
 
-export function BlogPanel({ items, onChange, errors, setMsg }) {
+export function BlogPanel({ items, onChange, errors, setMsg, projects = [], papers = [] }) {
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [previewSlug, setPreviewSlug] = useState(null);
@@ -129,6 +136,26 @@ export function BlogPanel({ items, onChange, errors, setMsg }) {
               </div>
             ))}
           </div>
+          <div className="g2" style={{ marginTop: 6 }}>
+            <SlugPicker
+              label="Related projects"
+              help="Linked from the article footer. Pick from your Engineering Projects — no slugs to type."
+              placeholder="Search projects…"
+              options={projects.map((x) => ({ slug: x.slug, label: x.name || x.slug, sub: [x.category, x.visibility === "hidden" ? "hidden" : ""].filter(Boolean).join(" · ") }))}
+              selected={it.relatedProjects || []}
+              onChange={(v) => upd(i, "relatedProjects", v)}
+              error={errFor(i, "relatedProjects")}
+            />
+            <SlugPicker
+              label="Related publications"
+              help="Linked from the article footer. Pick from your Publications — no slugs to type."
+              placeholder="Search publications…"
+              options={papers.map((x) => ({ slug: x.slug, label: x.title || x.slug, sub: [x.year, x.status, x.visibility === "hidden" ? "hidden" : ""].filter(Boolean).join(" · ") }))}
+              selected={it.relatedPublications || []}
+              onChange={(v) => upd(i, "relatedPublications", v)}
+              error={errFor(i, "relatedPublications")}
+            />
+          </div>
           <div className="filebox" style={{ marginTop: 14 }}>
             <h3 style={{ fontSize: "1rem", margin: 0 }}>Images</h3>
             <p className="meta" style={{ marginTop: 6 }}>
@@ -210,7 +237,7 @@ export function FilesPanel({ content, reloadAssets, setMsg }) {
     const f = e.target.files?.[0]; e.target.value = "";
     if (!f) return;
     if (!f.type.startsWith("image/")) return setMsg({ e: true, t: "Choose an image file (JPG, PNG or WebP)." });
-    try { await send("photo", await resizeImage(f), "image/jpeg"); }
+    try { const blob = await resizeImage(f); await send("photo", blob, blob.type || "image/jpeg"); }
     catch { setMsg({ e: true, t: "This browser could not read that image. Try a JPG or PNG." }); }
   }
   async function pickCv(e) {

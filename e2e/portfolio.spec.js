@@ -310,6 +310,40 @@ test.describe("admin + publishing flows", () => {
     await expect(page.locator(".ad-shell")).toHaveAttribute("data-admin-mode", "light");
   });
 
+  test("blog related-record picker links projects and publications by search", async ({ page }) => {
+    await loginViaUi(page);
+    const menuBtn = page.getByRole("button", { name: "Menu", exact: true });
+    if (await menuBtn.isVisible()) await menuBtn.click();
+    await page.getByRole("button", { name: "Blog", exact: true }).click();
+    await page.getByRole("button", { name: /New article/ }).click();
+    const fresh = page.locator("details.item").first();
+    await fresh.locator("summary").click();
+    await fresh.getByLabel("Title", { exact: true }).fill("E2E picker test article");
+    await fresh.getByLabel(/Slug \(URL\)/).fill("e2e-picker-test-article");
+    // Projects: focus the search box, pick PaperSift from the dropdown.
+    await fresh.getByPlaceholder("Search projects…").click();
+    await fresh.locator(".slug-option", { hasText: "PaperSift" }).click();
+    await expect(fresh.locator(".chip", { hasText: "PaperSift" })).toBeVisible();
+    // Publications: search filters the list, pick the survey paper.
+    await fresh.getByPlaceholder("Search publications…").fill("Architectural Patterns");
+    await fresh.locator(".slug-option", { hasText: "Architectural Patterns" }).first().click();
+    await expect(fresh.locator(".chip", { hasText: "Architectural Patterns" })).toBeVisible();
+    await page.getByRole("button", { name: /Save changes/ }).click();
+    const outcome = page.locator(".msg").first();
+    await expect(outcome).toBeVisible();
+    const outcomeText = ((await outcome.innerText()) || "").trim();
+    expect(outcomeText.startsWith("Saved."), `Save outcome: ${outcomeText}`).toBeTruthy();
+    const content = await getFullContent(page);
+    const art = (content.articles || []).find((a) => a.slug === "e2e-picker-test-article");
+    expect(art, "picker article should be saved").toBeTruthy();
+    expect(art.relatedProjects).toContain("papersift");
+    expect(art.relatedPublications.length).toBeGreaterThan(0);
+    // Cleanup.
+    const clean = await getFullContent(page);
+    clean.articles = (clean.articles || []).filter((a) => a.slug !== "e2e-picker-test-article");
+    await putContent(page, clean);
+  });
+
   test("blog cover image and inline image upload directly from the editor", async ({ page }) => {
     await loginViaUi(page);
     const menuBtn = page.getByRole("button", { name: "Menu", exact: true });

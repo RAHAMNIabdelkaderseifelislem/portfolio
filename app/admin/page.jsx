@@ -5,6 +5,7 @@ import { BLANK, FIELDS, TITLE } from "../../components/admin/defs";
 import { BlogPanel, FilesPanel, MediaPanel, BackupsPanel } from "../../components/admin/panels";
 import { RahmaniMark } from "../../components/Brand";
 import { PUBLIC_THEMES, DEFAULT_PUBLIC_THEME, normalizeThemeId } from "../../lib/themes";
+import "./admin.css"; // admin-only styles (kept out of the public CSS bundle)
 
 /* ---------- admin workspace (server-session authenticated) ----------
    The password is sent once to POST /api/auth/login; afterwards the browser
@@ -338,8 +339,10 @@ export default function Admin() {
   const completenessPct = Math.round((completeness.filter(([, ok]) => ok).length / completeness.length) * 100);
   const defaultTheme = normalizeThemeId(pr.defaultTheme, DEFAULT_PUBLIC_THEME);
 
+  const projectOptions = (c.projects || []).map((x) => ({ slug: x.slug, label: x.name || x.slug, sub: [x.category, x.visibility === "hidden" ? "hidden" : ""].filter(Boolean).join(" · ") }));
+  const paperOptions = (c.papers || []).map((x) => ({ slug: x.slug, label: x.title || x.slug, sub: [x.year, x.status, x.visibility === "hidden" ? "hidden" : ""].filter(Boolean).join(" · ") }));
   const objList = (kind, noun) => (
-    <ObjList kind={kind} noun={noun} items={c[kind] || []} onChange={set(kind)} blank={BLANK[kind]} fields={FIELDS[kind]} titleOf={TITLE[kind]} errors={colIssues(kind)} />
+    <ObjList kind={kind} noun={noun} items={c[kind] || []} onChange={set(kind)} blank={BLANK[kind]} fields={FIELDS[kind]} titleOf={TITLE[kind]} errors={colIssues(kind)} linkOptions={{ relatedProjects: projectOptions, relatedPublications: paperOptions }} />
   );
 
   const setDefaultTheme = (id) => {
@@ -549,7 +552,7 @@ export default function Admin() {
               {tab === "projects" && objList("projects", "project")}
               {tab === "experience" && objList("experience", "experience record")}
               {tab === "certificates" && objList("certificates", "certificate")}
-              {tab === "blog" && <BlogPanel items={c.articles || []} onChange={set("articles")} errors={colIssues("articles")} setMsg={setMsg} />}
+              {tab === "blog" && <BlogPanel items={c.articles || []} onChange={set("articles")} errors={colIssues("articles")} setMsg={setMsg} projects={c.projects || []} papers={c.papers || []} />}
               {tab === "courses" && objList("courses", "course")}
 
               {tab === "skills" && (

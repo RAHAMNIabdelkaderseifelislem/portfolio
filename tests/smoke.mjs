@@ -41,6 +41,12 @@ for (const [path, needle] of pages) {
   check("admin page loads its independent workspace shell", res.status === 200 && text.includes("Checking session"));
 }
 {
+  const res = await fetch(`${base}/`);
+  const csp = res.headers.get("content-security-policy") || "";
+  check("responses carry a Content-Security-Policy", csp.includes("default-src 'self'") && csp.includes("frame-ancestors"));
+  check("responses carry nosniff + referrer policy", res.headers.get("x-content-type-options") === "nosniff" && !!res.headers.get("referrer-policy"));
+}
+{
   const { res, text } = await get("/engineering/rahmani-portfolio");
   check("project detail page renders with GitHub + deployment links", res.status === 200 && text.includes("github.com/RAHAMNIabdelkaderseifelislem/portfolio") && text.includes("aekrahmani.netlify.app"), `(status ${res.status})`);
 }
