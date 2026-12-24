@@ -16,7 +16,7 @@ async function get(path) {
 }
 
 const pages = [
-  ["/", "Building intelligent systems"],
+  ["/", "Researching how intelligent systems improve"],
   ["/research", "Research questions"],
   ["/engineering", "production"],
   ["/publications", "Publications"],

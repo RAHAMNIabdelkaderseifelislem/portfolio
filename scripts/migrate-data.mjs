@@ -15,9 +15,9 @@ raw.profile = {
   ...raw.profile,
   name: "AbdElKader Seif El Islem Rahmani",
   kicker: "AI Researcher & Engineer",
-  headline: "Building intelligent systems. Understanding how they improve.",
+  headline: "Researching how intelligent systems improve. Building the systems that make it possible.",
   intro:
-    "AI researcher and engineer exploring the foundations of adaptive intelligent agents while building practical AI systems that work beyond the research environment. PhD researcher at the University of Naama – Salhi Ahmed.",
+    "AI researcher and engineer exploring autonomous and self-improving agents while developing practical AI systems for real-world applications.",
   researchFocus:
     "Generative AI methods for autonomous agents and self-improvement behavior — PhD in Computer Science (Artificial Intelligence), University of Naama – Salhi Ahmed.",
   researchAreas:

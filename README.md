@@ -11,7 +11,7 @@ There is intentionally **no Vercel configuration anywhere in this repo**.
 
 | Route | Contents |
 |---|---|
-| `/` | Identity-first homepage: headline *"Building intelligent systems. Understanding how they improve."*, the conceptual agent-loop diagram, two pathways (Research / Engineering), featured research, publications, projects, experience, credentials, writing, lecturing, contact |
+| `/` | Identity-first homepage: headline *"Researching how intelligent systems improve. Building the systems that make it possible."*, the professional portrait in an editorial hero frame, two pathways (Research / Engineering), featured research, publications, projects, experience, credentials, writing, lecturing, contact |
 | `/research` | Research questions, themes and projects, research map, publications by status, evolution timeline, collaborators |
 | `/engineering` | Production experience, capabilities, and projects by category (production, open-source, research implementations, independent, private) |
 | `/engineering/[slug]` | Project case study: problem, motivation, role, contributions, architecture, technologies, results, links, screenshots |
@@ -22,10 +22,11 @@ There is intentionally **no Vercel configuration anywhere in this repo**.
 | `/lecturing` | Course/TD/TP lecturing record by academic year and semester, plus mentoring (`/teaching` redirects here) |
 | `/contact` | Academic/professional email, WhatsApp service buttons, profile links |
 
-Design system ("research notebook meets intelligent-systems laboratory"): deep ink `#101820` with muted
-teal `#56B9AE` and a warm archival accent, in dark (default) and light themes; Newsreader (display serif),
-Inter (UI), IBM Plex Mono (metadata); numbered editorial sections (`RESEARCH / 01`), fine rules, and a
-recurring two-squares mark. See `docs/ARCHITECTURE.md` for the full picture.
+Design system ("Midnight Indigo & Parchment + Antique Copper"): indigo `#182235` with parchment
+`#F1EDE3` and antique copper `#BE9863` (dark) / `#8A6234` (light, refined for AA contrast), in dark
+(default) and light themes; Newsreader (display serif), Inter (UI), IBM Plex Mono (metadata);
+numbered editorial sections (`Research / 01`), fine rules, and the AR-monogram personal mark
+(`components/Brand.jsx`, assets in `public/brand/`). See `docs/ARCHITECTURE.md` for the full picture.
 
 ## Quick start
 

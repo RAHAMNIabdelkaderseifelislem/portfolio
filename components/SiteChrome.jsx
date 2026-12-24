@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { StarMark } from "./Motif";
+import { BrandLockup } from "./Brand";
 import { ThemeToggle } from "./Client";
 
 export const NAV = [
@@ -22,12 +22,8 @@ export function SiteHeader({ shortName }) {
   return (
     <header className="site">
       <nav className="site-nav" aria-label="Main">
-        <a className="brand" href="/" aria-label="A.E.S. Rahmani — home">
-          <StarMark />
-          <span>
-            <span className="brand-name">{shortName || "A.E.S. Rahmani"}</span>
-            <span className="brand-sub">Research × Engineering</span>
-          </span>
+        <a className="brand" href="/" aria-label="RAHMANI — AbdElKader Seif El Islem Rahmani, home">
+          <BrandLockup />
         </a>
         <button
           className="nav-toggle"

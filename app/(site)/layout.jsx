@@ -1,6 +1,6 @@
 import { getPublicContent } from "../../lib/content";
 import { SiteHeader } from "../../components/SiteChrome";
-import { StarMark } from "../../components/Motif";
+import { BrandLockup } from "../../components/Brand";
 
 export const dynamic = "force-dynamic";
 
@@ -16,12 +16,9 @@ export default async function SiteLayout({ children }) {
       <main id="main">{children}</main>
       <footer className="site">
         <div className="w footer-grid">
-          <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
-            <StarMark />
-            <div>
-              <div style={{ fontWeight: 600, fontSize: 14 }}>{p.name || "AbdElKader Seif El Islem Rahmani"}</div>
-              <div className="meta">AI Researcher &amp; Engineer · University of Naama – Salhi Ahmed</div>
-            </div>
+          <div>
+            <BrandLockup />
+            <div className="meta" style={{ marginTop: 8 }}>AI Researcher &amp; Engineer · University of Naama – Salhi Ahmed</div>
           </div>
           <nav aria-label="Footer" style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
             {(ct.links || []).map((l) => (

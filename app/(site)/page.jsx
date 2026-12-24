@@ -1,5 +1,4 @@
 import { getPublicContent, safeUrl } from "../../lib/content";
-import { DiagramCaption } from "../../components/Motif";
 import { SectionHeading, PublicationItem, ProjectCard, ArticleCard, Tags } from "../../components/Cards";
 import { Portrait } from "../../components/Client";
 import { photoSrc, cvHref } from "../../components/PageBits";
@@ -31,6 +30,20 @@ export default async function Home() {
   const articles = [...(c.articles || [])].sort((a, b) => String(b.publishedAt).localeCompare(String(a.publishedAt))).slice(0, 3);
   const featuredCerts = (c.certificates || []).filter((x) => x.featured);
   const upcomingCourses = (c.courses || []).filter((x) => x.status === "assigned" || x.status === "pending").slice(0, 3);
+  // Counting rules (content-accuracy audit): paper counts follow publication
+  // status, lecturing counts follow the course records, and the university
+  // count is the number of distinct institutions in those records — never a
+  // hand-typed number that can drift from the underlying data.
+  const publishedCount = papers.filter((x) => !x.status || x.status === "published").length;
+  const lecturingCount = (c.courses || []).length;
+  const institutionCount = new Set((c.courses || []).map((x) => x.institution).filter(Boolean)).size;
+  const statValue = (s) => {
+    const label = String(s.label || "");
+    if (/paper|publication/i.test(label)) return String(publishedCount);
+    if (/universit/i.test(label)) return String(institutionCount);
+    if (/lectur|teaching|course/i.test(label)) return String(lecturingCount);
+    return s.value;
+  };
 
   const ld = {
     "@context": "https://schema.org",
@@ -43,11 +56,17 @@ export default async function Home() {
       <div className="w">
         {/* ---- hero ---- */}
         <div className="hero fade-in">
-          <div>
+          <div className="hero-intro">
             <p className="hero-name">{p.name}</p>
             <h1 className="display">{p.headline}</h1>
             <p className="hero-lede">{p.intro}</p>
-            <div className="hero-actions">
+          </div>
+          <figure className="hero-portrait-wrap hero-portrait">
+            <Portrait alt={`Portrait of ${p.name}`} src={photoSrc(c)} />
+            <figcaption>{p.name} — AI Researcher &amp; Engineer</figcaption>
+          </figure>
+          <div className="hero-actions-wrap">
+            <div className="hero-actions" style={{ marginTop: 0 }}>
               <a className="btn primary" href="/research">Explore research</a>
               <a className="btn" href="/engineering">Explore engineering</a>
               <a className="btn quiet" href="/contact">Contact</a>
@@ -58,13 +77,12 @@ export default async function Home() {
               ))}
             </p>
           </div>
-          <DiagramCaption />
         </div>
 
         {c.stats?.length > 0 && (
           <div className="stats" role="list" aria-label="Selected figures">
             {c.stats.filter((s) => s.visibility !== "hidden").slice(0, 4).map((s, i) => (
-              <div key={s.id || i} role="listitem"><b>{s.value}</b><span>{s.label}</span></div>
+              <div key={s.id || i} role="listitem"><b>{statValue(s)}</b><span>{s.label}</span></div>
             ))}
           </div>
         )}
@@ -108,14 +126,11 @@ export default async function Home() {
                 <a href="/experience">Experience in full →</a>
               </p>
             </div>
-            <div style={{ display: "flex", gap: 26, flexWrap: "wrap", alignItems: "flex-start" }}>
-              <Portrait alt={`Portrait of ${p.name}`} src={photoSrc(c)} />
-              <dl className="spec" style={{ flex: "1 1 260px" }}>
-                <div className="spec-row"><dt>Position</dt><dd>PhD researcher, AI — University of Naama – Salhi Ahmed; Lead AI Engineer; university lecturer</dd></div>
-                <div className="spec-row"><dt>Research</dt><dd>{p.researchAreas}</dd></div>
-                <div className="spec-row"><dt>Also</dt><dd>AI governance aligned with ISO/IEC 42001; technical mentoring and training</dd></div>
-              </dl>
-            </div>
+            <dl className="spec">
+              <div className="spec-row"><dt>Position</dt><dd>PhD researcher, AI — University of Naama – Salhi Ahmed; Lead AI Engineer; lecturing at the universities of Naama and Saida</dd></div>
+              <div className="spec-row"><dt>Research</dt><dd>{p.researchAreas}</dd></div>
+              <div className="spec-row"><dt>Also</dt><dd>AI governance aligned with ISO/IEC 42001; technical mentoring and training</dd></div>
+            </dl>
           </div>
         </div>
       </section>

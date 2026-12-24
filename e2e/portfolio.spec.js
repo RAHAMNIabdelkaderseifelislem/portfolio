@@ -37,7 +37,8 @@ async function putContent(page, content) {
 test.describe("public site", () => {
   test("homepage establishes identity and both pathways", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Building intelligent systems");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Researching how intelligent systems improve");
+    await expect(page.locator(".hero-portrait")).toBeVisible();
     await expect(page.getByRole("link", { name: /Explore research/i })).toBeVisible();
     await expect(page.getByRole("link", { name: /Explore engineering/i })).toBeVisible();
     // On mobile viewports the nav lives behind the Menu button.
@@ -87,6 +88,22 @@ test.describe("public site", () => {
     await page.goto("/lecturing");
     await expect(page.getByText("Applications of Deep Learning in Finance")).toBeVisible();
     await expect(page.getByText("Computer Architectures")).toBeVisible();
+  });
+
+test("capture homepage screenshots in both themes", async ({ page }, testInfo) => {
+    await page.goto("/");
+    await expect(page.locator(".hero-portrait")).toBeVisible();
+    const darkPath = testInfo.outputDir + "/homepage-dark.png";
+    await page.screenshot({ path: darkPath });
+    await testInfo.attach("homepage-dark", { path: darkPath, contentType: "image/png" });
+
+    await page.evaluate(() => {
+      localStorage.setItem("theme", "light");
+      document.documentElement.setAttribute("data-theme", "light");
+    });
+    const lightPath = testInfo.outputDir + "/homepage-light.png";
+    await page.screenshot({ path: lightPath });
+    await testInfo.attach("homepage-light", { path: lightPath, contentType: "image/png" });
   });
 
   test("no horizontal scrolling at this viewport", async ({ page }) => {

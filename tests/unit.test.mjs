@@ -166,3 +166,22 @@ test("markdown renders inline code, bold, italic and images", () => {
   assert.match(html, /<em>soft<\/em>/);
   assert.match(html, /<img src="\/img.png" alt="alt"/);
 });
+
+test("hero editorial refresh upgrades only previous default headline/intro values", () => {
+  const legacy = migrateContent({
+    ...v1Fixture(),
+    profile: {
+      headline: "Building intelligent systems. Understanding how they improve.",
+      intro: "AI researcher and engineer exploring the foundations of adaptive intelligent agents while building practical AI systems that work beyond the research environment. PhD researcher at the University of Naama – Salhi Ahmed.",
+    },
+  });
+  assert.match(legacy.profile.headline, /Researching how intelligent systems improve/);
+  assert.match(legacy.profile.intro, /exploring autonomous and self-improving agents/);
+
+  const custom = migrateContent({
+    ...v1Fixture(),
+    profile: { headline: "My own headline", intro: "My own intro." },
+  });
+  assert.equal(custom.profile.headline, "My own headline");
+  assert.equal(custom.profile.intro, "My own intro.");
+});

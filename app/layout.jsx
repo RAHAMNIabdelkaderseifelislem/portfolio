@@ -15,16 +15,16 @@ export const metadata = {
     siteName: "A.E.S. Rahmani",
     title: "AbdElKader Seif El Islem Rahmani — AI Researcher & Engineer",
     description:
-      "Building intelligent systems. Understanding how they improve. Research on self-improving agents; engineering of production AI systems.",
+      "Researching how intelligent systems improve. Building the systems that make it possible. Research on self-improving agents; engineering of production AI systems.",
     url: "/",
   },
   twitter: {
     card: "summary",
     title: "AbdElKader Seif El Islem Rahmani — AI Researcher & Engineer",
-    description: "Building intelligent systems. Understanding how they improve.",
+    description: "Researching how intelligent systems improve. Building the systems that make it possible.",
   },
   icons: {
-    icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='10' y='10' width='20' height='20' fill='none' stroke='%23D99A1E' stroke-width='2.5'/%3E%3Crect x='10' y='10' width='20' height='20' fill='none' stroke='%2356B9AE' stroke-width='2.5' transform='rotate(45 20 20)'/%3E%3C/svg%3E",
+    icon: "/favicon.svg",
   },
 };
 

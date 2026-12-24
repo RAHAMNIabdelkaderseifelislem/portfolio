@@ -1,17 +1,6 @@
-// Recurring visual signature: the two-squares eight-point mark and the
-// conceptual agent loop (perception → reasoning → memory → adaptation →
-// evaluation). The loop is a research-concept diagram, captioned as such —
-// it does not claim to depict a deployed system.
-
-// Two overlapping squares — the personal mark, reused in header, footer and favicon.
-export function StarMark({ className = "mark" }) {
-  return (
-    <svg className={className} viewBox="0 0 40 40" aria-hidden="true" focusable="false">
-      <rect x="9" y="9" width="22" height="22" fill="none" stroke="var(--annotation)" strokeWidth="2.4" />
-      <rect x="9" y="9" width="22" height="22" fill="none" stroke="var(--accent)" strokeWidth="2.4" transform="rotate(45 20 20)" />
-    </svg>
-  );
-}
+// Conceptual agent loop (perception → reasoning → memory → adaptation →
+// evaluation). A research-concept diagram, captioned as such — it does not
+// claim to depict a deployed system. (The personal mark lives in Brand.jsx.)
 
 const NODES = [
   { label: "perception", x: 170, y: 44 },

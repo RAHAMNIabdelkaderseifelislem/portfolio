@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 48" role="img" aria-label="RAHMANI — AbdElKader Seif El Islem Rahmani">
+  <path d="M40 10 H10 V38 H38" fill="none" stroke="#182235" stroke-width="2.6" stroke-linecap="square"/>
+  <g fill="none" stroke="#182235" stroke-width="3.4" stroke-linecap="square" stroke-linejoin="miter">
+  <path d="M10 36 L17.5 15 L25 36"/>
+  <path d="M13.4 28 H21.6" stroke="#8A6234"/>
+  <path d="M28.5 36 V15"/>
+  <path d="M28.5 15 H34 C37 15 38.4 17 38.4 20 C38.4 23 37 25 34 25 H28.5"/>
+  <path d="M32.8 25 L38.5 36" stroke="#8A6234"/>
+</g>
+  <text x="52" y="30" font-family="Georgia, 'Times New Roman', serif" font-size="21" font-weight="600" letter-spacing="6" fill="#182235">RAHMANI</text>
+</svg>

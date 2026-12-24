@@ -76,15 +76,29 @@ semantics, which is what makes admin, uploads, tests and Playwright work under `
 
 ## Design system
 
-"Research notebook meets intelligent-systems laboratory." Tokens live in `app/globals.css`:
-dark-default ink/teal/archival-amber palette with a designed light theme (`[data-theme=light]`,
-persisted to `localStorage`, applied pre-paint to avoid FOUC). Typography: Newsreader for display
-and long-form reading, Inter for UI, IBM Plex Mono for metadata/annotation labels
-(`RESEARCH / 01`). The recurring motif is the two-squares eight-point mark plus Fig. 01, the
-labelled conceptual agent loop (perception → reasoning → memory → adaptation → evaluation),
-captioned everywhere as a research diagram rather than a product diagram. Motion is limited to
-hover states and one fade-in; `prefers-reduced-motion` disables animation. Focus states use a
-2px archival-amber outline; targets were checked to AA contrast in both themes.
+**Midnight Indigo & Parchment + Antique Copper** (tokens in `app/globals.css`). Dark (default):
+bg `#182235`, surface `#202D40`, elevated `#28374A`, text `#F1EDE3`, muted `#B6C0CB`, copper accent
+`#BE9863`, borders `#39475A`. Light (independent design, not an inversion): parchment bg `#F1EDE3`,
+white surfaces, indigo text `#182235`, accent `#8A6234`. The suggested copper values were refined
+(#B18A58 → #BE9863 dark, #A77B45 → #8A6234 light) so accent text meets WCAG AA on backgrounds and
+surfaces in both themes. A muted steel-indigo (`--accent2`) distinguishes engineering from research.
+Typography: Newsreader (display/long-form), Inter (UI), IBM Plex Mono (metadata); forced uppercase
+was removed from labels in the second iteration — technical annotations read as written.
+Dark is the default (`[data-theme]` persisted to `localStorage`, applied pre-paint).
+
+**Personal mark** (`components/Brand.jsx`): a geometric **AR monogram** — A's copper crossbar and
+R's copper leg inside an open square frame (iteration, not a closed system). Variants: framed
+(primary lockup with the RAHMANI wordmark), plain, mono (single-colour documents), and tile-dark /
+tile-light app tiles. Static assets live in `public/brand/` (`logo-primary.svg`,
+`logo-primary-dark.svg`, `logo-mono.svg`, `logo-tile.svg`, `logo-tile-light.svg`) with
+`public/favicon.svg` as the browser-tab icon. Fig. 01, the labelled conceptual agent loop
+(perception → reasoning → memory → adaptation → evaluation), remains the research diagram,
+captioned as conceptual. Motion is limited to hover states and one fade-in;
+`prefers-reduced-motion` disables animation. Focus states use a 2px copper outline.
+
+The homepage hero is an editorial split: text (name, headline, intro, pathways, profiles) left,
+the real uploaded portrait in a framed 4:5 crop right (~one third of hero width). On mobile the
+order is intro → portrait → calls to action. The portrait is never repeated at size elsewhere.
 
 ## SEO & performance
 
