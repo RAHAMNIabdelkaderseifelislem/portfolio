@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { requireAdmin } from "../../../../lib/auth";
 import {
   DriveError, parseDriveInput, getDriveFileMeta, listDriveFolder,
-  syncableFiles, mergeSyncedPresentations,
+  syncableFiles, mergeSyncedPresentations, isPubliclyShared,
 } from "../../../../lib/drive";
 
 export const dynamic = "force-dynamic";
@@ -42,6 +42,7 @@ export async function POST(req) {
     const merged = mergeSyncedPresentations(
       Array.isArray(body?.presentations) ? body.presentations : [],
       files,
+      { inheritedSharedPublicly: isFolder ? isPubliclyShared(meta) : false },
     );
     return json({ presentations: merged.presentations, added: merged.added, updated: merged.updated, isFolder });
   } catch (e) {

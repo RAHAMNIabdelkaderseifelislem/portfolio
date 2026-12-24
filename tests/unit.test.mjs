@@ -379,3 +379,13 @@ test("folder sync recurses into subfolders (metadata only)", async () => {
   const files = await listDriveFolder("root1", { env, fetchImpl });
   assert.deepEqual(files.map((f) => f.id).sort(), ["a", "b"]);
 });
+
+test("files inherit sharing from an anyone-with-the-link folder", async () => {
+  const { presentationFromDriveFile, mergeSyncedPresentations } = await import("../lib/drive.js");
+  const file = { id: "pptxFileId123456", name: "Lecture.pptx", mimeType: "application/vnd.openxmlformats-officedocument.presentationml.presentation", permissions: [] };
+  assert.equal(presentationFromDriveFile(file).sharedPublicly, false);
+  assert.equal(presentationFromDriveFile(file, { inheritedSharedPublicly: true }).sharedPublicly, true);
+  const merged = mergeSyncedPresentations([], [file], { inheritedSharedPublicly: true });
+  assert.equal(merged.presentations[0].sharedPublicly, true);
+  assert.equal(merged.presentations[0].visibility, "hidden");
+});
