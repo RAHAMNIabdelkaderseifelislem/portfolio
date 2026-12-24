@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { getContent, getPublicContent, saveContent, resetContent, validateContentDetailed } from "../../../lib/content";
 import { requireAdmin, optionalSession } from "../../../lib/auth";
+import { ensureStudioDraftsForLecturing } from "../../../lib/studioSync";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +34,7 @@ export async function PUT(req) {
     if (e?.validationErrors) return json({ error: e.validationErrors.join(" "), errors: e.validationErrors, issues: e.issues || validateContentDetailed(body) }, { status: 400 });
     return json({ error: "Could not save content. Check server logs / storage availability." }, { status: 500 });
   }
+  try { await ensureStudioDraftsForLecturing(); } catch { /* studio drafts are best-effort */ }
   try { revalidatePath("/", "layout"); } catch { /* revalidation is best-effort off-Netlify */ }
   return json({ ok: true });
 }

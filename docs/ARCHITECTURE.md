@@ -169,6 +169,62 @@ Session** panel shows the real session expiry from `/api/auth/session`.
   propagate to the rendering function, so inline scripts were blocked and the admin never
   hydrated. `frame-src` permits Netlify's own preview toolbar on deploy previews.
 
+## Course Studio
+
+A personal teaching portfolio at `/course-studio` (separate from the
+Lecturing record): studio courses, each with embedded presentation
+metadata — **never file binaries**. Records live in `content.studioCourses`
+(presentation fields: kind `pdf|slides|pptx|other`, mime type, Drive file
+id, size, modified time, sharing state, per-item `visibility`,
+`allowPreview`, `allowDownload`).
+
+- **Import/sync** (`lib/drive.js`, `POST /api/drive/sync`, admin-only):
+  official Google Drive API v3. Two credential modes — an API key
+  (`GOOGLE_DRIVE_API_KEY`, public/shared files) or an OAuth refresh token
+  (`GOOGLE_DRIVE_CLIENT_ID/_SECRET/_REFRESH_TOKEN`, the owner's files).
+  Sync fetches metadata only (recursing into subfolders, bounded) and
+  merges it server-side; admin-curated fields (visibility,
+  preview/download flags, custom titles, descriptions) survive re-syncs,
+  and **new items default to hidden with preview and download off**
+  (fail-closed). Sync failures map Google's error reasons to actionable
+  messages (not shared “anyone with the link”, invalid/restricted API
+  key, Drive API not enabled, quota). File names drive order and titles:
+  `03-Von-Neumann-vs-Harvard-Architecture.pptx` becomes order 3, title
+  “Von Neumann vs Harvard Architecture”; numbered files list first in
+  numeric order, unnumbered after A–Z. An admin-edited title is marked
+  custom and preserved on re-sync (order still follows the file name).
+- **Lecturing bridge** (`lib/studioSync.js`): saving a lecturing course
+  with a Drive link in `materialsUrl` auto-creates/updates a hidden
+  Course Studio draft (`lecturingSlug`-linked, folder pre-filled,
+  metadata synced when credentials exist). The public Lecturing page
+  then links straight to that studio course page whenever a linked course
+  exists — published or still a hidden draft (unpublished drafts render a
+  "not published yet" placeholder with no file data; unknown slugs 404).
+  The raw Drive URL is never rendered publicly, and Course Studio is not
+  linked from the main navigation (visitors arrive via Lecturing).
+- **Privacy contract** (`lib/studio.js`): the public serializer
+  (`getPublicContent`) drops hidden courses/presentations and never emits
+  a Drive file id. Preview URLs (Drive embed) exist only for files shared
+  "anyone with the link" in Drive with preview explicitly allowed.
+- **Downloads** (`GET /api/studio/download`): every request re-checks the
+  full document (course public + presentation public + download allowed);
+  all denials are an indistinguishable 404. With OAuth configured the
+  binary streams through the endpoint (the Drive file stays private);
+  with only an API key, publicly-shared files redirect to Google's
+  download URL.
+- **Preview players**: PPTX loads in Microsoft's Office viewer and Google
+  Slides in the Slides embed player (true slide decks with ←/→ navigation);
+  PDFs use the Drive preview. PPTX bytes are fed to the Office viewer
+  through `/api/studio/download?purpose=preview` (same-origin streaming,
+  Google interstitial handled server-side) because Microsoft's fetcher
+  cannot ingest `uc?export=download` URLs directly. `frame-src` allows `drive.google.com`,
+  `docs.google.com` and `view.officeapps.live.com` (in both
+  `next.config.mjs` and `netlify.toml`). The viewer stage is near-fullscreen
+  with a Full screen toggle; an “Open in Drive” fallback link is shown
+  whenever the file is shared.
+- Course Studio is a presentation viewer, deliberately not an LMS: no
+  student accounts, assignments, grading, analytics, or generated content.
+
 ## Testing strategy
 
 Unit (`node --test`): slugs, migration idempotency/preservation, schema rules including the

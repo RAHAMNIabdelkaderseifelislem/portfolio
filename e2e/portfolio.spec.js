@@ -398,3 +398,108 @@ test.describe("admin + publishing flows", () => {
     await putContent(page, clean);
   });
 });
+
+test.describe("course studio", () => {
+  test("public pages sanitize presentations and download endpoint enforces rules", async ({ page }) => {
+    await apiAuthed(page);
+    const content = await getFullContent(page);
+    const fid = "e2efakedrivefile1"; // slug-safe: migration normalizes record ids to slugs
+    content.studioCourses = [{
+      title: "E2E Studio Course", slug: "e2e-studio-course", subtitle: "", description: "Studio test course.",
+      academicYear: "2026-2027", semester: "1st semester", level: "", institution: "", topics: ["AI"],
+      featured: false, visibility: "public",
+      presentations: [
+        { id: fid, title: "Public Deck", driveName: "Public Deck", description: "", kind: "slides", mimeType: "application/vnd.google-apps.presentation", driveFileId: fid, sizeBytes: 2048, modifiedTime: "2026-01-01T00:00:00.000Z", sharedPublicly: true, allowPreview: true, allowDownload: true, visibility: "public", source: "manual" },
+        { id: "hidden-deck", title: "Secret Deck", driveName: "Secret Deck", description: "", kind: "pdf", mimeType: "application/pdf", driveFileId: "secretFileId12345", sizeBytes: 1024, modifiedTime: "", sharedPublicly: true, allowPreview: true, allowDownload: true, visibility: "hidden", source: "manual" },
+        { id: "nodl-deck", title: "No Download Deck", driveName: "No Download Deck", description: "", kind: "pdf", mimeType: "application/pdf", driveFileId: "noDlFileId123456", sizeBytes: 1024, modifiedTime: "", sharedPublicly: false, allowPreview: true, allowDownload: false, visibility: "public", source: "manual" },
+      ],
+    }];
+    // A lecturing course carrying a Drive materials link: saving it
+    // auto-creates a linked hidden studio draft (slug taken from its title).
+    content.courses = [
+      ...(content.courses || []).filter((x) => x.slug !== "e2e-lecturing-course"),
+      {
+        id: "e2e-lecturing-course", slug: "e2e-lecturing-course", title: "E2E Lecturing Course",
+        year: "2026-2027", semester: "1st semester", level: "Master 1", institution: "University of Naama",
+        department: "", scope: "Full module", parts: ["Course"], status: "assigned", note: "",
+        topics: [], visibility: "public",
+        materialsUrl: "https://drive.google.com/drive/folders/e2efolder1234567890",
+      },
+    ];
+    await putContent(page, content);
+
+    await page.goto("/course-studio/e2e-studio-course");
+    await expect(page.getByRole("heading", { name: "E2E Studio Course" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Public Deck/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Secret Deck/ })).toHaveCount(0);
+    const html = await page.content();
+    expect(html).not.toContain("secretFileId12345");
+    expect(html).not.toContain("noDlFileId123456");
+
+    const okRes = await page.context().request.get("/api/studio/download?course=e2e-studio-course&item=" + fid, { maxRedirects: 0 });
+    expect(okRes.status()).toBe(302);
+    expect(okRes.headers().location).toContain("uc?export=download&id=" + fid);
+
+    const deniedRes = await page.context().request.get("/api/studio/download?course=e2e-studio-course&item=nodl-deck");
+    expect(deniedRes.status()).toBe(404);
+
+    const hiddenRes = await page.context().request.get("/api/studio/download?course=e2e-studio-course&item=hidden-deck");
+    expect(hiddenRes.status()).toBe(404);
+
+    // Preview-purpose requests obey the same server-side rules.
+    const previewDenied = await page.context().request.get("/api/studio/download?course=e2e-studio-course&item=nodl-deck&purpose=preview");
+    expect(previewDenied.status()).toBe(404);
+    const previewHidden = await page.context().request.get("/api/studio/download?course=e2e-studio-course&item=hidden-deck&purpose=preview");
+    expect(previewHidden.status()).toBe(404);
+
+    await page.goto("/course-studio");
+    await expect(page.getByRole("link", { name: /E2E Studio Course/ })).toBeVisible();
+
+    // Lecturing button: a linked studio draft exists (auto-created by the
+    // bridge on save), so the button must lead to the studio course page —
+    // never straight to Drive — and that page itself handles the
+    // not-yet-published state without exposing any file data.
+    await page.goto("/lecturing");
+    await expect(page.locator('a[href="/course-studio/e2e-lecturing-course"]')).toBeVisible();
+    await expect(page.locator('a[href*="e2efolder1234567890"]')).toHaveCount(0);
+
+    await page.goto("/course-studio/e2e-lecturing-course");
+    await expect(page.getByRole("heading", { name: "Course materials" })).toBeVisible();
+    await expect(page.getByText(/not been published yet/i)).toBeVisible();
+    const draftHtml = await page.content();
+    expect(draftHtml).not.toContain("e2efolder1234567890");
+
+    const missingRes = await page.context().request.get("/course-studio/does-not-exist");
+    expect(missingRes.status()).toBe(404);
+
+    // Course Studio is no longer in the main navigation.
+    await expect(page.locator('.nav-links a[href="/course-studio"]')).toHaveCount(0);
+  });
+});
+
+test.describe("drive sync endpoint", () => {
+  test("rejects unauthenticated, invalid and unconfigured requests cleanly (never 500)", async ({ page }) => {
+    const anon = await page.context().request.post("/api/drive/sync", {
+      data: { input: "x", presentations: [] },
+      headers: { "x-admin-request": "1" },
+    });
+    expect(anon.status()).toBe(401);
+
+    await apiAuthed(page);
+    const bad = await page.context().request.post("/api/drive/sync", {
+      data: { input: "not a drive link", presentations: [] },
+      headers: { "x-admin-request": "1" },
+    });
+    expect(bad.status()).toBe(400);
+
+    // No GOOGLE_DRIVE_* env in CI: a well-formed request gets the designed
+    // 503 with a JSON error — regression test for the status-object bug
+    // that turned this into a bare 500.
+    const unconfigured = await page.context().request.post("/api/drive/sync", {
+      data: { input: "https://drive.google.com/drive/folders/1AbCdefGhijKlmnop", presentations: [] },
+      headers: { "x-admin-request": "1" },
+    });
+    expect(unconfigured.status()).toBe(503);
+    expect((await unconfigured.json()).error).toContain("not configured");
+  });
+});

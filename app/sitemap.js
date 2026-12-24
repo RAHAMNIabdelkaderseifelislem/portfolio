@@ -12,6 +12,7 @@ const STATIC = [
   ["/credentials", 0.7, "monthly"],
   ["/blog", 0.9, "weekly"],
   ["/lecturing", 0.7, "monthly"],
+  ["/course-studio", 0.7, "monthly"],
   ["/contact", 0.6, "yearly"],
 ];
 
@@ -41,6 +42,10 @@ export default async function sitemap() {
   for (const p of content.projects || []) {
     if (p.visibility === "hidden") continue;
     entries.push({ url: absolute(`/engineering/${p.slug}`), lastModified: p.updatedAt || undefined, changeFrequency: "monthly", priority: 0.7 });
+  }
+  // Studio courses: sanitized public shape (hidden courses already removed).
+  for (const s of content.studioCourses || []) {
+    entries.push({ url: absolute(`/course-studio/${s.slug}`), changeFrequency: "monthly", priority: 0.6 });
   }
   return entries;
 }

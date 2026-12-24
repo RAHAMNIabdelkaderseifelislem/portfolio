@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Field, TupleList, ObjList } from "../../components/admin/fields";
 import { BLANK, FIELDS, TITLE } from "../../components/admin/defs";
-import { BlogPanel, FilesPanel, MediaPanel, BackupsPanel } from "../../components/admin/panels";
+import { BlogPanel, FilesPanel, MediaPanel, BackupsPanel, StudioPanel } from "../../components/admin/panels";
 import { RahmaniMark } from "../../components/Brand";
 import { PUBLIC_THEME_VARIANTS, normalizeThemeChoice } from "../../lib/themes";
 import "./admin.css"; // admin-only styles (kept out of the public CSS bundle)
@@ -20,7 +20,7 @@ const NAV_GROUPS = [
   ["Content", [
     ["profile", "Profile"], ["papers", "Publications"], ["researchProjects", "Research Projects"],
     ["projects", "Engineering Projects"], ["experience", "Experience"], ["certificates", "Certifications"],
-    ["blog", "Blog"], ["courses", "Lecturing"], ["skills", "Skills"], ["timeline", "Timeline"], ["contact", "Contact"],
+    ["blog", "Blog"], ["courses", "Lecturing"], ["studio", "Course Studio"], ["skills", "Skills"], ["timeline", "Timeline"], ["contact", "Contact"],
   ]],
   ["Configuration", [["cv", "CV & Documents"], ["media", "Media Library"], ["seo", "SEO"], ["appearance", "Appearance"]]],
   ["System", [["backups", "Backups & Revisions"], ["raw", "Advanced JSON"], ["security", "Security / Session"]]],
@@ -36,6 +36,7 @@ const SECTION_META = {
   certificates: ["Certifications", "Credentials, with per-certificate media managed in Media Library."],
   blog: ["Blog", "Articles. Drafts are never public; publishing requires a title, content and a publication date (enforced at Save)."],
   courses: ["Lecturing", "University lecturing assignments, grouped by year and semester on the public page."],
+  studio: ["Course Studio", "Personal teaching portfolio: studio courses and their presentations (PDF / Slides / PowerPoint). Sync metadata from Google Drive or add files by ID; presentations start hidden and nothing is public until you set it. Preview/download rules are enforced server-side."],
   skills: ["Skills", "Capability areas with their skill lists."],
   timeline: ["Timeline", "The research map centre and the research-evolution timeline."],
   contact: ["Contact", "Public contact addresses, profile links and complementary service buttons."],
@@ -554,6 +555,7 @@ export default function Admin() {
               {tab === "certificates" && objList("certificates", "certificate")}
               {tab === "blog" && <BlogPanel items={c.articles || []} onChange={set("articles")} errors={colIssues("articles")} setMsg={setMsg} projects={c.projects || []} papers={c.papers || []} />}
               {tab === "courses" && objList("courses", "course")}
+              {tab === "studio" && <StudioPanel items={c.studioCourses || []} onChange={set("studioCourses")} errors={colIssues("studioCourses")} setMsg={setMsg} />}
 
               {tab === "skills" && (
                 <div>

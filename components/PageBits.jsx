@@ -39,8 +39,22 @@ export function groupCourses(courses) {
 
 export const COURSE_STATUS = { completed: ["Completed", ""], assigned: ["Assigned", "amber"], pending: ["Charge pending", "plain"] };
 
-export function CourseList({ courses }) {
+export function CourseList({ courses, studioCourses = [], studioCourseLinks = [] }) {
   const years = groupCourses(courses);
+  // A linked studio course (published or still a hidden draft) decides the
+  // button: it leads to the studio course page, which itself shows a
+  // "not published yet" state for drafts. The raw Drive link stored in
+  // materialsUrl is never rendered publicly.
+  const studioByLecturing = new Map(
+    (studioCourseLinks || [])
+      .filter((s) => s?.lecturingSlug && s?.slug)
+      .map((s) => [s.lecturingSlug, s.slug]),
+  );
+  for (const s of studioCourses || []) {
+    if (s?.lecturingSlug && s?.slug && !studioByLecturing.has(s.lecturingSlug)) {
+      studioByLecturing.set(s.lecturingSlug, s.slug);
+    }
+  }
   return (
     <div>
       {years.map((y) => (
@@ -62,11 +76,11 @@ export function CourseList({ courses }) {
                         {x.scope}{x.parts?.length ? ` (${x.parts.join(" + ")})` : ""}{x.note ? ` · ${x.note}` : ""}
                       </div>
                       {(x.topics || []).length > 1 * 0 && (x.topics || []).map((t) => <span className="tag" key={t}>{t}</span>)}
-                      {x.materialsUrl && (
-                        <a className="course-link" href={x.materialsUrl} target="_blank" rel="noopener noreferrer">
-                          Coursework materials ↗
+                      {studioByLecturing.has(x.slug) ? (
+                        <a className="course-link" href={`/course-studio/${studioByLecturing.get(x.slug)}`}>
+                          Coursework materials
                         </a>
-                      )}
+                      ) : null}
                     </div>
                     <span className={`badge ${cls}`}>{label}</span>
                   </article>

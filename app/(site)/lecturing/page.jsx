@@ -29,8 +29,18 @@ export default async function LecturingPage() {
 
       <section className="block">
         <SectionHeading index="RECORD" title="Lecturing record" />
-        <CourseList courses={c.courses} />
+        <CourseList courses={c.courses} studioCourses={c.studioCourses} studioCourseLinks={c.studioCourseLinks} />
       </section>
+
+      {c.studioCourses?.length ? (
+        <section className="block">
+          <SectionHeading index="STUDIO" title="Course Studio" />
+          <p>
+            The presentations and materials behind these courses live in the{" "}
+            <a href="/course-studio">Course Studio</a> — preview online where enabled, download where offered.
+          </p>
+        </section>
+      ) : null}
 
       <section className="block">
         <SectionHeading index="MENTORING" title="Beyond the timetable" />
