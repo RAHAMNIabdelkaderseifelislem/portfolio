@@ -65,4 +65,15 @@ test("CSRF guard requires the custom header and a same-origin Origin", () => {
   assert.equal(auth.csrfOk(mk({ origin: "https://aekrahmani.netlify.app" })), false); // no custom header
   assert.equal(auth.csrfOk(mk({ "x-admin-request": "1", origin: "https://evil.example" })), false);
   assert.equal(auth.csrfOk(mk({ "x-admin-request": "1" })), true); // no Origin (non-browser) tolerated
+  // Next dev synthesises req.url with a localhost host; the Host header is authoritative.
+  const devReq = {
+    headers: new Headers({ "x-admin-request": "1", origin: "http://127.0.0.1:3100", host: "127.0.0.1:3100" }),
+    url: "http://localhost:3100/api/content",
+  };
+  assert.equal(auth.csrfOk(devReq), true);
+  const crossSite = {
+    headers: new Headers({ "x-admin-request": "1", origin: "https://evil.example", host: "127.0.0.1:3100" }),
+    url: "http://localhost:3100/api/content",
+  };
+  assert.equal(auth.csrfOk(crossSite), false);
 });

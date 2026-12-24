@@ -251,6 +251,7 @@ test.describe("admin + publishing flows", () => {
     const list = await (await page.context().request.get("/api/backups")).json();
     expect(list.backups.some((b) => b.label === "e2e backup")).toBeTruthy();
     await page.goto("/admin");
+    await expect(page.getByRole("heading", { name: "Portfolio dashboard" })).toBeVisible();
     const navMenuBtn = page.getByRole("button", { name: "Menu", exact: true });
     if (await navMenuBtn.isVisible()) await navMenuBtn.click();
     await page.getByRole("button", { name: "Backups & Revisions" }).click();

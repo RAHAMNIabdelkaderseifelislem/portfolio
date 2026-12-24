@@ -131,7 +131,7 @@ header.site{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--
 .theme-toggle:hover{color:var(--text);border-color:var(--accent)}
 .theme-dot{width:10px;height:10px;border-radius:50%;border:1px solid var(--line);flex:none}
 .theme-menu-wrap{position:relative;display:inline-flex}
-.theme-panel{position:absolute;top:calc(100% + 10px);right:0;width:296px;max-width:calc(100vw - 40px);background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:8px;z-index:60;text-align:left}
+.theme-panel{position:absolute;top:calc(100% + 10px);right:0;width:296px;max-width:calc(100vw - 40px);max-height:min(72vh,540px);overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:8px;z-index:60;text-align:left}
 .theme-panel-title{font:500 11px var(--mono);letter-spacing:.12em;color:var(--muted);margin:4px 8px 8px}
 .theme-panel-note{color:var(--faint);letter-spacing:0}
 .theme-option{display:flex;align-items:center;gap:12px;width:100%;padding:9px 10px;border:1px solid transparent;border-radius:9px;background:none;color:var(--text);cursor:pointer;text-align:left;font-family:var(--sans)}
