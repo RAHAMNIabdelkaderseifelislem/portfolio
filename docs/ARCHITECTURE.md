@@ -197,7 +197,11 @@ id, size, modified time, sharing state, per-item `visibility`,
   with a Drive link in `materialsUrl` auto-creates/updates a hidden
   Course Studio draft (`lecturingSlug`-linked, folder pre-filled,
   metadata synced when credentials exist). The public Lecturing page
-  then links to the studio course instead of the raw Drive URL.
+  then links straight to that studio course page whenever a linked course
+  exists — published or still a hidden draft (unpublished drafts render a
+  "not published yet" placeholder with no file data; unknown slugs 404).
+  The raw Drive URL is never rendered publicly, and Course Studio is not
+  linked from the main navigation (visitors arrive via Lecturing).
 - **Privacy contract** (`lib/studio.js`): the public serializer
   (`getPublicContent`) drops hidden courses/presentations and never emits
   a Drive file id. Preview URLs (Drive embed) exist only for files shared

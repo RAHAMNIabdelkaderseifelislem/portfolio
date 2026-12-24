@@ -414,6 +414,18 @@ test.describe("course studio", () => {
         { id: "nodl-deck", title: "No Download Deck", driveName: "No Download Deck", description: "", kind: "pdf", mimeType: "application/pdf", driveFileId: "noDlFileId123456", sizeBytes: 1024, modifiedTime: "", sharedPublicly: false, allowPreview: true, allowDownload: false, visibility: "public", source: "manual" },
       ],
     }];
+    // A lecturing course carrying a Drive materials link: saving it
+    // auto-creates a linked hidden studio draft (slug taken from its title).
+    content.courses = [
+      ...(content.courses || []).filter((x) => x.slug !== "e2e-lecturing-course"),
+      {
+        id: "e2e-lecturing-course", slug: "e2e-lecturing-course", title: "E2E Lecturing Course",
+        year: "2026-2027", semester: "1st semester", level: "Master 1", institution: "University of Naama",
+        department: "", scope: "Full module", parts: ["Course"], status: "assigned", note: "",
+        topics: [], visibility: "public",
+        materialsUrl: "https://drive.google.com/drive/folders/e2efolder1234567890",
+      },
+    ];
     await putContent(page, content);
 
     await page.goto("/course-studio/e2e-studio-course");
@@ -442,6 +454,26 @@ test.describe("course studio", () => {
 
     await page.goto("/course-studio");
     await expect(page.getByRole("link", { name: /E2E Studio Course/ })).toBeVisible();
+
+    // Lecturing button: a linked studio draft exists (auto-created by the
+    // bridge on save), so the button must lead to the studio course page —
+    // never straight to Drive — and that page itself handles the
+    // not-yet-published state without exposing any file data.
+    await page.goto("/lecturing");
+    await expect(page.locator('a[href="/course-studio/e2e-lecturing-course"]')).toBeVisible();
+    await expect(page.locator('a[href*="e2efolder1234567890"]')).toHaveCount(0);
+
+    await page.goto("/course-studio/e2e-lecturing-course");
+    await expect(page.getByRole("heading", { name: "Course materials" })).toBeVisible();
+    await expect(page.getByText(/not been published yet/i)).toBeVisible();
+    const draftHtml = await page.content();
+    expect(draftHtml).not.toContain("e2efolder1234567890");
+
+    const missingRes = await page.context().request.get("/course-studio/does-not-exist");
+    expect(missingRes.status()).toBe(404);
+
+    // Course Studio is no longer in the main navigation.
+    await expect(page.locator('.nav-links a[href="/course-studio"]')).toHaveCount(0);
   });
 });
 

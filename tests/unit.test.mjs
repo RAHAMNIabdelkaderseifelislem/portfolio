@@ -508,3 +508,19 @@ test("public drive byte fetch handles the virus-scan interstitial", async () => 
   assert.equal(await r2.text(), "PK-after-confirm");
   assert.equal(calls, 2);
 });
+
+test("studio course links include hidden drafts, slug pairing only", async () => {
+  const { studioCourseLinks } = await import("../lib/studio.js");
+  const links = studioCourseLinks({
+    studioCourses: [
+      { slug: "draft-course", lecturingSlug: "lec-1", visibility: "hidden", title: "Secret Draft Title", presentations: [{ driveFileId: "xyz" }] },
+      { slug: "pub-course", lecturingSlug: "lec-2", visibility: "public" },
+      { slug: "standalone", visibility: "public" },
+      { lecturingSlug: "lec-3", visibility: "public" },
+    ],
+  });
+  assert.deepEqual(links, [
+    { lecturingSlug: "lec-1", slug: "draft-course" },
+    { lecturingSlug: "lec-2", slug: "pub-course" },
+  ]);
+});

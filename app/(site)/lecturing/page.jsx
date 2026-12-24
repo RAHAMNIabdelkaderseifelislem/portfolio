@@ -29,7 +29,7 @@ export default async function LecturingPage() {
 
       <section className="block">
         <SectionHeading index="RECORD" title="Lecturing record" />
-        <CourseList courses={c.courses} studioCourses={c.studioCourses} />
+        <CourseList courses={c.courses} studioCourses={c.studioCourses} studioCourseLinks={c.studioCourseLinks} />
       </section>
 
       {c.studioCourses?.length ? (
