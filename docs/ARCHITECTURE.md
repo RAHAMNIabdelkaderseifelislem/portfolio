@@ -154,9 +154,14 @@ Session** panel shows the real session expiry from `/api/auth/session`.
   public site and disallows `/admin`, `/api/`; RSS at `/rss.xml`.
 - Pages are server-rendered on demand (`force-dynamic`) so admin edits appear immediately;
   successful saves call `revalidatePath("/", "layout")` as a belt-and-braces measure.
-- Fonts load from Google Fonts with `display=swap` (kept as a runtime link so builds never depend
-  on font availability); uploaded assets are cache-versioned; no heavy client libraries ship to
-  public pages (shared JS ≈ 103 kB first load at time of writing).
+- Fonts are self-hosted (Fontsource latin subsets in `public/fonts/`, `@font-face` with
+  `display=swap`, hero faces preloaded) — no third-party stylesheet blocks first paint; uploaded
+  assets are cache-versioned; no heavy client libraries ship to public pages (shared JS
+  ≈ 103 kB first load at time of writing). Security headers: `middleware.js` sets a per-request
+  nonce-based CSP (`script-src 'self' 'nonce-…' 'strict-dynamic'`, dev relaxes eval/ws for
+  `next dev` only); `nosniff`/`Referrer-Policy` also remain as static backstops in
+  `next.config.mjs`/`netlify.toml`, which no longer carry CSP so they cannot conflict with the
+  nonce. `frame-src` additionally permits Netlify's own preview toolbar on deploy previews.
 
 ## Testing strategy
 
