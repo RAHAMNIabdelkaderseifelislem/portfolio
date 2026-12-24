@@ -40,7 +40,12 @@ test.describe("public site", () => {
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Building intelligent systems");
     await expect(page.getByRole("link", { name: /Explore research/i })).toBeVisible();
     await expect(page.getByRole("link", { name: /Explore engineering/i })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Research", exact: true })).toBeVisible();
+    // On mobile viewports the nav lives behind the Menu button.
+    const researchLink = page.getByRole("link", { name: "Research", exact: true });
+    if (!(await researchLink.isVisible())) {
+      await page.getByRole("button", { name: "Menu" }).click();
+    }
+    await expect(researchLink).toBeVisible();
   });
 
   test("research page renders questions and publications", async ({ page }) => {
@@ -54,7 +59,7 @@ test.describe("public site", () => {
     await page.goto("/engineering");
     await page.getByRole("link", { name: /rahmani-portfolio \(this site\)/i }).first().click();
     await expect(page.getByRole("heading", { level: 1 })).toContainText("rahmani-portfolio");
-    await expect(page.getByRole("link", { name: /GitHub/i })).toBeVisible();
+    await expect(page.locator("#main").getByRole("link", { name: /GitHub/i })).toBeVisible();
     await expect(page.getByRole("link", { name: /Live deployment/i })).toBeVisible();
   });
 
@@ -209,6 +214,6 @@ test.describe("admin + publishing flows", () => {
     expect(list.backups.some((b) => b.label === "e2e backup")).toBeTruthy();
     await page.goto("/admin");
     await page.getByRole("tab", { name: "Backups & Revisions" }).click();
-    await expect(page.getByText("e2e backup")).toBeVisible();
+    await expect(page.getByText("e2e backup").first()).toBeVisible();
   });
 });
