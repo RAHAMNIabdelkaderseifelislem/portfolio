@@ -39,8 +39,8 @@ export function SiteHeader({ shortName, defaultTheme }) {
               {label}
             </a>
           ))}
-          <ThemeSelector defaultTheme={defaultTheme} />
         </div>
+        <ThemeSelector defaultTheme={defaultTheme} />
       </nav>
     </header>
   );
