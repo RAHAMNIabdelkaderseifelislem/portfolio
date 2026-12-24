@@ -35,9 +35,17 @@ export default async function EngineeringPage() {
         <h1>Building systems that survive production</h1>
         <p className="lede">
           Research asks what agents can become; engineering finds out what survives contact with production.
-          This page is the evidence: production platforms, open-source work, and research implementations —
-          with architecture and results stated plainly.
+          This page is the evidence: production platforms, personal and open-source projects, and research
+          implementations — with architecture and results stated plainly and code linked where it is public.
         </p>
+        <div className="chip-row" aria-label="Project categories">
+          {ordered.map((cat) => (
+            <a key={cat} className="chip" href={`#cat-${cat}`}>
+              {PROJECT_CATEGORY_LABELS[cat] || cat} ({projects.filter((x) => (x.category || "independent") === cat).length})
+            </a>
+          ))}
+          <a className="chip" href="https://github.com/RAHAMNIabdelkaderseifelislem/" target="_blank" rel="noopener noreferrer">GitHub profile ↗</a>
+        </div>
       </div>
 
       <section className="block">
@@ -88,7 +96,7 @@ export default async function EngineeringPage() {
       </section>
 
       {ordered.map((cat) => (
-        <section className="block" key={cat} style={cat === ordered[ordered.length - 1] ? { borderBottom: 0 } : undefined}>
+        <section className="block" id={`cat-${cat}`} key={cat} style={{ scrollMarginTop: 84, ...(cat === ordered[ordered.length - 1] ? { borderBottom: 0 } : {}) }}>
           <SectionHeading index={PROJECT_CATEGORY_LABELS[cat] || cat} title={`${PROJECT_CATEGORY_LABELS[cat] || cat} projects`} />
           <div className="card-grid">
             {projects.filter((x) => (x.category || "independent") === cat).map((x) => <ProjectCard key={x.slug} project={x} />)}

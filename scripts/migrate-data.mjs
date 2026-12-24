@@ -272,6 +272,19 @@ if (!Array.isArray(raw.articles) || raw.articles.length === 0) {
   ];
 }
 
+// Personal / open-source projects from the author's GitHub profile
+// (verified against the repositories themselves; added only when missing).
+{
+  const have = new Set((raw.projects || []).map((x) => x.slug));
+  const ghProjects = [
+    { slug: "papersift", name: "PaperSift", category: "open-source", githubUrl: "https://github.com/RAHAMNIabdelkaderseifelislem/papersift", deploymentUrl: "", docsUrl: "https://github.com/RAHAMNIabdelkaderseifelislem/papersift#readme", nonDeployedException: "Open-source repository (pre-release CLI); no public deployment — code and usage are on GitHub.", description: "LLM-powered research assistant that discovers, ranks and organizes academic papers (see data/content.json for the full case study)." },
+    { slug: "neuroforge", name: "NeuroForge", category: "open-source", githubUrl: "https://github.com/RAHAMNIabdelkaderseifelislem/NeuroForge", deploymentUrl: "", docsUrl: "https://github.com/RAHAMNIabdelkaderseifelislem/NeuroForge#readme", nonDeployedException: "Open-source repository (beta, run locally); no public deployment is recorded — see the repository README.", description: "Drag-and-drop neural-network builder with PyTorch and Streamlit (see data/content.json for the full case study)." },
+    { slug: "architectural-patterns-supplementary-materials", name: "Architectural Patterns for Self-Improving Intelligent Agents — Supplementary Materials", category: "research-implementation", githubUrl: "https://github.com/RAHAMNIabdelkaderseifelislem/Architectural_Patterns_for_Self-Improving_Intelligent_Agents", deploymentUrl: "", docsUrl: "https://github.com/RAHAMNIabdelkaderseifelislem/Architectural_Patterns_for_Self-Improving_Intelligent_Agents#readme", nonDeployedException: "", description: "Supplementary research dataset and reimplementations for the SN Computer Science survey (see data/content.json)." },
+    { slug: "hacker-news-relevance", name: "Hacker News Relevance API", category: "open-source", githubUrl: "https://github.com/RAHAMNIabdelkaderseifelislem/hacker-news-relevance", deploymentUrl: "https://hacker-news-relevance.vercel.app", docsUrl: "https://github.com/RAHAMNIabdelkaderseifelislem/hacker-news-relevance#readme", nonDeployedException: "", description: "FastAPI + React relevance ranking over Hacker News stories (see data/content.json for the full case study)." },
+  ];
+  for (const gp of ghProjects) if (!have.has(gp.slug)) raw.projects = [...(raw.projects || []), gp];
+}
+
 const migrated = migrateContent(raw);
 writeFileSync(path, `${JSON.stringify(migrated, null, 2)}\n`);
 console.log(

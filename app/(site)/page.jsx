@@ -178,6 +178,31 @@ export default async function Home() {
             <div className="card-grid">
               {projects.map((x) => <ProjectCard key={x.slug} project={x} />)}
             </div>
+            {(() => {
+              const personal = (c.projects || []).filter((x) => x.category === "open-source" || x.category === "independent");
+              if (!personal.length) return null;
+              return (
+                <div style={{ marginTop: 30 }}>
+                  <p className="annotation" style={{ marginBottom: 6 }}>Open source &amp; personal projects</p>
+                  <div className="rows">
+                    {personal.slice(0, 6).map((x) => (
+                      <div className="row-item" key={x.slug} style={{ padding: "12px 0" }}>
+                        <h3 style={{ margin: 0, fontSize: "1.05rem" }}><a href={`/engineering/${x.slug}`}>{x.name}</a></h3>
+                        <p className="meta" style={{ margin: 0 }}>
+                          {x.category === "open-source" ? "Open source" : "Personal project"}
+                          {x.githubUrl ? <> · <a href={safeUrl(x.githubUrl)} target="_blank" rel="noopener noreferrer">GitHub ↗</a></> : ""}
+                          {x.deploymentUrl ? <> · <a href={safeUrl(x.deploymentUrl)} target="_blank" rel="noopener noreferrer">Live ↗</a></> : ""}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="meta" style={{ marginTop: 10 }}>
+                    Full list with case studies on the <a href="/engineering#cat-open-source">engineering page</a> ·{" "}
+                    <a href="https://github.com/RAHAMNIabdelkaderseifelislem/" target="_blank" rel="noopener noreferrer">All repositories on GitHub ↗</a>
+                  </p>
+                </div>
+              );
+            })()}
           </div>
         </section>
       )}

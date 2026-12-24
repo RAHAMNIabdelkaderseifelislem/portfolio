@@ -58,6 +58,8 @@ test.describe("public site", () => {
 
   test("engineering index and project detail render links from the record", async ({ page }) => {
     await page.goto("/engineering");
+    await expect(page.getByRole("link", { name: /PaperSift/ }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: /NeuroForge/ }).first()).toBeVisible();
     await page.getByRole("link", { name: /rahmani-portfolio \(this site\)/i }).first().click();
     await expect(page.getByRole("heading", { level: 1 })).toContainText("rahmani-portfolio");
     await expect(page.locator("#main").getByRole("link", { name: /GitHub/i })).toBeVisible();
