@@ -65,6 +65,12 @@ production Netlify Blobs is the durable store).
 Copy `.env.example` to `.env.local` for local runs. In Netlify: **Site configuration → Environment
 variables**. Never commit secrets (`.env*` is gitignored; CI also secret-scans).
 
+**Google Drive (Course Studio), optional:** `GOOGLE_DRIVE_API_KEY` syncs files shared "anyone with the link".
+For private files use OAuth instead: create a Desktop-app OAuth client in Google Cloud Console (Drive API
+enabled, your account as consent-screen test user), then mint a refresh token with
+`node scripts/get-drive-refresh-token.mjs url <CLIENT_ID>` followed by the `exchange` command it prints,
+and set `GOOGLE_DRIVE_CLIENT_ID`, `GOOGLE_DRIVE_CLIENT_SECRET`, `GOOGLE_DRIVE_REFRESH_TOKEN` in Netlify.
+
 ## Netlify configuration
 
 - Build command: `npm run build` (already in `netlify.toml`), Node 20.
