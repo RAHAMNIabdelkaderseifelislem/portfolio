@@ -434,6 +434,12 @@ test.describe("course studio", () => {
     const hiddenRes = await page.context().request.get("/api/studio/download?course=e2e-studio-course&item=hidden-deck");
     expect(hiddenRes.status()).toBe(404);
 
+    // Preview-purpose requests obey the same server-side rules.
+    const previewDenied = await page.context().request.get("/api/studio/download?course=e2e-studio-course&item=nodl-deck&purpose=preview");
+    expect(previewDenied.status()).toBe(404);
+    const previewHidden = await page.context().request.get("/api/studio/download?course=e2e-studio-course&item=hidden-deck&purpose=preview");
+    expect(previewHidden.status()).toBe(404);
+
     await page.goto("/course-studio");
     await expect(page.getByRole("link", { name: /E2E Studio Course/ })).toBeVisible();
   });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { KIND_LABELS } from "../lib/studio";
+import { KIND_LABELS, officeEmbedUrl } from "../lib/studio";
 
 function formatSize(bytes) {
   if (!bytes || !Number.isFinite(bytes)) return "";
@@ -25,7 +25,7 @@ function formatModified(iso) {
  */
 export default function StudioViewer({ presentations }) {
   const items = useMemo(() => (Array.isArray(presentations) ? presentations : []), [presentations]);
-  const firstPreview = items.findIndex((p) => p.previewUrl);
+  const firstPreview = items.findIndex((p) => p.previewUrl || p.previewProxyPath);
   const [index, setIndex] = useState(firstPreview >= 0 ? firstPreview : 0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const topRef = useRef(null);
@@ -76,6 +76,13 @@ export default function StudioViewer({ presentations }) {
   const numberOf = (p, i) => String(p.order != null ? p.order : i + 1).padStart(2, "0");
   const isFirst = clamped === 0;
   const isLast = clamped === items.length - 1;
+  // PPTX decks load via the Office viewer, fed from /api/studio/download
+  // on this origin (Microsoft's fetcher cannot ingest Google uc URLs).
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const officeSrc = selected.previewProxyPath && origin
+    ? officeEmbedUrl(`${origin}${selected.previewProxyPath}`)
+    : null;
+  const previewSrc = officeSrc || selected.previewUrl;
 
   return (
     <div ref={topRef}>
@@ -101,10 +108,10 @@ export default function StudioViewer({ presentations }) {
       </div>
 
       <div ref={stageRef} className="studio-stage">
-        {selected.previewUrl ? (
+        {previewSrc ? (
           <iframe
             key={selected.id}
-            src={selected.previewUrl}
+            src={previewSrc}
             title={`${selected.title} — preview`}
             loading="lazy"
             allowFullScreen
@@ -116,7 +123,9 @@ export default function StudioViewer({ presentations }) {
             }}
           >
             <p style={{ color: "var(--muted)", margin: 0 }}>
-              No inline preview for this file. Download it below to view it in full.
+              {selected.previewProxyPath && !origin
+                ? "Loading preview…"
+                : "No inline preview for this file. Download it below to view it in full."}
             </p>
           </div>
         )}

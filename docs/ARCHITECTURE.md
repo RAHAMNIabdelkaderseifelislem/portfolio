@@ -210,7 +210,10 @@ id, size, modified time, sharing state, per-item `visibility`,
   download URL.
 - **Preview players**: PPTX loads in Microsoft's Office viewer and Google
   Slides in the Slides embed player (true slide decks with ←/→ navigation);
-  PDFs use the Drive preview. `frame-src` allows `drive.google.com`,
+  PDFs use the Drive preview. PPTX bytes are fed to the Office viewer
+  through `/api/studio/download?purpose=preview` (same-origin streaming,
+  Google interstitial handled server-side) because Microsoft's fetcher
+  cannot ingest `uc?export=download` URLs directly. `frame-src` allows `drive.google.com`,
   `docs.google.com` and `view.officeapps.live.com` (in both
   `next.config.mjs` and `netlify.toml`). The viewer stage is near-fullscreen
   with a Full screen toggle; an “Open in Drive” fallback link is shown

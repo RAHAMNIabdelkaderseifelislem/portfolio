@@ -457,7 +457,7 @@ test("lecturing drive links plan hidden studio drafts", async () => {
 });
 
 test("pptx previews use the office deck viewer, pdfs keep drive preview", async () => {
-  const { publicStudioCourse } = await import("../lib/studio.js");
+  const { publicStudioCourse, officeEmbedUrl } = await import("../lib/studio.js");
   const course = {
     slug: "c", title: "C", visibility: "public",
     presentations: [
@@ -467,10 +467,44 @@ test("pptx previews use the office deck viewer, pdfs keep drive preview", async 
   };
   const pub = publicStudioCourse(course);
   const byId = Object.fromEntries(pub.presentations.map((p) => [p.id, p]));
-  assert.ok(byId.p1.previewUrl.startsWith("https://view.officeapps.live.com/op/embed.aspx?src="));
-  assert.ok(decodeURIComponent(byId.p1.previewUrl).includes("uc?export=download&id=pptxFileId123"));
+  // PPTX: no direct preview URL — the viewer feeds the Office embed from
+    // our same-origin preview endpoint (Microsoft cannot ingest uc URLs).
+  assert.equal(byId.p1.previewUrl, null);
+  assert.ok(byId.p1.previewProxyPath.startsWith("/api/studio/download?"));
+  assert.ok(byId.p1.previewProxyPath.includes("course=c"));
+  assert.ok(byId.p1.previewProxyPath.includes("item=p1"));
+  assert.ok(byId.p1.previewProxyPath.includes("purpose=preview"));
+  const office = officeEmbedUrl(`https://example.com${byId.p1.previewProxyPath}`);
+  assert.ok(office.startsWith("https://view.officeapps.live.com/op/embed.aspx?src="));
+  assert.ok(decodeURIComponent(office).includes("/api/studio/download?course=c&item=p1&purpose=preview"));
   assert.ok(byId.p2.previewUrl.includes("drive.google.com/file/d/pdfFileId1234/preview"));
   // Preview does not require download permission.
   assert.equal(byId.p1.downloadUrl, null);
   assert.ok(byId.p1.openUrl.includes("drive.google.com/file/d/pptxFileId123/view"));
+});
+
+test("public drive byte fetch handles the virus-scan interstitial", async () => {
+  const { fetchPublicDriveBytes } = await import("../lib/drive.js");
+  const PPTX_CT = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+  const direct = async () => new Response("PK-direct-bytes", { status: 200, headers: { "Content-Type": PPTX_CT } });
+  const r1 = await fetchPublicDriveBytes("file1234567890", { fetchImpl: direct });
+  assert.equal(r1.ok, true);
+  assert.equal(await r1.text(), "PK-direct-bytes");
+
+  let calls = 0;
+  const interstitial = async (url) => {
+    calls += 1;
+    if (calls === 1) {
+      return new Response(
+        '<form action="/uc?export=download"><input type="hidden" name="confirm" value="tokABC123"></form>',
+        { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } },
+      );
+    }
+    assert.ok(String(url).includes("confirm=tokABC123"));
+    return new Response("PK-after-confirm", { status: 200, headers: { "Content-Type": PPTX_CT } });
+  };
+  const r2 = await fetchPublicDriveBytes("file1234567890", { fetchImpl: interstitial });
+  assert.equal(r2.ok, true);
+  assert.equal(await r2.text(), "PK-after-confirm");
+  assert.equal(calls, 2);
 });
