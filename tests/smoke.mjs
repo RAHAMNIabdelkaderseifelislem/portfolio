@@ -22,7 +22,7 @@ const pages = [
   ["/publications", "Publications"],
   ["/credentials", "ISO/IEC 42001"],
   ["/blog", "Research asks what agents can become"],
-  ["/teaching", "Teaching record"],
+  ["/lecturing", "Lecturing record"],
   ["/experience", "Systelium"],
   ["/contact", "WhatsApp"],
 ];

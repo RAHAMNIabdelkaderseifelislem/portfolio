@@ -5,30 +5,30 @@ import { Crumbs, CourseList } from "../../../components/PageBits";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Teaching",
+  title: "Lecturing",
   description:
-    "University teaching at the University of Naama – Salhi Ahmed and the University of Saida: courses, TD/TP load, levels and academic years, plus technical mentoring.",
-  alternates: { canonical: "/teaching" },
+    "University lecturing at the University of Naama – Salhi Ahmed and the University of Saida: courses, TD/TP load, levels and academic years, plus technical mentoring.",
+  alternates: { canonical: "/lecturing" },
 };
 
-export default async function TeachingPage() {
+export default async function LecturingPage() {
   const c = await getPublicContent();
   const p = c.profile || {};
   return (
     <div className="w">
       <div className="page-head">
-        <Crumbs items={[{ name: "Home", path: "/" }, { name: "Teaching" }]} />
-        <p className="annotation" style={{ marginBottom: 12 }}>Teaching / 06</p>
-        <h1>Teaching &amp; mentoring</h1>
+        <Crumbs items={[{ name: "Home", path: "/" }, { name: "Lecturing" }]} />
+        <p className="annotation" style={{ marginBottom: 12 }}>Lecturing / 06</p>
+        <h1>Lecturing &amp; mentoring</h1>
         <p className="lede">
           Lectures (Course), tutorials (TD) and practical work (TP) at the University of Naama – Salhi Ahmed
-          and the University of Saida. Teaching is the third leg of the practice: it is where research has to
+          and the University of Saida. Lecturing is the third leg of the practice: it is where research has to
           survive being explained clearly.
         </p>
       </div>
 
       <section className="block">
-        <SectionHeading index="RECORD" title="Teaching record" />
+        <SectionHeading index="RECORD" title="Lecturing record" />
         <CourseList courses={c.courses} />
       </section>
 

@@ -35,7 +35,7 @@ semantics, which is what makes admin, uploads, tests and Playwright work under `
 | `lib/markdown.js` | Escape-first Markdown → HTML (headings, lists, tables, code, quotes, links/images) |
 | `lib/seo.js`, `lib/format.js` | Canonical URLs, JSON-LD builders, citations, status labels |
 | `lib/slug.js` | Slug generation/validation, reading time |
-| `app/(site)/*` | Public pages (home, research, engineering, experience, credentials, publications, blog, teaching, contact) |
+| `app/(site)/*` | Public pages (home, research, engineering, experience, credentials, publications, blog, lecturing, contact) |
 | `app/admin/page.jsx` + `components/admin/*` | Modular admin workspace (field defs in `defs.js`, widgets in `fields.jsx`, panels in `panels.jsx`) |
 | `app/api/auth/*`, `app/api/content`, `app/api/backups`, `app/api/asset/[kind]`, `app/rss.xml` | APIs |
 | `scripts/migrate-data.mjs`, `scripts/validate-content.mjs` | One-shot data migration; CI schema gate |
@@ -43,7 +43,7 @@ semantics, which is what makes admin, uploads, tests and Playwright work under `
 ## Data model notes
 
 - `papers` is the historical key for publications (kept for compatibility; the UI calls them
-  Publications). `courses` is the teaching collection; `evolution` is the timeline;
+  Publications). `courses` is the lecturing collection; `evolution` is the timeline;
   `capabilities`/`skills` are aliases kept in sync by migration.
 - Every save is validated twice: client-side messages in the admin, authoritatively on the server
   (`validateContent`). A failed validation never reaches storage.

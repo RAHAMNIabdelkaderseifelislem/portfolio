@@ -11,7 +11,7 @@ export const NAV = [
   ["/experience", "Experience"],
   ["/credentials", "Credentials"],
   ["/blog", "Blog"],
-  ["/teaching", "Teaching"],
+  ["/lecturing", "Lecturing"],
   ["/contact", "Contact"],
 ];
 

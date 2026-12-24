@@ -78,10 +78,10 @@ export default async function ExperiencePage() {
             </p>
           </div>
           <div>
-            <h3 style={{ fontSize: "1.25rem", marginBottom: 8 }}>Teaching</h3>
+            <h3 style={{ fontSize: "1.25rem", marginBottom: 8 }}>Lecturing</h3>
             <p style={{ color: "var(--muted)" }}>
               University lecturer at Naama and Saida — seven assignments recorded for 2025–2027, plus
-              technical mentoring and training. <a href="/teaching">Teaching record →</a>
+              technical mentoring and training. <a href="/lecturing">Lecturing record →</a>
             </p>
           </div>
         </div>

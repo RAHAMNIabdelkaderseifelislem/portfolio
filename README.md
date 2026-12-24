@@ -11,7 +11,7 @@ There is intentionally **no Vercel configuration anywhere in this repo**.
 
 | Route | Contents |
 |---|---|
-| `/` | Identity-first homepage: headline *"Building intelligent systems. Understanding how they improve."*, the conceptual agent-loop diagram, two pathways (Research / Engineering), featured research, publications, projects, experience, credentials, writing, teaching, contact |
+| `/` | Identity-first homepage: headline *"Building intelligent systems. Understanding how they improve."*, the conceptual agent-loop diagram, two pathways (Research / Engineering), featured research, publications, projects, experience, credentials, writing, lecturing, contact |
 | `/research` | Research questions, themes and projects, research map, publications by status, evolution timeline, collaborators |
 | `/engineering` | Production experience, capabilities, and projects by category (production, open-source, research implementations, independent, private) |
 | `/engineering/[slug]` | Project case study: problem, motivation, role, contributions, architecture, technologies, results, links, screenshots |
@@ -19,7 +19,7 @@ There is intentionally **no Vercel configuration anywhere in this repo**.
 | `/experience` | Employment and independent work, kept distinct, metrics in context |
 | `/credentials` | Certificates (ISO/IEC 42001 Lead Implementer featured), education, skills, CV download |
 | `/blog`, `/blog/[slug]` | Articles in five categories with tags, Markdown rendering, references, related work, RSS |
-| `/teaching` | Course/TD/TP record by academic year and semester, plus mentoring |
+| `/lecturing` | Course/TD/TP lecturing record by academic year and semester, plus mentoring (`/teaching` redirects here) |
 | `/contact` | Academic/professional email, WhatsApp service buttons, profile links |
 
 Design system ("research notebook meets intelligent-systems laboratory"): deep ink `#101820` with muted
@@ -78,7 +78,7 @@ variables**. Never commit secrets (`.env*` is gitignored; CI also secret-scans).
   shown as text, and only `http(s)`, `mailto:` and root-relative links are emitted.
 
 Admin sections: Overview, Profile, Statistics, Publications, Research Projects, Engineering Projects,
-Experience, Certifications, Blog (with rendered preview), Teaching, Skills, Timeline, Contact,
+Experience, Certifications, Blog (with rendered preview), Lecturing, Skills, Timeline, Contact,
 CV & Documents, Media Library, SEO, Backups & Revisions, Advanced JSON (import/export). Lists support
 search, reordering, visibility/featured toggles, confirmed deletions, unsaved-change warnings, and a
 browser-kept draft if the tab closes mid-edit. Saving runs full schema validation server-side.
@@ -103,7 +103,7 @@ One JSON document (`data/content.json`, mirrored to Netlify Blobs) validated wit
   related projects/publications, reading time.
 - `certificates` — title, issuer, issue/expiration dates, credential ID, verification URL,
   image/PDF, description, category, featured, visibility.
-- `researchProjects`, `courses` (teaching), `experience`, `stats`, `evolution` (timeline),
+- `researchProjects`, `courses` (lecturing), `experience`, `stats`, `evolution` (timeline),
   `capabilities`/`skills`, `researchMap`, plus `profile`, `contact`, `cv`, `seo`.
 
 All records carry stable `id`s; URL-addressable records carry validated unique `slug`s. Unknown
@@ -163,7 +163,7 @@ npm run build
 `tests/smoke.mjs` is read-only HTTP coverage (pages, article 404s, sitemap/RSS exclusions, 401s).
 Playwright specs (`e2e/portfolio.spec.js`, desktop + Pixel 5 projects) cover the full flows:
 homepage, research, engineering + project detail, publication citations, blog + draft protection,
-credentials, teaching, invalid login, login/persistence/logout revocation, draft→publish, project
+credentials, lecturing, invalid login, login/persistence/logout revocation, draft→publish, project
 creation, publication editing, certificate upload validation, and backups.
 
 ## GitHub Actions

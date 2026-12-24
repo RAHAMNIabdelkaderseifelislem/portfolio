@@ -96,8 +96,8 @@ if (!Array.isArray(raw.projects) || raw.projects.length === 0) {
       visibility: "public",
       featured: true,
       description:
-        "This website: a Next.js research-and-engineering portfolio with a server-secured admin, Netlify Blobs persistence, versioned content schemas, structured publications, projects, certificates, teaching and a Markdown blog.",
-      problem: "One place that represents research, engineering, teaching and credentials with the same rigour — and that can be maintained without a deploy for every edit.",
+        "This website: a Next.js research-and-engineering portfolio with a server-secured admin, Netlify Blobs persistence, versioned content schemas, structured publications, projects, certificates, lecturing and a Markdown blog.",
+      problem: "One place that represents research, engineering, lecturing and credentials with the same rigour — and that can be maintained without a deploy for every edit.",
       motivation: "The portfolio is itself an engineering artefact: typed content models, migrations, secure sessions, backups and tests.",
       role: "Author and maintainer",
       contributions: "Full redesign and implementation: information architecture, editorial design system, content migrations, authentication, admin workspace, SEO, CI and tests.",

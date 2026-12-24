@@ -12,7 +12,7 @@ export const metadata = {
   alternates: { canonical: "/credentials" },
 };
 
-const CERT_CATEGORY = { governance: "Governance", engineering: "Engineering", research: "Research", teaching: "Teaching", other: "Other" };
+const CERT_CATEGORY = { governance: "Governance", engineering: "Engineering", research: "Research", lecturing: "Lecturing", other: "Other" };
 
 export default async function CredentialsPage() {
   const c = await getPublicContent();

@@ -68,7 +68,7 @@ export const FIELDS = {
     ["title", "Certificate title", "area"],
     ["slug", "Slug"],
     ["issuer", "Issuer"],
-    ["category", "Category", "select", ["governance", "engineering", "research", "teaching", "other"]],
+    ["category", "Category", "select", ["governance", "engineering", "research", "lecturing", "other"]],
     ["issueDate", "Issue date (YYYY-MM-DD or year)"],
     ["expirationDate", "Expiration date"],
     ["credentialId", "Credential ID"],

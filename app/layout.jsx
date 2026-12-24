@@ -8,7 +8,7 @@ export const metadata = {
     template: "%s — A.E.S. Rahmani",
   },
   description:
-    "AI researcher investigating autonomous, self-improving LLM agents, and an engineer shipping production AI systems. Publications, engineering case studies, teaching, credentials and technical writing.",
+    "AI researcher investigating autonomous, self-improving LLM agents, and an engineer shipping production AI systems. Publications, engineering case studies, lecturing, credentials and technical writing.",
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",

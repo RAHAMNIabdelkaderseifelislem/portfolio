@@ -11,7 +11,7 @@ const STATIC = [
   ["/experience", 0.7, "monthly"],
   ["/credentials", 0.7, "monthly"],
   ["/blog", 0.9, "weekly"],
-  ["/teaching", 0.7, "monthly"],
+  ["/lecturing", 0.7, "monthly"],
   ["/contact", 0.6, "yearly"],
 ];
 

@@ -12,7 +12,7 @@ const TABS = [
   ["overview", "Overview"], ["profile", "Profile"], ["stats", "Statistics"],
   ["papers", "Publications"], ["researchProjects", "Research Projects"],
   ["projects", "Engineering Projects"], ["experience", "Experience"],
-  ["certificates", "Certifications"], ["blog", "Blog"], ["courses", "Teaching"],
+  ["certificates", "Certifications"], ["blog", "Blog"], ["courses", "Lecturing"],
   ["skills", "Skills"], ["timeline", "Timeline"], ["contact", "Contact"],
   ["cv", "CV & Documents"], ["media", "Media Library"], ["seo", "SEO"],
   ["backups", "Backups & Revisions"], ["raw", "Advanced JSON"],
@@ -132,10 +132,10 @@ export default function Admin() {
   function syncStats() {
     const next = (c.stats || []).map((s) =>
       /paper|publication/i.test(s.label) ? { ...s, value: String((c.papers || []).length) }
-      : /teaching|course/i.test(s.label) ? { ...s, value: String((c.courses || []).length) }
+      : /lecturing|teaching|course/i.test(s.label) ? { ...s, value: String((c.courses || []).length) }
       : s);
     set("stats")(next);
-    setMsg({ t: "Updated the publication and teaching counts from your lists. Press Save to publish." });
+    setMsg({ t: "Updated the publication and lecturing counts from your lists. Press Save to publish." });
   }
   async function reloadAssets() {
     const data = await loadContent().catch(() => null);
@@ -179,7 +179,7 @@ export default function Admin() {
     ["projects", (c.projects || []).length, "Engineering projects"],
     ["articles", (c.articles || []).length, "Articles (incl. drafts)"],
     ["researchProjects", (c.researchProjects || []).length, "Research projects"],
-    ["courses", (c.courses || []).length, "Teaching assignments"],
+    ["courses", (c.courses || []).length, "Lecturing assignments"],
     ["experience", (c.experience || []).length, "Experience records"],
     ["certificates", (c.certificates || []).length, "Certificates"],
     ["skills", (c.capabilities || []).length, "Skill areas"],
@@ -241,7 +241,7 @@ export default function Admin() {
 
       {tab === "stats" && (
         <div>
-          <div className="row"><button type="button" className="btn" onClick={syncStats}>Set publication and teaching counts from my lists</button></div>
+          <div className="row"><button type="button" className="btn" onClick={syncStats}>Set publication and lecturing counts from my lists</button></div>
           {objList("stats", "stat")}
         </div>
       )}

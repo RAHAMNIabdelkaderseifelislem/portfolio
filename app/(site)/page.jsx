@@ -230,10 +230,10 @@ export default async function Home() {
         </section>
       )}
 
-      {/* ---- teaching preview ---- */}
+      {/* ---- lecturing preview ---- */}
       <section className="block">
         <div className="w">
-          <SectionHeading index="08 — TEACHING" title="Teaching & mentoring" moreHref="/teaching" moreLabel="Teaching record" />
+          <SectionHeading index="08 — LECTURING" title="Lecturing & mentoring" moreHref="/lecturing" moreLabel="Lecturing record" />
           <div className="rows">
             {upcomingCourses.map((x, i) => (
               <div className="row-item" key={x.id || i}>
@@ -267,7 +267,7 @@ export default async function Home() {
               <a className="btn quiet" href={cvHref(c)} download={c.cv?.file}>Download CV</a>
             </div>
             <p className="meta" style={{ marginTop: 14 }}>
-              Last updated {fmtDate(new Date().getFullYear(), "")} · {papers.length} publications · {c.courses?.length || 0} teaching assignments · {c.experience?.length || 0} professional roles
+              Last updated {fmtDate(new Date().getFullYear(), "")} · {papers.length} publications · {c.courses?.length || 0} lecturing assignments · {c.experience?.length || 0} professional roles
             </p>
           </div>
         </div>
