@@ -199,7 +199,7 @@ export function SlugPicker({ label, help, error, options = [], selected, onChang
                 role="option"
                 aria-selected="false"
                 className="slug-option"
-                onMouseDown={(e) => { e.preventDefault(); add(o.slug); }}
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => add(o.slug)}
               >
                 <span>{o.label}</span>
