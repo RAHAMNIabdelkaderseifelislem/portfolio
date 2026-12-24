@@ -1,0 +1,309 @@
+"use client";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Field, ObjList } from "./fields";
+import { BLANK, ARTICLE_FIELDS, TITLE } from "./defs";
+import { renderMarkdown } from "../../lib/markdown";
+import { slugify } from "../../lib/slug";
+
+const adminFetch = (url, init = {}) =>
+  fetch(url, { ...init, headers: { "x-admin-request": "1", ...(init.headers || {}) } });
+
+function resizeImage(file, max = 1000) {
+  return createImageBitmap(file).then((bmp) => {
+    const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const cv = document.createElement("canvas");
+    cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+    cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
+    return new Promise((res, rej) => cv.toBlob((b) => (b ? res(b) : rej(new Error("toBlob"))), "image/jpeg", 0.88));
+  });
+}
+
+/* ---------------- Blog panel (with Markdown preview) ---------------- */
+
+export function BlogPanel({ items, onChange }) {
+  const [query, setQuery] = useState("");
+  const [previewSlug, setPreviewSlug] = useState(null);
+  const upd = (i, k, v) => onChange(items.map((it, j) => (j === i ? { ...it, [k]: v } : it)));
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return items.map((it, i) => [it, i]).filter(([it]) => !q || JSON.stringify(it).toLowerCase().includes(q));
+  }, [items, query]);
+
+  return (
+    <div>
+      <p className="meta">
+        Drafts are never shown publicly, never in the sitemap or RSS, and return 404 on their public URL.
+        Publishing requires a title, content and a publication date (enforced at Save).
+      </p>
+      <div className="search">
+        <label htmlFor="blog-search">Search articles</label>
+        <input id="blog-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search title, tags, category…" />
+      </div>
+      <div className="row">
+        <button type="button" className="btn p" onClick={() => onChange([structuredClone(BLANK.articles), ...items])}>+ New article (draft)</button>
+      </div>
+      {shown.map(([it, i]) => (
+        <details className="item" key={`${it.slug || "new"}-${i}`} open={previewSlug === it.slug}>
+          <summary>{TITLE.articles(it) || "(untitled article)"}{it.publishedAt ? ` · ${it.publishedAt}` : ""}</summary>
+          <div className="g2">
+            {ARTICLE_FIELDS.map((d) => (
+              <div key={d[0]} style={d[2] === "area" || d[2] === "md" ? { gridColumn: "1 / -1" } : undefined}>
+                <Field def={d} value={it[d[0]]} onChange={(v) => upd(i, d[0], v)} />
+              </div>
+            ))}
+          </div>
+          <div className="row">
+            <button type="button" className="btn" onClick={() => setPreviewSlug(previewSlug === it.slug ? null : it.slug)} aria-expanded={previewSlug === it.slug}>
+              {previewSlug === it.slug ? "Hide preview" : "Preview rendered Markdown"}
+            </button>
+            <button
+              type="button"
+              className="btn d"
+              onClick={() => { if (confirm("Remove this article from the form? Press Save to make it permanent.")) onChange(items.filter((_, j) => j !== i)); }}
+            >
+              Remove article
+            </button>
+          </div>
+          {previewSlug === it.slug && (
+            <div className="preview" aria-label="Article preview">
+              <h2 style={{ fontSize: "1.6rem", marginBottom: 6 }}>{it.title || "(untitled)"}</h2>
+              <div className="md" dangerouslySetInnerHTML={{ __html: renderMarkdown(it.content || "") }} />
+            </div>
+          )}
+        </details>
+      ))}
+    </div>
+  );
+}
+
+/* ---------------- Files: photo & CV ---------------- */
+
+export function FilesPanel({ content, reloadAssets, setMsg }) {
+  const [busy, setBusy] = useState(false);
+  const photo = content.assets?.photo;
+  const cv = content.assets?.cv;
+  const when = (m) => new Date(m.updated).toLocaleString();
+
+  async function send(kind, body, type, name) {
+    setBusy(true); setMsg(null);
+    try {
+      const r = await adminFetch(`/api/asset/${kind}`, { method: "PUT", headers: { "Content-Type": type, "x-filename": name || "" }, body });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) { await reloadAssets(); setMsg({ t: kind === "photo" ? "Photo updated." : "Resume updated." }); }
+      else setMsg({ e: true, t: j.error || "Upload failed." });
+    } catch { setMsg({ e: true, t: "Upload failed. Check your connection." }); }
+    setBusy(false);
+  }
+  async function remove(kind) {
+    if (!confirm("Remove the uploaded file and go back to the default?")) return;
+    setBusy(true); setMsg(null);
+    const r = await adminFetch(`/api/asset/${kind}`, { method: "DELETE" });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok) { await reloadAssets(); setMsg({ t: "Removed." }); } else setMsg({ e: true, t: j.error || "Could not remove." });
+    setBusy(false);
+  }
+  async function pickPhoto(e) {
+    const f = e.target.files?.[0]; e.target.value = "";
+    if (!f) return;
+    if (!f.type.startsWith("image/")) return setMsg({ e: true, t: "Choose an image file (JPG, PNG or WebP)." });
+    try { await send("photo", await resizeImage(f), "image/jpeg"); }
+    catch { setMsg({ e: true, t: "This browser could not read that image. Try a JPG or PNG." }); }
+  }
+  async function pickCv(e) {
+    const f = e.target.files?.[0]; e.target.value = "";
+    if (!f) return;
+    if (!/\.pdf$/i.test(f.name)) return setMsg({ e: true, t: "The resume must be a PDF." });
+    if (f.size > 4.5 * 1024 * 1024) return setMsg({ e: true, t: "PDF is over 4.5 MB. Compress it and try again." });
+    await send("cv", f, "application/pdf", f.name);
+  }
+
+  return (
+    <div className="g2">
+      <div className="filebox">
+        <h3>Photo</h3>
+        <div className="ph small" style={{ margin: "12px 0" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={photo ? `/api/asset/photo?v=${photo.updated}` : "/photo.jpg"} alt="Current portrait" onError={(e) => { e.currentTarget.style.display = "none"; }} />
+          <span>No photo</span>
+        </div>
+        <p className="meta">{photo ? `Uploaded ${when(photo)}` : "Nothing uploaded. The site uses public/photo.jpg if it exists."}</p>
+        <label htmlFor="photo-in">Choose JPG, PNG or WebP (resized to 1000 px in your browser)</label>
+        <input id="photo-in" type="file" accept="image/*" onChange={pickPhoto} disabled={busy} />
+        {photo && <div className="row"><button type="button" className="btn d" onClick={() => remove("photo")} disabled={busy}>Remove uploaded photo</button></div>}
+      </div>
+      <div className="filebox">
+        <h3>Resume (PDF)</h3>
+        <p className="meta" style={{ margin: "12px 0" }}>
+          {cv ? <>Uploaded {when(cv)} · {(cv.size / 1024).toFixed(0)} KB · <a href={`/api/asset/cv?v=${cv.updated}`} target="_blank" rel="noreferrer">Open</a></> : "Nothing uploaded. The site links to the PDF in public/ named in data/content.json."}
+        </p>
+        <label htmlFor="cv-in">Choose a PDF, 4.5 MB maximum</label>
+        <input id="cv-in" type="file" accept="application/pdf,.pdf" onChange={pickCv} disabled={busy} />
+        {cv && <div className="row"><button type="button" className="btn d" onClick={() => remove("cv")} disabled={busy}>Remove uploaded resume</button></div>}
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Media library ---------------- */
+
+export function MediaPanel({ content, certificates, reloadAssets, setMsg }) {
+  const [busy, setBusy] = useState(false);
+  const [certSlug, setCertSlug] = useState("");
+  const assets = content.assets || {};
+
+  async function upload(kind, file) {
+    setBusy(true); setMsg(null);
+    try {
+      const r = await adminFetch(`/api/asset/${kind}`, {
+        method: "PUT",
+        headers: { "Content-Type": file.type || "application/octet-stream", "x-filename": file.name },
+        body: file,
+      });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) { await reloadAssets(); setMsg({ t: `Uploaded ${kind}.` }); }
+      else setMsg({ e: true, t: j.error || "Upload failed." });
+    } catch { setMsg({ e: true, t: "Upload failed. Check your connection." }); }
+    setBusy(false);
+  }
+  async function remove(kind) {
+    if (!confirm(`Delete ${kind}? Links to it will stop working.`)) return;
+    setBusy(true);
+    const r = await adminFetch(`/api/asset/${kind}`, { method: "DELETE" });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok) { await reloadAssets(); setMsg({ t: "Deleted." }); } else setMsg({ e: true, t: j.error || "Could not delete." });
+    setBusy(false);
+  }
+  async function pickGeneric(e, prefix) {
+    const f = e.target.files?.[0]; e.target.value = "";
+    if (!f) return;
+    if (f.size > 4.5 * 1024 * 1024) return setMsg({ e: true, t: "File is over 4.5 MB." });
+    const base = slugify(f.name.replace(/\.[^.]+$/, "") || prefix);
+    await upload(`${prefix}-${base}`, f);
+  }
+  async function pickCert(e) {
+    const f = e.target.files?.[0]; e.target.value = "";
+    if (!f) return;
+    const slug = certSlug || (certificates || [])[0]?.slug || "certificate";
+    await upload(`certificate-${slug}`, f);
+  }
+
+  const entries = Object.entries(assets).sort(([a], [b]) => a.localeCompare(b));
+  return (
+    <div>
+      <p className="meta">
+        Uploads are validated server-side by file content (magic bytes), not by name: images (JPG/PNG/WebP)
+        and PDFs up to 4.5 MB. Certificate uploads are stored per certificate and linked from the
+        Certificates tab by setting the record’s image/PDF path to <code>/api/asset/certificate-…</code>.
+      </p>
+      <div className="g2" style={{ marginTop: 14 }}>
+        <div className="filebox">
+          <h3>Certificate document</h3>
+          <label htmlFor="cert-select">Certificate</label>
+          <select id="cert-select" value={certSlug} onChange={(e) => setCertSlug(e.target.value)}>
+            <option value="">First certificate (default)</option>
+            {(certificates || []).map((cert) => <option key={cert.slug} value={cert.slug}>{cert.title}</option>)}
+          </select>
+          <label htmlFor="cert-file">Image or PDF</label>
+          <input id="cert-file" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={pickCert} disabled={busy} />
+        </div>
+        <div className="filebox">
+          <h3>General media (article/project images)</h3>
+          <label htmlFor="media-file">Image or PDF</label>
+          <input id="media-file" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={(e) => pickGeneric(e, "media")} disabled={busy} />
+          <p className="meta" style={{ marginTop: 8 }}>Stored as <code>/api/asset/media-…</code> and referenced by URL in content fields.</p>
+        </div>
+      </div>
+      <h3 style={{ margin: "18px 0 8px" }}>Stored assets</h3>
+      {entries.length === 0 && <p className="meta">Nothing uploaded yet.</p>}
+      <div className="rows">
+        {entries.map(([kind, meta]) => (
+          <div className="row-item" key={kind} style={{ gridTemplateColumns: "1fr auto" }}>
+            <div>
+              <b style={{ fontFamily: "var(--mono)", fontSize: 13 }}>{kind}</b>
+              <div className="meta">
+                {meta.type} · {meta.size ? `${(meta.size / 1024).toFixed(0)} KB · ` : ""}{meta.updated ? new Date(meta.updated).toLocaleString() : ""}
+                {" · "}<a href={`/api/asset/${kind}`} target="_blank" rel="noreferrer">Open</a>
+              </div>
+            </div>
+            <button type="button" className="btn d" disabled={busy} onClick={() => remove(kind)}>Delete</button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Backups & revisions ---------------- */
+
+export function BackupsPanel({ setMsg, reloadContent }) {
+  const [data, setData] = useState({ backups: [], revisions: [] });
+  const [busy, setBusy] = useState(false);
+  const [label, setLabel] = useState("");
+
+  const load = useCallback(async () => {
+    const r = await fetch("/api/backups", { cache: "no-store" });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok) setData({ backups: j.backups || [], revisions: j.revisions || [] });
+    else setMsg({ e: true, t: j.error || "Could not load backups." });
+  }, [setMsg]);
+
+  useEffect(() => { load(); }, [load]);
+
+  async function act(body, okMsg) {
+    setBusy(true); setMsg(null);
+    const r = await adminFetch("/api/backups", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    setBusy(false);
+    if (r.ok) { setMsg({ t: okMsg }); await load(); }
+    else setMsg({ e: true, t: j.error || "Backup operation failed." });
+    return r.ok;
+  }
+
+  async function restore(id) {
+    if (!confirm(`Restore ${id}? The current content is first saved as a new revision, so this is reversible.`)) return;
+    if (await act({ action: "restore", id }, "Restored. Reloading content…")) await reloadContent();
+  }
+  async function remove(id) {
+    if (!confirm(`Delete snapshot ${id}? This cannot be undone.`)) return;
+    await act({ action: "delete", id }, "Snapshot deleted.");
+  }
+
+  const list = (items, title) => (
+    <div>
+      <h3 style={{ margin: "22px 0 8px" }}>{title} ({items.length})</h3>
+      {items.length === 0 && <p className="meta">None yet.</p>}
+      <div className="rows">
+        {items.map((s) => (
+          <div className="row-item" key={s.id} style={{ gridTemplateColumns: "1fr auto" }}>
+            <div>
+              <b style={{ fontFamily: "var(--mono)", fontSize: 12.5 }}>{s.id}</b>
+              <div className="meta">{s.createdAt ? new Date(s.createdAt).toLocaleString() : ""}{s.label ? ` · ${s.label}` : ""}{s.schemaVersion ? ` · schema v${s.schemaVersion}` : ""}</div>
+            </div>
+            <span style={{ display: "flex", gap: 8 }}>
+              <button type="button" className="btn" disabled={busy} onClick={() => restore(s.id)}>Restore</button>
+              <button type="button" className="btn d" disabled={busy} onClick={() => remove(s.id)}>Delete</button>
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  return (
+    <div>
+      <p className="meta">
+        Every Save automatically snapshots the previous document as a revision (last 20 kept).
+        Create a named backup before imports or large edits. Restoring goes through the same validation as Save.
+      </p>
+      <div className="row">
+        <input aria-label="Backup label" placeholder="Backup label (optional)" value={label} onChange={(e) => setLabel(e.target.value)} style={{ flex: "1 1 260px", width: "auto" }} />
+        <button type="button" className="btn p" disabled={busy} onClick={async () => { if (await act({ label }, "Backup created.")) setLabel(""); }}>Create backup</button>
+        <button type="button" className="btn" disabled={busy} onClick={load}>Refresh list</button>
+      </div>
+      {list(data.backups, "Named backups")}
+      {list(data.revisions, "Automatic revisions (before each save)")}
+    </div>
+  );
+}
+
+export { ObjList };
