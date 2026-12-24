@@ -133,7 +133,7 @@ export const ARTICLE_FIELDS = [
   ["status", "Status (drafts are never public or indexed)", "select", ["draft", "published"]],
   ["category", "Category", "select", ["engineering-stories", "research-notes", "technical-case-studies", "lessons-advice", "tutorials"]],
   ["excerpt", "Excerpt", "area"],
-  ["coverImage", "Cover image URL (optional)"],
+  ["coverImage", "Cover image URL (optional — or upload below)", undefined, undefined, "Paste an https URL or an /api/asset/… path, or upload a file with the Images block below — uploads need no external hosting."],
   ["author", "Author"],
   ["publishedAt", "Published date (YYYY-MM-DD)"],
   ["updatedAt", "Updated date (YYYY-MM-DD)"],

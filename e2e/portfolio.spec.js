@@ -309,4 +309,32 @@ test.describe("admin + publishing flows", () => {
     await page.reload();
     await expect(page.locator(".ad-shell")).toHaveAttribute("data-admin-mode", "light");
   });
+
+  test("blog cover image and inline image upload directly from the editor", async ({ page }) => {
+    await loginViaUi(page);
+    const menuBtn = page.getByRole("button", { name: "Menu", exact: true });
+    if (await menuBtn.isVisible()) await menuBtn.click();
+    await page.getByRole("button", { name: "Blog", exact: true }).click();
+    await page.getByRole("button", { name: /New article/ }).click();
+    // Cover upload: file goes straight to the site's asset store, no external link.
+    await page.locator("input[data-upload='cover']").first().setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: PNG_1X1 });
+    await expect(page.getByText(/Cover image uploaded/)).toBeVisible();
+    // Inline insert: Markdown image lands in the content at the cursor.
+    await page.locator("input[data-upload='insert']").first().setInputFiles({ name: "diagram.png", mimeType: "image/png", buffer: PNG_1X1 });
+    await expect(page.getByText(/Image inserted into the article content/)).toBeVisible();
+    // Persist through the UI save bar.
+    await page.getByRole("button", { name: /Save changes/ }).click();
+    const outcome = page.locator(".msg").first();
+    await expect(outcome).toBeVisible();
+    const outcomeText = ((await outcome.innerText()) || "").trim();
+    expect(outcomeText.startsWith("Saved."), `Save outcome: ${outcomeText}`).toBeTruthy();
+    const content = await getFullContent(page);
+    const art = (content.articles || []).find((a) => (a.coverImage || "").includes("/api/asset/media-"));
+    expect(art, "uploaded cover image should be saved on the article").toBeTruthy();
+    expect(art.content).toContain("![");
+    // Cleanup: remove the throwaway draft created by this test.
+    const clean = await getFullContent(page);
+    clean.articles = (clean.articles || []).filter((a) => !(a.slug === art.slug && (a.coverImage || "").includes("/api/asset/media-")));
+    await putContent(page, clean);
+  });
 });

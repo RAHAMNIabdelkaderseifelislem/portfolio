@@ -11,7 +11,7 @@ export function moveIn(arr, i, d) {
   return n;
 }
 
-export function Field({ def, value, onChange, error, help }) {
+export function Field({ def, value, onChange, error, help, inputRef }) {
   const [key, label, kind, extra, defHelp] = def;
   const id = useId();
   const helpText = help ?? defHelp;
@@ -30,7 +30,7 @@ export function Field({ def, value, onChange, error, help }) {
     return (
       <div>
         <label htmlFor={id} style={{ display: "flex", gap: 8, alignItems: "center", letterSpacing: 0, fontSize: 14, color: "var(--text)", textTransform: "none" }}>
-          <input id={id} type="checkbox" style={{ width: "auto" }} checked={Boolean(value)} aria-invalid={error || undefined} aria-describedby={describedBy} onChange={(e) => onChange(e.target.checked)} />
+          <input id={id} ref={inputRef} type="checkbox" style={{ width: "auto" }} checked={Boolean(value)} aria-invalid={error || undefined} aria-describedby={describedBy} onChange={(e) => onChange(e.target.checked)} />
           {label}
         </label>
         {under}
@@ -43,13 +43,13 @@ export function Field({ def, value, onChange, error, help }) {
       <label htmlFor={id}>{label}</label>
       {helpText && <p className="field-help" id={helpId}>{helpText}</p>}
       {kind === "area" ? (
-        <textarea {...common} onChange={(e) => onChange(e.target.value)} />
+        <textarea {...common} ref={inputRef} onChange={(e) => onChange(e.target.value)} />
       ) : kind === "md" ? (
-        <textarea {...common} style={{ minHeight: 280, fontFamily: "var(--mono)", fontSize: 13.5 }} onChange={(e) => onChange(e.target.value)} />
+        <textarea {...common} ref={inputRef} style={{ minHeight: 280, fontFamily: "var(--mono)", fontSize: 13.5 }} onChange={(e) => onChange(e.target.value)} />
       ) : kind === "select" ? (
-        <select {...common} onChange={(e) => onChange(e.target.value)}>{extra.map((o) => <option key={o} value={o}>{o}</option>)}</select>
+        <select {...common} ref={inputRef} onChange={(e) => onChange(e.target.value)}>{extra.map((o) => <option key={o} value={o}>{o}</option>)}</select>
       ) : (
-        <input {...common} inputMode={kind === "number" ? "numeric" : undefined} onChange={(e) => onChange(kind === "list" ? e.target.value.split(",").map((s) => s.trim()).filter(Boolean) : e.target.value)} />
+        <input {...common} ref={inputRef} inputMode={kind === "number" ? "numeric" : undefined} onChange={(e) => onChange(kind === "list" ? e.target.value.split(",").map((s) => s.trim()).filter(Boolean) : e.target.value)} />
       )}
       {error && <p className="field-error" id={errorId} role="alert">{error}</p>}
     </div>

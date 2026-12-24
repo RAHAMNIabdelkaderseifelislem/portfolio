@@ -549,7 +549,7 @@ export default function Admin() {
               {tab === "projects" && objList("projects", "project")}
               {tab === "experience" && objList("experience", "experience record")}
               {tab === "certificates" && objList("certificates", "certificate")}
-              {tab === "blog" && <BlogPanel items={c.articles || []} onChange={set("articles")} errors={colIssues("articles")} />}
+              {tab === "blog" && <BlogPanel items={c.articles || []} onChange={set("articles")} errors={colIssues("articles")} setMsg={setMsg} />}
               {tab === "courses" && objList("courses", "course")}
 
               {tab === "skills" && (

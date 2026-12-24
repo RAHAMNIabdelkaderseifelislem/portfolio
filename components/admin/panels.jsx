@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Field, ObjList, duplicateItem } from "./fields";
 import { BLANK, ARTICLE_FIELDS, TITLE } from "./defs";
 import { renderMarkdown } from "../../lib/markdown";
@@ -20,10 +20,12 @@ function resizeImage(file, max = 1000) {
 
 /* ---------------- Blog panel (with Markdown preview) ---------------- */
 
-export function BlogPanel({ items, onChange, errors }) {
+export function BlogPanel({ items, onChange, errors, setMsg }) {
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [previewSlug, setPreviewSlug] = useState(null);
+  const [uploading, setUploading] = useState(null);
+  const contentRefs = useRef({});
   const upd = (i, k, v) => onChange(items.map((it, j) => (j === i ? { ...it, [k]: v } : it)));
   const dup = (i) => {
     const copy = duplicateItem(items[i]);
@@ -32,6 +34,59 @@ export function BlogPanel({ items, onChange, errors }) {
     next.splice(i + 1, 0, copy);
     onChange(next);
   };
+
+  // Direct image uploads (cover + insert-at-cursor) through the same
+  // validated asset endpoint as the Media Library — no external links needed.
+  async function uploadImage(file, kindBase) {
+    if (!file.type.startsWith("image/")) throw new Error("Choose an image file (JPG, PNG or WebP).");
+    if (file.size > 4.5 * 1024 * 1024) throw new Error("Image is over 4.5 MB. Resize it first.");
+    const kind = `media-${kindBase}`.replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-").replace(/^-+|-+$/g, "");
+    const r = await adminFetch(`/api/asset/${kind}`, {
+      method: "PUT",
+      headers: { "Content-Type": file.type || "application/octet-stream", "x-filename": file.name },
+      body: file,
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || "Upload failed.");
+    return `/api/asset/${kind}`;
+  }
+
+  async function pickCover(e, i, it) {
+    const f = e.target.files?.[0]; e.target.value = "";
+    if (!f) return;
+    setUploading(`cover-${i}`); if (setMsg) setMsg(null);
+    try {
+      const url = await uploadImage(f, `${slugify(it.slug || it.title || "article")}-cover`);
+      upd(i, "coverImage", url);
+      if (setMsg) setMsg({ t: "Cover image uploaded. Press Save to publish the article with it." });
+    } catch (err) { if (setMsg) setMsg({ e: true, t: err.message || "Upload failed." }); }
+    setUploading(null);
+  }
+
+  async function pickInsert(e, i, it) {
+    const f = e.target.files?.[0]; e.target.value = "";
+    if (!f) return;
+    setUploading(`insert-${i}`); if (setMsg) setMsg(null);
+    try {
+      const base = f.name.replace(/\.[^.]+$/, "") || "image";
+      const url = await uploadImage(f, `${slugify(it.slug || it.title || "article")}-${slugify(base)}-${Date.now().toString(36)}`);
+      const alt = base.replace(/[-_]+/g, " ").trim() || "image";
+      const markdown = `![${alt}](${url})`;
+      const current = it.content || "";
+      const ta = contentRefs.current[i];
+      if (ta && document.contains(ta) && typeof ta.selectionStart === "number") {
+        const start = ta.selectionStart ?? current.length;
+        const end = ta.selectionEnd ?? start;
+        upd(i, "content", current.slice(0, start) + markdown + current.slice(end));
+        requestAnimationFrame(() => { ta.focus(); const pos = start + markdown.length; try { ta.setSelectionRange(pos, pos); } catch { /* ignore */ } });
+      } else {
+        upd(i, "content", `${current.replace(/\s*$/, "")}\n\n${markdown}\n`);
+      }
+      if (setMsg) setMsg({ t: "Image inserted into the article content. Press Save to publish." });
+    } catch (err) { if (setMsg) setMsg({ e: true, t: err.message || "Upload failed." }); }
+    setUploading(null);
+  }
+
   const errFor = (i, field) => (errors || []).filter((e) => e.index === i && e.field === field).map((e) => e.message).join(" ") || undefined;
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -70,9 +125,32 @@ export function BlogPanel({ items, onChange, errors }) {
           <div className="g2">
             {ARTICLE_FIELDS.map((d) => (
               <div key={d[0]} style={d[2] === "area" || d[2] === "md" ? { gridColumn: "1 / -1" } : undefined}>
-                <Field def={d} value={it[d[0]]} onChange={(v) => upd(i, d[0], v)} error={errFor(i, d[0])} />
+                <Field def={d} value={it[d[0]]} onChange={(v) => upd(i, d[0], v)} error={errFor(i, d[0])} inputRef={d[0] === "content" ? (el) => { contentRefs.current[i] = el; } : undefined} />
               </div>
             ))}
+          </div>
+          <div className="filebox" style={{ marginTop: 14 }}>
+            <h3 style={{ fontSize: "1rem", margin: 0 }}>Images</h3>
+            <p className="meta" style={{ marginTop: 6 }}>
+              Upload a cover image, or insert an image at the cursor in the Content (Markdown) box.
+              Files are validated and stored by this site — no external links needed. Remember to press Save.
+            </p>
+            {it.coverImage && (
+              <div style={{ margin: "10px 0" }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={it.coverImage} alt="Current cover" style={{ maxWidth: 220, height: "auto", borderRadius: 8, border: "1px solid var(--line)" }} />
+              </div>
+            )}
+            <div className="row" style={{ marginBottom: 0 }}>
+              <label htmlFor={`cover-upload-${i}`} className="btn" style={{ margin: 0 }}>Upload cover image</label>
+              <input id={`cover-upload-${i}`} data-upload="cover" type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => pickCover(e, i, it)} disabled={uploading !== null} />
+              {it.coverImage && (
+                <button type="button" className="btn d" onClick={() => upd(i, "coverImage", "")}>Remove cover</button>
+              )}
+              <label htmlFor={`insert-upload-${i}`} className="btn" style={{ margin: 0 }}>Insert image into content</label>
+              <input id={`insert-upload-${i}`} data-upload="insert" type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => pickInsert(e, i, it)} disabled={uploading !== null} />
+            </div>
+            {uploading === `cover-${i}` || uploading === `insert-${i}` ? <p className="meta" role="status" style={{ marginTop: 8 }}>Uploading image…</p> : null}
           </div>
           <div className="row">
             <button type="button" className="btn" onClick={() => setPreviewSlug(previewSlug === it.slug ? null : it.slug)} aria-expanded={previewSlug === it.slug}>
