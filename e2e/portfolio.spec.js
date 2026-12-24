@@ -1,0 +1,213 @@
+import { test, expect } from "@playwright/test";
+
+const PW = "e2e-admin-pass";
+
+// 1x1 transparent PNG, for the certificate-upload test.
+const PNG_1X1 = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
+  "base64"
+);
+
+async function loginViaUi(page) {
+  await page.goto("/admin");
+  await page.getByLabel("Password").fill(PW);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("heading", { name: "Portfolio dashboard" })).toBeVisible();
+}
+
+async function apiAuthed(page) {
+  const res = await page.context().request.post("/api/auth/login", { data: { password: PW } });
+  expect(res.ok()).toBeTruthy();
+}
+
+async function getFullContent(page) {
+  const res = await page.context().request.get("/api/content");
+  return res.json();
+}
+
+async function putContent(page, content) {
+  const res = await page.context().request.put("/api/content", {
+    data: content,
+    headers: { "x-admin-request": "1" },
+  });
+  const body = await res.text();
+  expect(res.ok(), body).toBeTruthy();
+}
+
+test.describe("public site", () => {
+  test("homepage establishes identity and both pathways", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Building intelligent systems");
+    await expect(page.getByRole("link", { name: /Explore research/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Explore engineering/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Research", exact: true })).toBeVisible();
+  });
+
+  test("research page renders questions and publications", async ({ page }) => {
+    await page.goto("/research");
+    await expect(page.getByRole("heading", { name: "Research questions" })).toBeVisible();
+    await expect(page.getByText("Architectural Patterns for Self-Improving Intelligent Agents")).toBeVisible();
+  });
+
+  test("engineering index and project detail render links from the record", async ({ page }) => {
+    await page.goto("/engineering");
+    await page.getByRole("link", { name: /rahmani-portfolio \(this site\)/i }).first().click();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("rahmani-portfolio");
+    await expect(page.getByRole("link", { name: /GitHub/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Live deployment/i })).toBeVisible();
+  });
+
+  test("publication detail carries citation tools", async ({ page }) => {
+    await page.goto("/publications");
+    await page.getByRole("link", { name: /Architectural Patterns for Self-Improving/ }).click();
+    await expect(page.getByRole("heading", { name: /Architectural Patterns/ })).toBeVisible();
+    await expect(page.getByText("Cite this work")).toBeVisible();
+    await expect(page.getByText("10.1007/s42979-026-05333-6").first()).toBeVisible();
+  });
+
+  test("blog index and published article render", async ({ page }) => {
+    await page.goto("/blog");
+    await page.getByRole("link", { name: /Research asks what agents can become/i }).first().click();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Research asks what agents can become");
+    await expect(page.getByText("The loop I actually work in")).toBeVisible();
+  });
+
+  test("credentials page features ISO/IEC 42001", async ({ page }) => {
+    await page.goto("/credentials");
+    await expect(page.getByText("ISO/IEC 42001 Lead Implementer Certificate, PECB")).toBeVisible();
+  });
+
+  test("teaching page shows the preserved record", async ({ page }) => {
+    await page.goto("/teaching");
+    await expect(page.getByText("Applications of Deep Learning in Finance")).toBeVisible();
+    await expect(page.getByText("Computer Architectures")).toBeVisible();
+  });
+
+  test("no horizontal scrolling at this viewport", async ({ page }) => {
+    await page.goto("/");
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+  });
+});
+
+test.describe("admin + publishing flows", () => {
+  test("invalid login is rejected with a message", async ({ page }) => {
+    await page.goto("/admin");
+    await page.getByLabel("Password").fill("wrong-password");
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page.getByText("Wrong password")).toBeVisible();
+  });
+
+  test("admin login, persistence across refresh, and logout revocation", async ({ page }) => {
+    await loginViaUi(page);
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Portfolio dashboard" })).toBeVisible();
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+    // The revoked cookie must no longer authenticate anything.
+    const session = await (await page.context().request.get("/api/auth/session")).json();
+    expect(session.ok).toBe(false);
+    const put = await page.context().request.put("/api/content", {
+      data: {},
+      headers: { "x-admin-request": "1" },
+    });
+    expect(put.status()).toBe(401);
+  });
+
+  test("draft article is invisible, then publishing makes it visible", async ({ page }) => {
+    await apiAuthed(page);
+    const content = await getFullContent(page);
+    const draft = {
+      id: "e2e-draft-article", slug: "e2e-draft-article", title: "E2E draft article",
+      excerpt: "Secret draft", content: "# Draft heading\n\nUnpublished body.", coverImage: "",
+      category: "research-notes", tags: ["e2e"], author: "E2E", publishedAt: "2026-12-24", updatedAt: "2026-12-24",
+      status: "draft", featured: false, visibility: "public", seoTitle: "", seoDescription: "",
+      references: "", relatedProjects: [], relatedPublications: [], readingTime: 1,
+      createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+    };
+    content.articles = [draft, ...(content.articles || []).filter((a) => a.slug !== draft.slug)];
+    await putContent(page, content);
+
+    let res = await page.goto("/blog/e2e-draft-article");
+    expect(res.status()).toBe(404);
+    const sitemap = await (await page.context().request.get("/sitemap.xml")).text();
+    expect(sitemap).not.toContain("e2e-draft-article");
+
+    // Publish it.
+    const again = await getFullContent(page);
+    const target = again.articles.find((a) => a.slug === "e2e-draft-article");
+    target.status = "published";
+    await putContent(page, again);
+
+    res = await page.goto("/blog/e2e-draft-article");
+    expect(res.status()).toBe(200);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("E2E draft article");
+  });
+
+  test("project creation, detail page, and persistence after refresh", async ({ page }) => {
+    await apiAuthed(page);
+    const content = await getFullContent(page);
+    const project = {
+      id: "e2e-project", slug: "e2e-project", name: "E2E Test Project",
+      description: "Created by the Playwright suite.", problem: "", motivation: "",
+      role: "Tester", contributions: "", architecture: "", technologies: ["Playwright"],
+      results: "", screenshots: [], diagrams: [], githubUrl: "", deploymentUrl: "", docsUrl: "",
+      status: "active", category: "independent", tags: ["e2e"], featured: false,
+      visibility: "public", nonDeployedException: "", createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+    };
+    content.projects = [project, ...(content.projects || []).filter((p) => p.slug !== project.slug)];
+    await putContent(page, content);
+
+    const res = await page.goto("/engineering/e2e-project");
+    expect(res.status()).toBe(200);
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("E2E Test Project");
+  });
+
+  test("publication editing persists (status change is visible publicly)", async ({ page }) => {
+    await apiAuthed(page);
+    const content = await getFullContent(page);
+    const first = content.papers[0];
+    const original = first.status;
+    first.status = "accepted";
+    await putContent(page, content);
+    const pub = await (await page.context().request.get("/api/content")).json();
+    expect(pub.papers.find((p) => p.slug === first.slug).status).toBe("accepted");
+    // restore
+    const again = await getFullContent(page);
+    again.papers.find((p) => p.slug === first.slug).status = original;
+    await putContent(page, again);
+  });
+
+  test("certificate asset upload validates content and is retrievable", async ({ page }) => {
+    await apiAuthed(page);
+    const up = await page.context().request.put("/api/asset/certificate-e2e-test", {
+      data: PNG_1X1,
+      headers: { "Content-Type": "image/png", "x-admin-request": "1", "x-filename": "cert.png" },
+    });
+    expect(up.ok()).toBeTruthy();
+    const got = await page.context().request.get("/api/asset/certificate-e2e-test");
+    expect(got.status()).toBe(200);
+    expect(got.headers()["content-type"]).toContain("image/png");
+    // Spoofed content is rejected.
+    const bad = await page.context().request.put("/api/asset/certificate-e2e-test", {
+      data: Buffer.from("<html>not an image</html>"),
+      headers: { "Content-Type": "image/png", "x-admin-request": "1" },
+    });
+    expect(bad.status()).toBe(400);
+  });
+
+  test("backup creation and revision listing work", async ({ page }) => {
+    await apiAuthed(page);
+    const created = await page.context().request.post("/api/backups", {
+      data: { label: "e2e backup" },
+      headers: { "x-admin-request": "1" },
+    });
+    expect(created.ok()).toBeTruthy();
+    const list = await (await page.context().request.get("/api/backups")).json();
+    expect(list.backups.some((b) => b.label === "e2e backup")).toBeTruthy();
+    await page.goto("/admin");
+    await page.getByRole("tab", { name: "Backups & Revisions" }).click();
+    await expect(page.getByText("e2e backup")).toBeVisible();
+  });
+});

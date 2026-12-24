@@ -1,0 +1,108 @@
+# Architecture
+
+## Overview
+
+A Next.js 15 (App Router, plain JavaScript) + React 19 site on Netlify, with Netlify Blobs as the
+only datastore. One administrator edits all content through `/admin`; public pages render only
+published/visible records. There is no database server, no client-side credential storage, and no
+second hosting provider.
+
+```
+Browser ── public pages (SSR, force-dynamic reads) ──► lib/content.getPublicContent()
+   │                                                            │
+   │                                                    migrate(v2) ∘ deepMerge(saved, bundled)
+   │                                                            │
+   ├─ /admin (client) ── cookie session ──► /api/auth/*         ▼
+   │        │                              /api/content     Netlify Blobs "portfolio"
+   │        ├─ PUT validated (Zod) ───────► saveContent ──► snapshot "revision:<ts>" (keep 20)
+   │        ├─ /api/backups ──────────────► named snapshots "backup:<ts>"
+   │        └─ /api/asset/<kind> ─────────► Netlify Blobs "portfolio-assets"
+   └─ RSS / sitemap / robots ◄── published records only
+```
+
+Locally (no Netlify context) `lib/store.js` swaps Blobs for an in-memory store with identical
+semantics, which is what makes admin, uploads, tests and Playwright work under `npm run dev`.
+
+## Modules
+
+| File | Responsibility |
+|---|---|
+| `lib/store.js` | Storage abstraction: Blobs when available, memory otherwise (JSON, buffers, listing) |
+| `lib/content.js` | Document load/save, deep merge, public filtering, revisions/backups, asset metadata |
+| `lib/schema.js` | Zod schemas v2 + cross-record rules (unique slugs, project publishing, draft completeness) |
+| `lib/migrate.js` | v1→v2 migration (idempotent, legacy-preserving), deep merge |
+| `lib/auth.js` | Password check, signed sessions, revocation, cookies, rate limiting, CSRF guard |
+| `lib/markdown.js` | Escape-first Markdown → HTML (headings, lists, tables, code, quotes, links/images) |
+| `lib/seo.js`, `lib/format.js` | Canonical URLs, JSON-LD builders, citations, status labels |
+| `lib/slug.js` | Slug generation/validation, reading time |
+| `app/(site)/*` | Public pages (home, research, engineering, experience, credentials, publications, blog, teaching, contact) |
+| `app/admin/page.jsx` + `components/admin/*` | Modular admin workspace (field defs in `defs.js`, widgets in `fields.jsx`, panels in `panels.jsx`) |
+| `app/api/auth/*`, `app/api/content`, `app/api/backups`, `app/api/asset/[kind]`, `app/rss.xml` | APIs |
+| `scripts/migrate-data.mjs`, `scripts/validate-content.mjs` | One-shot data migration; CI schema gate |
+
+## Data model notes
+
+- `papers` is the historical key for publications (kept for compatibility; the UI calls them
+  Publications). `courses` is the teaching collection; `evolution` is the timeline;
+  `capabilities`/`skills` are aliases kept in sync by migration.
+- Every save is validated twice: client-side messages in the admin, authoritatively on the server
+  (`validateContent`). A failed validation never reaches storage.
+- Drafts/hidden records exist only in the full document. `getPublicContent()` is the single choke
+  point for public reads — pages, sitemap, RSS and the public API all use it, so a draft cannot
+  leak through a forgotten filter.
+- Revisions: before overwriting, the previous document is stored under `revision:<padded-ts>`;
+  pruning keeps the newest 20. Named backups (`backup:<ts>`) have no automatic pruning.
+
+## Security model
+
+- **Authentication:** `ADMIN_PASSWORD` compared in constant time on the server only. Success →
+  HMAC-signed token (`ADMIN_SESSION_SECRET` or derived from the password) in an HttpOnly,
+  SameSite=Lax cookie, `Secure` under `NODE_ENV=production`, expiring after
+  `ADMIN_SESSION_TTL_HOURS` (default 12).
+- **Revocation:** logout records the token `jti` in Blobs (`auth:revoked`), pruned by expiry.
+  A copied cookie dies with logout.
+- **Rate limiting:** per-IP failure counters (in-process; Netlify functions are short-lived, so
+  this is a speed bump, not a vault — the password plus constant-time check is the wall).
+- **CSRF:** mutations require the custom `x-admin-request: 1` header (cross-site forms cannot set
+  it) and reject mismatched `Origin` hosts.
+- **Authorization:** every mutating route calls `requireAdmin()`; asset `PUT/DELETE` included.
+  `GET /api/content` is public-filtered unless a session exists.
+- **Uploads:** size limits + magic-byte sniffing; claimed MIME types are ignored. Served with
+  `X-Content-Type-Options: nosniff` and versioned immutable caching only when `?v=` is present.
+- **Rendering:** article Markdown is escaped before transformation; only allow-listed URL schemes
+  become links. JSON-LD is emitted with `<` escaped.
+- **Exposure:** `poweredByHeader: false`; robots disallows `/admin` and `/api/`; admin layout is
+  `noindex`; drafts 404 and are absent from sitemap/RSS.
+
+## Design system
+
+"Research notebook meets intelligent-systems laboratory." Tokens live in `app/globals.css`:
+dark-default ink/teal/archival-amber palette with a designed light theme (`[data-theme=light]`,
+persisted to `localStorage`, applied pre-paint to avoid FOUC). Typography: Newsreader for display
+and long-form reading, Inter for UI, IBM Plex Mono for metadata/annotation labels
+(`RESEARCH / 01`). The recurring motif is the two-squares eight-point mark plus Fig. 01, the
+labelled conceptual agent loop (perception → reasoning → memory → adaptation → evaluation),
+captioned everywhere as a research diagram rather than a product diagram. Motion is limited to
+hover states and one fade-in; `prefers-reduced-motion` disables animation. Focus states use a
+2px archival-amber outline; targets were checked to AA contrast in both themes.
+
+## SEO & performance
+
+- Per-route metadata (titles, descriptions, canonicals, Open Graph/Twitter), Person /
+  ScholarlyArticle / Article / BreadcrumbList / SoftwareApplication JSON-LD.
+- `app/sitemap.js` builds from the public document (drafts excluded); `app/robots.js` allows the
+  public site and disallows `/admin`, `/api/`; RSS at `/rss.xml`.
+- Pages are server-rendered on demand (`force-dynamic`) so admin edits appear immediately;
+  successful saves call `revalidatePath("/", "layout")` as a belt-and-braces measure.
+- Fonts load from Google Fonts with `display=swap` (kept as a runtime link so builds never depend
+  on font availability); uploaded assets are cache-versioned; no heavy client libraries ship to
+  public pages (shared JS ≈ 103 kB first load at time of writing).
+
+## Testing strategy
+
+Unit (`node --test`): slugs, migration idempotency/preservation, schema rules including the
+open-source publishing rule, Markdown XSS safety, session signing/expiry/revocation, rate limiting,
+CSRF guard, and the store round-trip. Smoke (`tests/smoke.mjs`): read-only HTTP assertions over a
+running server. E2E (Playwright, desktop + mobile): the mission's flow list, run in CI where a
+browser can be downloaded. CI also lints, validates the bundled content file, builds, and runs the
+smoke suite against the production build.

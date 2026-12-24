@@ -1,30 +1,189 @@
-# Rahmani portfolio (Next.js + Netlify)
+# AbdElKader Seif El Islem Rahmani — Personal Research & Engineering Portfolio
 
-Research / engineering / teaching portfolio with a built-in admin board.
+A multi-page Next.js portfolio presenting one professional identity from two sides: **AI research**
+(PhD on generative methods for autonomous, self-improving agents, University of Naama – Salhi Ahmed)
+and **AI engineering** (production LLM/agentic systems, FastAPI backends, CI/CD).
 
-## Deploy on Netlify
-1. Push this folder to a GitHub repo.
-2. Netlify: **Add new site > Import from Git**. Build command `npm run build` (already in `netlify.toml`). No publish directory needed; Netlify detects Next.js.
-3. **Site configuration > Environment variables**, add:
-   - `ADMIN_PASSWORD` — a long passphrase (required for /admin)
-   - `NEXT_PUBLIC_SITE_URL` — `https://aekrahmani.netlify.app` (optional, used for canonical/sitemap)
-4. Redeploy. Open `/admin`, sign in, edit, press **Save**.
+Production: <https://aekrahmani.netlify.app> — deployed by Netlify from this repository.
+There is intentionally **no Vercel configuration anywhere in this repo**.
 
-## Photo and resume
-- Easiest: open `/admin`, tab **Photo & resume**, choose a file. The photo is resized in your browser; the resume must be a PDF up to 4.5 MB. Uploads go live immediately.
-- Fallback without the admin: put `public/photo.jpg` and the CV PDF in `public/` (the CV file name is set in `data/content.json` under `cv.file`). An uploaded file always takes priority over these.
-- Uploading does not work on `npm run dev` (no Netlify storage locally).
+## Pages
 
-## How editing works
-- `data/content.json` is the built-in content (papers, courses, stats, experience, CV, contact).
-- `/admin` is a dashboard for everything on the site: stats, papers, courses, experience, CV lists (education, certifications), skills, research map and timeline, headline and about text, contact links, WhatsApp buttons, photo and resume. Unsaved edits are also kept in your browser, so a refresh never loses them.
-- `/admin` saves edits to Netlify Blobs (automatic on Netlify, no setup). The public page reads them on every request, so changes show immediately.
-- **Export JSON** downloads the current content. To make edits permanent in the repo, replace `data/content.json` with it and commit.
-- **Reset to built-in** deletes the saved edits and falls back to `data/content.json`.
-- Saving does not work on `npm run dev` (no Blobs locally). Everything else does, and Export JSON always works.
+| Route | Contents |
+|---|---|
+| `/` | Identity-first homepage: headline *"Building intelligent systems. Understanding how they improve."*, the conceptual agent-loop diagram, two pathways (Research / Engineering), featured research, publications, projects, experience, credentials, writing, teaching, contact |
+| `/research` | Research questions, themes and projects, research map, publications by status, evolution timeline, collaborators |
+| `/engineering` | Production experience, capabilities, and projects by category (production, open-source, research implementations, independent, private) |
+| `/engineering/[slug]` | Project case study: problem, motivation, role, contributions, architecture, technologies, results, links, screenshots |
+| `/publications`, `/publications/[slug]` | Publication records with honest statuses (published → in-progress), DOI/publisher/PDF links, abstract if recorded, plain + BibTeX citations |
+| `/experience` | Employment and independent work, kept distinct, metrics in context |
+| `/credentials` | Certificates (ISO/IEC 42001 Lead Implementer featured), education, skills, CV download |
+| `/blog`, `/blog/[slug]` | Articles in five categories with tags, Markdown rendering, references, related work, RSS |
+| `/teaching` | Course/TD/TP record by academic year and semester, plus mentoring |
+| `/contact` | Academic/professional email, WhatsApp service buttons, profile links |
 
-## Local run
-```
+Design system ("research notebook meets intelligent-systems laboratory"): deep ink `#101820` with muted
+teal `#56B9AE` and a warm archival accent, in dark (default) and light themes; Newsreader (display serif),
+Inter (UI), IBM Plex Mono (metadata); numbered editorial sections (`RESEARCH / 01`), fine rules, and a
+recurring two-squares mark. See `docs/ARCHITECTURE.md` for the full picture.
+
+## Quick start
+
+```bash
 npm install
-ADMIN_PASSWORD=yourpass npm run dev
+ADMIN_PASSWORD=your-local-passphrase npm run dev   # http://localhost:3000
 ```
+
+Local development uses an in-memory store with the same semantics as Netlify Blobs, so the admin,
+uploads, backups and persistence all work locally (data resets when the server restarts — in
+production Netlify Blobs is the durable store).
+
+## Environment variables
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `ADMIN_PASSWORD` | **Yes** (for `/admin`) | Single-admin password, checked only on the server |
+| `ADMIN_SESSION_SECRET` | Recommended | Signing key for admin session tokens. If unset, derived from `ADMIN_PASSWORD` |
+| `ADMIN_SESSION_TTL_HOURS` | No (default `12`) | Admin session lifetime |
+| `NEXT_PUBLIC_SITE_URL` | No | Canonical URL for metadata/sitemap/RSS. Defaults to `https://aekrahmani.netlify.app` |
+
+Copy `.env.example` to `.env.local` for local runs. In Netlify: **Site configuration → Environment
+variables**. Never commit secrets (`.env*` is gitignored; CI also secret-scans).
+
+## Netlify configuration
+
+- Build command: `npm run build` (already in `netlify.toml`), Node 20.
+- No publish directory: Netlify detects Next.js.
+- Netlify Blobs stores are created automatically on first write:
+  `portfolio` (content JSON, revisions, backups, session revocations) and
+  `portfolio-assets` (photo, CV, certificate/media uploads).
+- Deploy Previews work as usual; production stays `aekrahmani.netlify.app`.
+
+## Admin authentication & security
+
+`/admin` uses **server-side sessions** (the previous `sessionStorage` password design is gone):
+
+- `POST /api/auth/login` checks the password with a timing-safe comparison and issues a signed,
+  expiring token in an **HttpOnly, SameSite=Lax cookie** (`Secure` in production).
+- Session revocation is server-side: logging out immediately invalidates the token, even if a copy
+  of the cookie survives.
+- Login attempts are rate-limited per IP (6 failures / 15 min → `429`).
+- Every mutating admin API call requires the session **and** a CSRF guard (custom
+  `x-admin-request` header + same-origin `Origin` check).
+- `GET /api/content` returns only public content (draft articles and hidden records filtered out)
+  unless a valid admin session is present.
+- Uploads are validated by **file content** (magic bytes), size-limited (photo 3 MB; CV/certificate/
+  media 4.5 MB), and served with `nosniff`.
+- Markdown is rendered by an escape-first renderer (`lib/markdown.js`): raw HTML in articles is
+  shown as text, and only `http(s)`, `mailto:` and root-relative links are emitted.
+
+Admin sections: Overview, Profile, Statistics, Publications, Research Projects, Engineering Projects,
+Experience, Certifications, Blog (with rendered preview), Teaching, Skills, Timeline, Contact,
+CV & Documents, Media Library, SEO, Backups & Revisions, Advanced JSON (import/export). Lists support
+search, reordering, visibility/featured toggles, confirmed deletions, unsaved-change warnings, and a
+browser-kept draft if the tab closes mid-edit. Saving runs full schema validation server-side.
+
+## Content model (schema v2)
+
+One JSON document (`data/content.json`, mirrored to Netlify Blobs) validated with **Zod**
+(`lib/schema.js`). Collections:
+
+- `papers` — publications: title, abstract, authors, venue, publisher, year/month, DOI, ISBN,
+  pages, publisher URL, PDF URL, `status` (`published | accepted | in-press | preprint | submitted |
+  in-progress`), tags, related research project, `featured`, `visibility`, slug, id, timestamps.
+- `projects` — name, slug, description, problem, motivation, role, contributions, architecture,
+  technologies, results, screenshots/diagrams, GitHub/deployment/docs URLs, status, category
+  (`open-source | production | independent | research-implementation | private`), tags, featured,
+  visibility. **Publishing rule:** a public open-source project must have both GitHub and deployment
+  URLs unless a `nonDeployedException` reason is recorded. Confidential work is described by
+  architecture/outcomes only.
+- `articles` — blog: title, slug, excerpt, Markdown content, cover image, category
+  (`engineering-stories | research-notes | technical-case-studies | lessons-advice | tutorials`),
+  tags, author, published/updated dates, `draft|published`, featured, SEO fields, references,
+  related projects/publications, reading time.
+- `certificates` — title, issuer, issue/expiration dates, credential ID, verification URL,
+  image/PDF, description, category, featured, visibility.
+- `researchProjects`, `courses` (teaching), `experience`, `stats`, `evolution` (timeline),
+  `capabilities`/`skills`, `researchMap`, plus `profile`, `contact`, `cv`, `seo`.
+
+All records carry stable `id`s; URL-addressable records carry validated unique `slug`s. Unknown
+legacy properties are preserved end-to-end (loose schemas + pass-through migration).
+
+### Migration (v1 → v2)
+
+```bash
+npm run migrate-data   # idempotent; rewrites data/content.json to schema v2
+```
+
+Migration (`lib/migrate.js`, used on every read): fills ids/slugs/timestamps/visibility defaults,
+genuinely preserves the historical publication status, derives structured `certificates` from the
+legacy CV string list **once** (the legacy list itself is kept), rewrites the obsolete
+"University Centre of Naama" to **"University of Naama – Salhi Ahmed"**, and deep-merges saved
+Blobs content over bundled defaults (objects merge recursively; arrays replace — the old shallow
+merge that could silently drop nested edits is fixed). Empty collections stay empty, so admin
+deletions are respected. `scripts/validate-content.mjs` checks the bundled file in CI.
+
+### Backup, restore, revisions
+
+Every admin Save first snapshots the previous document as a **revision** (last 20 kept) in Blobs.
+The Backups & Revisions tab can create named backups and restore/delete any snapshot; restores go
+through the same validated save path. Export/Import JSON is available in Advanced JSON.
+"Reset to built-in" deletes the Blobs document and falls back to `data/content.json` (export first
+if unsure — reset does not snapshot).
+
+## Blog & project publishing workflows
+
+- **Article:** Admin → Blog → edit → Preview → set status `published` with a date → Save.
+  Published articles appear on `/blog`, in `/sitemap.xml` and `/rss.xml` with Article JSON-LD.
+  Drafts 404 publicly, are excluded from sitemap/RSS/public API, and carry `noindex` guidance.
+- **Project:** Admin → Engineering Projects → fill the case study → Save. The open-source rule
+  above is enforced at Save with a readable error. Detail pages render only links present in the
+  record — nothing is invented.
+- **Publication:** Admin → Publications → set the honest status; DOI/publisher/PDF links render
+  only when recorded. Citation (plain + BibTeX) is generated from the recorded fields.
+
+## Photo, CV and media
+
+Admin → CV & Documents: photo (auto-resized to 1000 px in-browser) and CV PDF. Fallbacks:
+`public/photo.jpg` and the PDF named in `cv.file`. Admin → Media Library uploads certificate
+documents (`/api/asset/certificate-<slug>`) and general media (`/api/asset/media-<name>`); link
+them from the relevant record fields.
+
+## Testing
+
+```bash
+npm test                 # unit tests: slugs, migration, schemas, publishing rules, Markdown safety, auth, store
+npm run lint             # ESLint (next/core-web-vitals)
+node scripts/validate-content.mjs
+npm run build
+# smoke (server running):  SMOKE_BASE_URL=http://127.0.0.1:3000 npm run smoke
+# E2E (needs Chromium):    npx playwright install chromium && npm run test:e2e
+```
+
+`tests/smoke.mjs` is read-only HTTP coverage (pages, article 404s, sitemap/RSS exclusions, 401s).
+Playwright specs (`e2e/portfolio.spec.js`, desktop + Pixel 5 projects) cover the full flows:
+homepage, research, engineering + project detail, publication citations, blog + draft protection,
+credentials, teaching, invalid login, login/persistence/logout revocation, draft→publish, project
+creation, publication editing, certificate upload validation, and backups.
+
+## GitHub Actions
+
+- `.github/workflows/ci.yml` — on push/PR: lint, unit tests, content-schema validation, production
+  build, HTTP smoke; plus a Playwright job (desktop + mobile).
+- `.github/workflows/security.yml` — `npm audit` (fails on critical) and gitleaks secret scanning,
+  weekly schedule included. Least-privilege `permissions: contents: read`.
+- `.github/dependabot.yml` — weekly npm + GitHub Actions updates.
+
+No deployment workflows exist here by design: Netlify deploys this repo, and production is never
+deployed from CI or from feature branches.
+
+## Deployment
+
+Push to the default branch (or merge a PR) → Netlify builds with `npm run build`. Set the four
+environment variables above in Netlify, redeploy once, then sign in at `/admin`. The existing
+production URL `https://aekrahmani.netlify.app` is unchanged by this redesign.
+
+## Documentation
+
+- `docs/ARCHITECTURE.md` — system design, data flow, security model, design system.
+- `docs/STYLE_PROMPT.md` — original styling/content rules (historical reference).
