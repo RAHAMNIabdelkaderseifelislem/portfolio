@@ -154,6 +154,10 @@ Session** panel shows the real session expiry from `/api/auth/session`.
   public site and disallows `/admin`, `/api/`; RSS at `/rss.xml`.
 - Pages are server-rendered on demand (`force-dynamic`) so admin edits appear immediately;
   successful saves call `revalidatePath("/", "layout")` as a belt-and-braces measure.
+- Minimal PWA layer: `public/manifest.webmanifest` + generated zellij-star icons
+  (`public/icons/`, incl. maskable + apple-touch) and a conservative `public/sw.js`
+  (network-first navigations, cache-first hashed statics only, never `/admin`/`/api`),
+  registered in production only via `components/ServiceWorker.jsx`.
 - Fonts are self-hosted (Fontsource latin subsets in `public/fonts/`, `@font-face` with
   `display=swap`, hero faces preloaded) — no third-party stylesheet blocks first paint; uploaded
   assets are cache-versioned; no heavy client libraries ship to public pages (shared JS

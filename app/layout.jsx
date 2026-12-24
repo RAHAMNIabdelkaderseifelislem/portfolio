@@ -1,5 +1,6 @@
 import "./globals.css";
 import { SITE_URL } from "../lib/seo";
+import { ServiceWorker } from "../components/ServiceWorker";
 import { PUBLIC_THEMES, PUBLIC_THEME_IDS, DEFAULT_PUBLIC_THEME, THEME_STORAGE_KEY, LEGACY_THEME_STORAGE_KEY } from "../lib/themes";
 
 export const metadata = {
@@ -24,8 +25,10 @@ export const metadata = {
     title: "AbdElKader Seif El Islem Rahmani — AI Researcher & Engineer",
     description: "Researching how intelligent systems improve. Building the systems that make it possible.",
   },
+  manifest: "/manifest.webmanifest",
   icons: {
     icon: "/favicon.svg",
+    apple: "/icons/apple-touch-icon.png",
   },
 };
 
@@ -77,7 +80,7 @@ export default function RootLayout({ children }) {
         <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="alternate" type="application/rss+xml" title="A.E.S. Rahmani — articles" href="/rss.xml" />
       </head>
-      <body>{children}</body>
+      <body>{children}<ServiceWorker /></body>
     </html>
   );
 }

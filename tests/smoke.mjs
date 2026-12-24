@@ -47,6 +47,15 @@ for (const [path, needle] of pages) {
   check("responses carry nosniff + referrer policy", res.headers.get("x-content-type-options") === "nosniff" && !!res.headers.get("referrer-policy"));
 }
 {
+  const man = await fetch(`${base}/manifest.webmanifest`);
+  const manBody = man.ok ? await man.text() : "";
+  check("web manifest served with icons", man.ok && manBody.includes("icon-512.png") && manBody.includes("maskable"));
+  const swRes = await fetch(`${base}/sw.js`);
+  check("service worker served", swRes.ok && (await swRes.text()).includes("CACHE_VERSION"));
+  const icon = await fetch(`${base}/icons/icon-192.png`);
+  check("PWA icon served as png", icon.ok && (icon.headers.get("content-type") || "").includes("image/png"));
+}
+{
   const { res, text } = await get("/engineering/rahmani-portfolio");
   check("project detail page renders with GitHub + deployment links", res.status === 200 && text.includes("github.com/RAHAMNIabdelkaderseifelislem/portfolio") && text.includes("aekrahmani.netlify.app"), `(status ${res.status})`);
 }
