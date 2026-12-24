@@ -318,6 +318,7 @@ test.describe("admin + publishing flows", () => {
     await page.getByRole("button", { name: /New article/ }).click();
     // A new article needs a title + slug before it can save (existing editor rule).
     const fresh = page.locator("details.item").first();
+    await fresh.locator("summary").click(); // expand the collapsed editor first
     await fresh.getByLabel("Title", { exact: true }).fill("E2E upload test article");
     await fresh.getByLabel(/Slug \(URL\)/).fill("e2e-upload-test-article");
     // Cover upload: file goes straight to the site's asset store, no external link.
