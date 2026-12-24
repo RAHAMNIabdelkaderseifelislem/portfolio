@@ -316,6 +316,10 @@ test.describe("admin + publishing flows", () => {
     if (await menuBtn.isVisible()) await menuBtn.click();
     await page.getByRole("button", { name: "Blog", exact: true }).click();
     await page.getByRole("button", { name: /New article/ }).click();
+    // A new article needs a title + slug before it can save (existing editor rule).
+    const fresh = page.locator("details.item").first();
+    await fresh.getByLabel("Title", { exact: true }).fill("E2E upload test article");
+    await fresh.getByLabel(/Slug \(URL\)/).fill("e2e-upload-test-article");
     // Cover upload: file goes straight to the site's asset store, no external link.
     await page.locator("input[data-upload='cover']").first().setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: PNG_1X1 });
     await expect(page.getByText(/Cover image uploaded/)).toBeVisible();
