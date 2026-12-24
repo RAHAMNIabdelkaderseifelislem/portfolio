@@ -389,3 +389,67 @@ test("files inherit sharing from an anyone-with-the-link folder", async () => {
   assert.equal(merged.presentations[0].sharedPublicly, true);
   assert.equal(merged.presentations[0].visibility, "hidden");
 });
+
+test("filename numbering and titles derive order and display title", async () => {
+  const { orderFromFileName, titleFromFileName, presentationFromDriveFile, mergeSyncedPresentations } = await import("../lib/drive.js");
+  assert.equal(orderFromFileName("03-Von-Neumann-vs-Harvard-Architecture.pptx"), 3);
+  assert.equal(titleFromFileName("03-Von-Neumann-vs-Harvard-Architecture.pptx"), "Von Neumann vs Harvard Architecture");
+  assert.equal(orderFromFileName("01-Data-Analysis-for-Information-Systems.pptx"), 1);
+  assert.equal(titleFromFileName("01-Data-Analysis-for-Information-Systems.pptx"), "Data Analysis for Information Systems");
+  assert.equal(orderFromFileName("Lecture 1.pptx"), null);
+  assert.equal(titleFromFileName("Lecture 1.pptx"), "Lecture 1");
+  assert.equal(titleFromFileName("Week 2 Slides"), "Week 2 Slides");
+
+  const mk = (id, name) => ({ id, name, mimeType: "application/pdf" });
+  const merged = mergeSyncedPresentations([], [
+    mk("f3", "03-Von-Neumann-vs-Harvard-Architecture.pptx"),
+    mk("f1", "01-Intro.pptx"),
+    mk("fx", "Appendix.pdf"),
+  ]);
+  assert.deepEqual(merged.presentations.map((p) => p.order), [1, 3, null]);
+  assert.equal(merged.presentations[1].title, "Von Neumann vs Harvard Architecture");
+  assert.equal(merged.presentations[1].derivedTitle, "Von Neumann vs Harvard Architecture");
+
+  // Auto title follows a rename; order follows the new name too.
+  const renamed = mergeSyncedPresentations(merged.presentations, [mk("f3", "04-Von-Neumann-and-Harvard-Architectures.pptx")]);
+  const p3 = renamed.presentations.find((p) => p.driveFileId === "f3");
+  assert.equal(p3.title, "Von Neumann and Harvard Architectures");
+  assert.equal(p3.order, 4);
+
+  // A hand-edited title survives re-sync.
+  const custom = merged.presentations.map((p) => (p.driveFileId === "f1" ? { ...p, title: "My intro title" } : p));
+  const again = mergeSyncedPresentations(custom, [mk("f1", "01-Intro-Renamed.pptx")]);
+  assert.equal(again.presentations.find((p) => p.driveFileId === "f1").title, "My intro title");
+});
+
+test("lecturing drive links plan hidden studio drafts", async () => {
+  const { planLecturingStudioDrafts } = await import("../lib/studioPlan.js");
+  const content = {
+    courses: [
+      { slug: "data-analysis", title: "Data Analysis", year: "2025-2026", semester: "1st semester", level: "M1", institution: "University of Naama", topics: ["PCA"], materialsUrl: "https://drive.google.com/drive/folders/1Q-IVetBEeIF9WdswoMn9MlPxPpYaFAAy?usp=sharing" },
+      { slug: "no-link", title: "No Link", materialsUrl: "" },
+    ],
+    studioCourses: [],
+  };
+  const plan = planLecturingStudioDrafts(content);
+  assert.equal(plan.changed, true);
+  assert.equal(plan.studioCourses.length, 1);
+  const sc = plan.studioCourses[0];
+  assert.equal(sc.visibility, "hidden");
+  assert.equal(sc.lecturingSlug, "data-analysis");
+  assert.equal(sc.driveFolderId, "1Q-IVetBEeIF9WdswoMn9MlPxPpYaFAAy");
+  assert.equal(sc.academicYear, "2025-2026");
+  assert.deepEqual(plan.syncQueue, [sc.slug]);
+
+  const again = planLecturingStudioDrafts({ ...content, studioCourses: plan.studioCourses });
+  assert.equal(again.changed, false);
+  assert.equal(again.studioCourses.length, 1);
+
+  const relinked = planLecturingStudioDrafts({
+    courses: [{ ...content.courses[0], materialsUrl: "https://drive.google.com/drive/folders/NEWfolderId123456" }],
+    studioCourses: plan.studioCourses,
+  });
+  assert.equal(relinked.changed, true);
+  assert.equal(relinked.studioCourses[0].driveFolderId, "NEWfolderId123456");
+  assert.deepEqual(relinked.syncQueue, [sc.slug]);
+});

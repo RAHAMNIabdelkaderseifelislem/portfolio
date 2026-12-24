@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { KIND_LABELS } from "../lib/studio";
 
 function formatSize(bytes) {
@@ -17,82 +17,148 @@ function formatModified(iso) {
 }
 
 /**
- * Presentations viewer for one Course Studio course. Receives only the
- * sanitized public shape (lib/studio.js): preview/download URLs are
- * derived server-side, Drive file ids never reach the browser.
+ * Big presentations viewer for one Course Studio course. Receives only the
+ * sanitized public shape (lib/studio.js), already in filename order:
+ * Previous lives at the top, Next at the end of the current file — so a
+ * reader finishing one presentation continues straight into the next.
+ * A numbered list below jumps directly to any presentation.
  */
 export default function StudioViewer({ presentations }) {
-  const items = Array.isArray(presentations) ? presentations : [];
-  const initial = items.find((p) => p.previewUrl)?.id || items[0]?.id || "";
-  const [selectedId, setSelectedId] = useState(initial);
-  const selected = useMemo(
-    () => items.find((p) => p.id === selectedId) || items[0] || null,
-    [items, selectedId],
-  );
+  const items = useMemo(() => (Array.isArray(presentations) ? presentations : []), [presentations]);
+  const firstPreview = items.findIndex((p) => p.previewUrl);
+  const [index, setIndex] = useState(firstPreview >= 0 ? firstPreview : 0);
+  const topRef = useRef(null);
 
-  if (!items.length) {
+  const clamped = Math.min(Math.max(index, 0), Math.max(0, items.length - 1));
+  const selected = items[clamped] || null;
+
+  const go = useCallback((next, scroll = true) => {
+    setIndex((current) => {
+      const target = Math.min(Math.max(next, 0), Math.max(0, items.length - 1));
+      if (target === current) return current;
+      if (scroll) requestAnimationFrame(() => topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+      return target;
+    });
+  }, [items.length]);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const tag = e.target?.tagName;
+      if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+      if (e.key === "ArrowRight") go(clamped + 1);
+      else if (e.key === "ArrowLeft") go(clamped - 1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [clamped, go]);
+
+  if (!items.length || !selected) {
     return <p style={{ color: "var(--muted)" }}>No public presentations yet.</p>;
   }
 
+  const numberOf = (p, i) => String(p.order != null ? p.order : i + 1).padStart(2, "0");
+  const isFirst = clamped === 0;
+  const isLast = clamped === items.length - 1;
+
   return (
-    <div className="cols" style={{ alignItems: "start" }}>
-      <div>
-        <ul className="rows" style={{ listStyle: "none", margin: 0, padding: 0 }}>
-          {items.map((p) => {
-            const active = selected && p.id === selected.id;
-            return (
-              <li key={p.id} className="row-item">
-                <button
-                  type="button"
-                  className="btn"
-                  aria-pressed={active}
-                  onClick={() => setSelectedId(p.id)}
-                  style={{ width: "100%", textAlign: "left", opacity: active ? 1 : 0.75 }}
-                >
-                  <span className="chip">{KIND_LABELS[p.kind] || "File"}</span>{" "}
-                  <span style={{ fontWeight: active ? 600 : 400 }}>{p.title}</span>
-                </button>
-                <p className="meta" style={{ marginTop: 4 }}>
-                  {[formatSize(p.sizeBytes), formatModified(p.modifiedTime)].filter(Boolean).join(" · ")}
-                </p>
-              </li>
-            );
-          })}
-        </ul>
+    <div ref={topRef}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 14 }}>
+        <button
+          type="button"
+          className="btn"
+          onClick={() => go(clamped - 1)}
+          disabled={isFirst}
+          aria-label="Previous presentation"
+        >
+          ← Previous
+        </button>
+        <span className="mono" aria-live="polite" style={{ fontSize: 13 }}>
+          {numberOf(selected, clamped)} / {String(items.length).padStart(2, "0")} · {selected.title}
+        </span>
+        <span className="chip">{KIND_LABELS[selected.kind] || "File"}</span>
       </div>
 
-      <div>
-        {selected.previewUrl ? (
-          <iframe
-            key={selected.id}
-            src={selected.previewUrl}
-            title={`${selected.title} — preview`}
-            loading="lazy"
-            style={{ width: "100%", aspectRatio: "16 / 9", border: "1px solid var(--line)", background: "#000" }}
-            allowFullScreen
-          />
-        ) : (
-          <p style={{ color: "var(--muted)" }}>
+      {selected.previewUrl ? (
+        <iframe
+          key={selected.id}
+          src={selected.previewUrl}
+          title={`${selected.title} — preview`}
+          loading="lazy"
+          style={{ width: "100%", aspectRatio: "16 / 9", border: "1px solid var(--line)", background: "#000" }}
+          allowFullScreen
+        />
+      ) : (
+        <div
+          style={{
+            width: "100%", aspectRatio: "16 / 9", border: "1px solid var(--line)",
+            display: "flex", alignItems: "center", justifyContent: "center", padding: 24, textAlign: "center",
+          }}
+        >
+          <p style={{ color: "var(--muted)", margin: 0 }}>
             No inline preview for this file. Download it below to view it in full.
           </p>
-        )}
-        <h2 style={{ fontSize: "1.25rem", margin: "16px 0 6px" }}>{selected.title}</h2>
-        {selected.description ? <p>{selected.description}</p> : null}
-        <p className="meta">
-          {[KIND_LABELS[selected.kind] || "File", formatSize(selected.sizeBytes), formatModified(selected.modifiedTime)]
-            .filter(Boolean)
-            .join(" · ")}
-        </p>
-        {selected.downloadUrl ? (
-          <p>
+        </div>
+      )}
+
+      <h2 style={{ fontSize: "1.5rem", margin: "20px 0 6px" }}>
+        {numberOf(selected, clamped)}. {selected.title}
+      </h2>
+      {selected.description ? <p>{selected.description}</p> : null}
+      <p className="meta">
+        {[KIND_LABELS[selected.kind] || "File", formatSize(selected.sizeBytes), formatModified(selected.modifiedTime)]
+          .filter(Boolean)
+          .join(" · ")}
+      </p>
+
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", marginTop: 8 }}>
+        <div>
+          {selected.downloadUrl ? (
             <a className="btn" href={selected.downloadUrl} download>
               Download {KIND_LABELS[selected.kind] || "file"}
             </a>
-          </p>
-        ) : (
-          <p className="meta">Downloads are not enabled for this file.</p>
-        )}
+          ) : (
+            <span className="meta">Downloads are not enabled for this file.</span>
+          )}
+        </div>
+        <button
+          type="button"
+          className="btn"
+          onClick={() => go(clamped + 1)}
+          disabled={isLast}
+          aria-label="Next presentation"
+        >
+          {isLast ? "Last presentation" : "Next presentation →"}
+        </button>
       </div>
+
+      <h3 style={{ marginTop: 36, marginBottom: 10 }}>All presentations</h3>
+      <ol
+        style={{
+          listStyle: "none", margin: 0, padding: 0,
+          display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 10,
+        }}
+      >
+        {items.map((p, i) => (
+          <li key={p.id}>
+            <button
+              type="button"
+              className="btn"
+              aria-pressed={i === clamped}
+              aria-current={i === clamped ? "true" : undefined}
+              onClick={() => go(i)}
+              style={{ width: "100%", textAlign: "left", opacity: i === clamped ? 1 : 0.8 }}
+            >
+              <span className="mono">{numberOf(p, i)}</span>{" "}
+              <span className="chip">{KIND_LABELS[p.kind] || "File"}</span>{" "}
+              <span style={{ fontWeight: i === clamped ? 600 : 400 }}>{p.title}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      <p className="meta" style={{ marginTop: 10 }}>
+        Tip: use ← / → arrow keys to move between presentations.
+      </p>
     </div>
   );
 }

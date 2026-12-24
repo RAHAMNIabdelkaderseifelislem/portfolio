@@ -188,7 +188,16 @@ id, size, modified time, sharing state, per-item `visibility`,
   and **new items default to hidden with preview and download off**
   (fail-closed). Sync failures map Google's error reasons to actionable
   messages (not shared “anyone with the link”, invalid/restricted API
-  key, Drive API not enabled, quota).
+  key, Drive API not enabled, quota). File names drive order and titles:
+  `03-Von-Neumann-vs-Harvard-Architecture.pptx` becomes order 3, title
+  “Von Neumann vs Harvard Architecture”; numbered files list first in
+  numeric order, unnumbered after A–Z. An admin-edited title is marked
+  custom and preserved on re-sync (order still follows the file name).
+- **Lecturing bridge** (`lib/studioSync.js`): saving a lecturing course
+  with a Drive link in `materialsUrl` auto-creates/updates a hidden
+  Course Studio draft (`lecturingSlug`-linked, folder pre-filled,
+  metadata synced when credentials exist). The public Lecturing page
+  then links to the studio course instead of the raw Drive URL.
 - **Privacy contract** (`lib/studio.js`): the public serializer
   (`getPublicContent`) drops hidden courses/presentations and never emits
   a Drive file id. Preview URLs (Drive embed) exist only for files shared

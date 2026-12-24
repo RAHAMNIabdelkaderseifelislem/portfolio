@@ -588,12 +588,13 @@ export function StudioPanel({ items, onChange, setMsg, errors = [] }) {
             <Field def={["featured", "Featured", "checkbox"]} value={Boolean(course.featured)} onChange={(v) => patchCourse({ featured: v })} />
           </div>
           <Field def={["driveFolderId", "Default Drive folder (optional)", undefined, undefined, "Folder URL or ID used when the sync box below is empty."]} value={course.driveFolderId || ""} onChange={(v) => patchCourse({ driveFolderId: v })} />
+          {course.lecturingSlug ? <p className="meta">Auto-created draft linked to the lecturing course “{course.lecturingSlug}” — publish its presentations here when ready.</p> : null}
 
           <p className="sub">Presentations from Google Drive</p>
           <p className="field-help">
             Sync imports metadata (title, kind, size, sharing state) for PDF, Slides and PowerPoint files
             via the official Google Drive API. Binaries are never stored in the site data. New items start
-            hidden with preview/download off — nothing becomes public until you set it below and Save.
+            hidden with preview/download off — nothing becomes public until you set it below and Save. File names like 03-Von-Neumann-vs-Harvard-Architecture.pptx set the order (3) and title ("Von Neumann vs Harvard Architecture") automatically — titles you edit yourself are kept on re-sync.
           </p>
           <div className="g2">
             <Field def={["sync", "Drive folder or file URL / ID"]} value={syncInput} onChange={setSyncInput} />
@@ -618,18 +619,20 @@ export function StudioPanel({ items, onChange, setMsg, errors = [] }) {
 
           {(course.presentations || []).map((p, pi) => (
             <div key={p.id || pi} style={{ border: "1px solid var(--line)", borderRadius: 10, padding: 14, marginTop: 12 }}>
-              <Field def={["ptitle", "Presentation title"]} value={p.title || ""} onChange={(v) => patchPresentation(p.id, { title: v })} error={errAt("studioCourses", index, "presentations", pi, "title")} />
+              <Field def={["ptitle", "Presentation title", undefined, undefined, "Auto-filled from the file name at sync; edit freely — your wording is kept on re-sync."]} value={p.title || ""} onChange={(v) => patchPresentation(p.id, { title: v })} error={errAt("studioCourses", index, "presentations", pi, "title")} />
               <Field def={["pdesc", "Description (optional)", "area"]} value={p.description || ""} onChange={(v) => patchPresentation(p.id, { description: v })} />
               <div className="g2">
                 <Field def={["pkind", "Kind", "select", ["pdf", "slides", "pptx", "other"]]} value={p.kind || "other"} onChange={(v) => patchPresentation(p.id, { kind: v })} />
                 <Field def={["pvis", "Visibility", "select", ["hidden", "public"], undefined, "Hidden = never listed, previewable or downloadable."]} value={p.visibility || "hidden"} onChange={(v) => patchPresentation(p.id, { visibility: v })} />
               </div>
+              <Field def={["porder", "Order (from filename at sync)", "number", undefined, "Numbered files list first in numeric order; blank = unnumbered, listed after them A-Z."]} value={p.order ?? ""} onChange={(v) => patchPresentation(p.id, { order: v === "" || v == null ? null : Number(v) })} />
               <Field def={["fid", "Drive file ID", undefined, undefined, "From the file's Drive URL: /file/d/<this-id>/… Sync fills this automatically."]} value={p.driveFileId || ""} onChange={(v) => patchPresentation(p.id, { driveFileId: v })} />
               <Field def={["prev", "Allow inline preview (needs the file shared in Drive as anyone-with-the-link)", "checkbox"]} value={Boolean(p.allowPreview)} onChange={(v) => patchPresentation(p.id, { allowPreview: v })} />
               <Field def={["dl", "Allow download (the site checks visibility on every request before serving)", "checkbox"]} value={Boolean(p.allowDownload)} onChange={(v) => patchPresentation(p.id, { allowDownload: v })} />
               <Field def={["shared", "In Drive this file is shared as anyone-with-the-link", "checkbox", undefined, "Sync reads this from Drive permissions. Set manually only if true — it enables the embedded preview."]} value={Boolean(p.sharedPublicly)} onChange={(v) => patchPresentation(p.id, { sharedPublicly: v })} />
               <p className="meta">
                 {[
+                  p.order != null ? `#${String(p.order).padStart(2, "0")}` : "",
                   p.source === "drive-sync" ? "Drive sync" : "Manual",
                   p.driveName && p.driveName !== p.title ? `Drive name: ${p.driveName}` : "",
                   p.sizeBytes ? `${Math.round(p.sizeBytes / 1024)} KB` : "",

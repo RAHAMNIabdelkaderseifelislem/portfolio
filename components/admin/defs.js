@@ -104,7 +104,7 @@ export const FIELDS = {
     ["topics", "Topics (comma separated)", "list"],
     ["status", "Status", "select", ["completed", "assigned", "pending"]],
     ["note", "Note (optional)"],
-    ["materialsUrl", "Coursework materials (Drive link, optional)"],
+    ["materialsUrl", "Coursework materials (Drive link, optional)", undefined, undefined, "Paste a Google Drive folder/file link: on Save a hidden Course Studio draft is created from it (link it, publish presentations there), and the public page links to the studio course instead of Drive directly."],
     ["visibility", "Visibility", "select", VIS],
   ],
   experience: [

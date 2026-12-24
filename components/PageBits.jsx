@@ -39,8 +39,11 @@ export function groupCourses(courses) {
 
 export const COURSE_STATUS = { completed: ["Completed", ""], assigned: ["Assigned", "amber"], pending: ["Charge pending", "plain"] };
 
-export function CourseList({ courses }) {
+export function CourseList({ courses, studioCourses = [] }) {
   const years = groupCourses(courses);
+  const studioByLecturing = new Map(
+    (studioCourses || []).filter((s) => s.lecturingSlug).map((s) => [s.lecturingSlug, s.slug]),
+  );
   return (
     <div>
       {years.map((y) => (
@@ -62,11 +65,15 @@ export function CourseList({ courses }) {
                         {x.scope}{x.parts?.length ? ` (${x.parts.join(" + ")})` : ""}{x.note ? ` · ${x.note}` : ""}
                       </div>
                       {(x.topics || []).length > 1 * 0 && (x.topics || []).map((t) => <span className="tag" key={t}>{t}</span>)}
-                      {x.materialsUrl && (
+                      {studioByLecturing.has(x.slug) ? (
+                        <a className="course-link" href={`/course-studio/${studioByLecturing.get(x.slug)}`}>
+                          Coursework materials
+                        </a>
+                      ) : x.materialsUrl ? (
                         <a className="course-link" href={x.materialsUrl} target="_blank" rel="noopener noreferrer">
                           Coursework materials ↗
                         </a>
-                      )}
+                      ) : null}
                     </div>
                     <span className={`badge ${cls}`}>{label}</span>
                   </article>
