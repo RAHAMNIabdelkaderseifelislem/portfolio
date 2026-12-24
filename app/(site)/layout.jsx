@@ -12,7 +12,7 @@ export default async function SiteLayout({ children }) {
   return (
     <>
       <a className="skip-link" href="#main">Skip to main content</a>
-      <SiteHeader shortName={p.shortName} />
+      <SiteHeader shortName={p.shortName} defaultTheme={p.defaultTheme} />
       <main id="main">{children}</main>
       <footer className="site">
         <div className="w footer-grid">

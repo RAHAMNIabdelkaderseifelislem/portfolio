@@ -1,5 +1,6 @@
 import "./globals.css";
 import { SITE_URL } from "../lib/seo";
+import { PUBLIC_THEME_IDS, DEFAULT_PUBLIC_THEME, THEME_STORAGE_KEY, LEGACY_THEME_STORAGE_KEY } from "../lib/themes";
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
@@ -30,11 +31,24 @@ export const metadata = {
 
 export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
-const THEME_INIT = `(function(){try{var t=localStorage.getItem('theme');document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();`;
+// Pre-paint theme resolution (runs before first render — no flash):
+// visitor's stored choice (incl. "system") wins; the legacy dark/light key is
+// migrated once; otherwise the site default (Midnight Editorial unless the
+// administrator changed it in Appearance settings, applied by <ThemeSelector>
+// on mount when no stored choice exists).
+const THEME_INIT = `(function(){try{
+var valid=${JSON.stringify(PUBLIC_THEME_IDS)};
+var choice=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});
+var legacy=localStorage.getItem(${JSON.stringify(LEGACY_THEME_STORAGE_KEY)});
+if(!choice&&legacy){choice=legacy==='light'?'ivory-academic':legacy==='dark'?'midnight-editorial':null;if(choice)localStorage.setItem(${JSON.stringify(THEME_STORAGE_KEY)},choice);}
+function resolve(c){if(c==='system'){var l=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches;return l?'ivory-academic':'${DEFAULT_PUBLIC_THEME}';}return valid.indexOf(c)>-1?c:'${DEFAULT_PUBLIC_THEME}';}
+document.documentElement.setAttribute('data-theme',resolve(choice));
+document.documentElement.setAttribute('data-theme-choice',choice==='system'||valid.indexOf(choice)>-1?choice:'default');
+}catch(e){document.documentElement.setAttribute('data-theme','${DEFAULT_PUBLIC_THEME}');}})();`;
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning>
+    <html lang="en" data-theme="midnight-editorial" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />

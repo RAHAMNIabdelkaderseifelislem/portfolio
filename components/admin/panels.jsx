@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Field, ObjList } from "./fields";
+import { Field, ObjList, duplicateItem } from "./fields";
 import { BLANK, ARTICLE_FIELDS, TITLE } from "./defs";
 import { renderMarkdown } from "../../lib/markdown";
 import { slugify } from "../../lib/slug";
@@ -20,14 +20,26 @@ function resizeImage(file, max = 1000) {
 
 /* ---------------- Blog panel (with Markdown preview) ---------------- */
 
-export function BlogPanel({ items, onChange }) {
+export function BlogPanel({ items, onChange, errors }) {
   const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
   const [previewSlug, setPreviewSlug] = useState(null);
   const upd = (i, k, v) => onChange(items.map((it, j) => (j === i ? { ...it, [k]: v } : it)));
+  const dup = (i) => {
+    const copy = duplicateItem(items[i]);
+    copy.status = "draft";
+    const next = [...items];
+    next.splice(i + 1, 0, copy);
+    onChange(next);
+  };
+  const errFor = (i, field) => (errors || []).filter((e) => e.index === i && e.field === field).map((e) => e.message).join(" ") || undefined;
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return items.map((it, i) => [it, i]).filter(([it]) => !q || JSON.stringify(it).toLowerCase().includes(q));
-  }, [items, query]);
+    return items.map((it, i) => [it, i]).filter(([it]) => {
+      if (statusFilter !== "all" && (it?.status || "draft") !== statusFilter) return false;
+      return !q || JSON.stringify(it).toLowerCase().includes(q);
+    });
+  }, [items, query, statusFilter]);
 
   return (
     <div>
@@ -39,22 +51,35 @@ export function BlogPanel({ items, onChange }) {
         <label htmlFor="blog-search">Search articles</label>
         <input id="blog-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search title, tags, category…" />
       </div>
+      <div className="search">
+        <label htmlFor="blog-status-filter">Filter by status</label>
+        <select id="blog-status-filter" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+          <option value="all">All articles ({items.length})</option>
+          <option value="published">Published ({items.filter((x) => x?.status === "published").length})</option>
+          <option value="draft">Drafts ({items.filter((x) => (x?.status || "draft") === "draft").length})</option>
+        </select>
+      </div>
       <div className="row">
         <button type="button" className="btn p" onClick={() => onChange([structuredClone(BLANK.articles), ...items])}>+ New article (draft)</button>
+        <span className="meta">{items.length} article{items.length === 1 ? "" : "s"} total</span>
       </div>
+      {items.length === 0 && <div className="empty-state">No articles yet. Create the first draft above, then press Save.</div>}
       {shown.map(([it, i]) => (
         <details className="item" key={`${it.slug || "new"}-${i}`} open={previewSlug === it.slug}>
           <summary>{TITLE.articles(it) || "(untitled article)"}{it.publishedAt ? ` · ${it.publishedAt}` : ""}</summary>
           <div className="g2">
             {ARTICLE_FIELDS.map((d) => (
               <div key={d[0]} style={d[2] === "area" || d[2] === "md" ? { gridColumn: "1 / -1" } : undefined}>
-                <Field def={d} value={it[d[0]]} onChange={(v) => upd(i, d[0], v)} />
+                <Field def={d} value={it[d[0]]} onChange={(v) => upd(i, d[0], v)} error={errFor(i, d[0])} />
               </div>
             ))}
           </div>
           <div className="row">
             <button type="button" className="btn" onClick={() => setPreviewSlug(previewSlug === it.slug ? null : it.slug)} aria-expanded={previewSlug === it.slug}>
               {previewSlug === it.slug ? "Hide preview" : "Preview rendered Markdown"}
+            </button>
+            <button type="button" className="btn" onClick={() => dup(i)} aria-label={`Duplicate ${it.title || "article"}`}>
+              Duplicate as draft
             </button>
             <button
               type="button"
@@ -72,6 +97,7 @@ export function BlogPanel({ items, onChange }) {
           )}
         </details>
       ))}
+      {items.length > 0 && shown.length === 0 && <div className="empty-state">No articles match your current search/filter.</div>}
     </div>
   );
 }

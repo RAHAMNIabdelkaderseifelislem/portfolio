@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { getContent, getPublicContent, saveContent, resetContent } from "../../../lib/content";
+import { getContent, getPublicContent, saveContent, resetContent, validateContentDetailed } from "../../../lib/content";
 import { requireAdmin, optionalSession } from "../../../lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -30,7 +30,7 @@ export async function PUT(req) {
   try {
     await saveContent(body);
   } catch (e) {
-    if (e?.validationErrors) return json({ error: e.validationErrors.join(" "), errors: e.validationErrors }, { status: 400 });
+    if (e?.validationErrors) return json({ error: e.validationErrors.join(" "), errors: e.validationErrors, issues: e.issues || validateContentDetailed(body) }, { status: 400 });
     return json({ error: "Could not save content. Check server logs / storage availability." }, { status: 500 });
   }
   try { revalidatePath("/", "layout"); } catch { /* revalidation is best-effort off-Netlify */ }

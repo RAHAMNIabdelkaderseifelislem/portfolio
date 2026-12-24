@@ -22,11 +22,19 @@ There is intentionally **no Vercel configuration anywhere in this repo**.
 | `/lecturing` | Course/TD/TP lecturing record by academic year and semester, plus mentoring (`/teaching` redirects here) |
 | `/contact` | Academic/professional email, WhatsApp service buttons, profile links |
 
-Design system ("Midnight Indigo & Parchment + Antique Copper"): indigo `#182235` with parchment
-`#F1EDE3` and antique copper `#BE9863` (dark) / `#8A6234` (light, refined for AA contrast), in dark
-(default) and light themes; Newsreader (display serif), Inter (UI), IBM Plex Mono (metadata);
-numbered editorial sections (`Research / 01`), fine rules, and the AR-monogram personal mark
-(`components/Brand.jsx`, assets in `public/brand/`). See `docs/ARCHITECTURE.md` for the full picture.
+Design system: five complete, visitor-selectable themes built on one token layer
+(`app/globals.css`, registry in `lib/themes.js`) — **Midnight Editorial** (default; `#172438` /
+`#223249`, parchment text `#F3EFE6`, copper `#C49A62`), **Ivory Academic** (light; `#F5F1E8`,
+ink `#202A35`, bronze `#8A5F33`), **Graphite Technology** (`#171B22` + steel-blue `#75A9D1`),
+**Forest Intelligence** (`#172B27` + brass `#C2A477`) and **Monochrome Studio** (`#111315`, grey
+accent), plus a *System* option that follows the OS preference. A pre-paint script applies the
+visitor's stored choice (localStorage only) before first render — no flash, no reload; the
+administrator-configured site default (Appearance settings) themes first-time visits. Typography:
+Newsreader (display serif), Inter (UI), IBM Plex Mono (metadata); numbered editorial sections
+(`Research / 01`), fine rules, and the AR-monogram personal mark (`components/Brand.jsx`, assets
+in `public/brand/`). The admin is a separate workspace design system (grouped sidebar, dashboard
+overview, Appearance previews) with its own stable dark/light appearance, independent of the
+public theme. See `docs/ARCHITECTURE.md` for the full picture.
 
 ## Quick start
 

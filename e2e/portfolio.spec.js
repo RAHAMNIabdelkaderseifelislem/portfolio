@@ -92,23 +92,41 @@ test.describe("public site", () => {
     await expect(page.getByText("Computer Architectures")).toBeVisible();
   });
 
-test("capture homepage screenshots in both themes", async ({ page }, testInfo) => {
+test("capture homepage screenshots in all five themes", async ({ page }, testInfo) => {
     await page.goto("/");
     await expect(page.locator(".hero-portrait")).toBeVisible();
-    const darkPath = testInfo.outputDir + "/homepage-dark.png";
-    await page.screenshot({ path: darkPath });
-    await testInfo.attach("homepage-dark", { path: darkPath, contentType: "image/png" });
-
-    await page.evaluate(() => {
-      localStorage.setItem("theme", "light");
-      document.documentElement.setAttribute("data-theme", "light");
-    });
-    const lightPath = testInfo.outputDir + "/homepage-light.png";
-    await page.screenshot({ path: lightPath });
-    await testInfo.attach("homepage-light", { path: lightPath, contentType: "image/png" });
+    for (const id of ["midnight-editorial", "ivory-academic", "graphite-technology", "forest-intelligence", "monochrome-studio"]) {
+      await page.evaluate((themeId) => {
+        localStorage.setItem("portfolio-theme", themeId);
+        document.documentElement.setAttribute("data-theme", themeId);
+      }, id);
+      await page.waitForTimeout(150);
+      const shotPath = testInfo.outputDir + `/homepage-${id}.png`;
+      await page.screenshot({ path: shotPath });
+      await testInfo.attach(`homepage-${id}`, { path: shotPath, contentType: "image/png" });
+    }
   });
 
-  test("no horizontal scrolling at this viewport", async ({ page }) => {
+  test("theme selector switches instantly, persists across reload, and offers System", async ({ page }) => {
+    await page.goto("/");
+    const menuBtn = page.getByRole("button", { name: "Menu", exact: true });
+    if (await menuBtn.isVisible()) await menuBtn.click();
+    const picker = page.getByRole("button", { name: /Theme:/ });
+    await expect(picker).toBeVisible();
+    await picker.click();
+    await page.getByRole("menuitemradio", { name: /Forest Intelligence/ }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "forest-intelligence");
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "forest-intelligence");
+    await expect(page.getByRole("button", { name: /Theme: Forest Intelligence/ })).toBeVisible();
+    // System option resolves against the OS preference (Playwright defaults to light here).
+    await page.getByRole("button", { name: /Theme:/ }).click();
+    await page.getByRole("menuitemradio", { name: /System/ }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme-choice", "system");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", /ivory-academic|midnight-editorial/);
+  });
+
+test("no horizontal scrolling at this viewport", async ({ page }) => {
     await page.goto("/");
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(1);
@@ -232,7 +250,55 @@ test.describe("admin + publishing flows", () => {
     const list = await (await page.context().request.get("/api/backups")).json();
     expect(list.backups.some((b) => b.label === "e2e backup")).toBeTruthy();
     await page.goto("/admin");
-    await page.getByRole("tab", { name: "Backups & Revisions" }).click();
+    await page.getByRole("button", { name: "Backups & Revisions" }).click();
     await expect(page.getByText("e2e backup").first()).toBeVisible();
+  });
+
+  test("admin sidebar navigation, overview grid, and Appearance defaults work", async ({ page }) => {
+    await loginViaUi(page);
+    const openNav = async () => {
+      const m = page.getByRole("button", { name: "Menu", exact: true });
+      if (await m.isVisible()) await m.click();
+    };
+    // Overview renders computed statistic cards.
+    await expect(page.locator(".ov-card", { hasText: "Publications" })).toBeVisible();
+    await expect(page.getByText("Profile completeness")).toBeVisible();
+    // Sidebar navigation switches sections.
+    await openNav();
+    await page.getByRole("button", { name: "Profile", exact: true }).click();
+    await expect(page.getByLabel("Full name")).toBeVisible();
+    await openNav();
+    await page.getByRole("button", { name: "Appearance", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Appearance" })).toBeVisible();
+    for (const name of ["Midnight Editorial", "Ivory Academic", "Graphite Technology", "Forest Intelligence", "Monochrome Studio"]) {
+      await expect(page.getByRole("heading", { name: new RegExp(name) }).first()).toBeVisible();
+    }
+    // Setting a new site default marks the card and enables Save.
+    await page.getByRole("button", { name: "Set as site default" }).first().click();
+    await expect(page.getByText("will be the default theme for first-time visitors")).toBeVisible();
+    await page.getByRole("button", { name: /Save changes/ }).click();
+    await expect(page.getByText("Saved. The public site reflects")).toBeVisible();
+    // Restore the shipped default through the API so other tests see factory content.
+    const content = await getFullContent(page);
+    content.profile.defaultTheme = "midnight-editorial";
+    await putContent(page, content);
+  });
+
+  test("admin appearance is independent of the public visitor theme", async ({ page }) => {
+    await page.goto("/admin");
+    await page.evaluate(() => localStorage.setItem("portfolio-theme", "ivory-academic"));
+    await loginViaUi(page);
+    await expect(page.locator(".ad-shell")).toBeVisible();
+    // Admin keeps its own dark mode even though the visitor theme is light Ivory.
+    await expect(page.locator(".ad-shell")).toHaveAttribute("data-admin-mode", "dark");
+    const menuBtn = page.getByRole("button", { name: "Menu", exact: true });
+    if (await menuBtn.isVisible()) await menuBtn.click();
+    await page.getByRole("button", { name: "Security / Session", exact: true }).click();
+    await expect(page.getByText("Authentication")).toBeVisible();
+    // Toggling admin mode is a local preference only.
+    await page.getByRole("button", { name: /Admin: Dark/ }).click();
+    await expect(page.locator(".ad-shell")).toHaveAttribute("data-admin-mode", "light");
+    await page.reload();
+    await expect(page.locator(".ad-shell")).toHaveAttribute("data-admin-mode", "light");
   });
 });

@@ -76,29 +76,69 @@ semantics, which is what makes admin, uploads, tests and Playwright work under `
 
 ## Design system
 
-**Midnight Indigo & Parchment + Antique Copper** (tokens in `app/globals.css`). Dark (default):
-bg `#182235`, surface `#202D40`, elevated `#28374A`, text `#F1EDE3`, muted `#B6C0CB`, copper accent
-`#BE9863`, borders `#39475A`. Light (independent design, not an inversion): parchment bg `#F1EDE3`,
-white surfaces, indigo text `#182235`, accent `#8A6234`. The suggested copper values were refined
-(#B18A58 → #BE9863 dark, #A77B45 → #8A6234 light) so accent text meets WCAG AA on backgrounds and
-surfaces in both themes. A muted steel-indigo (`--accent2`) distinguishes engineering from research.
-Typography: Newsreader (display/long-form), Inter (UI), IBM Plex Mono (metadata); forced uppercase
-was removed from labels in the second iteration — technical annotations read as written.
-Dark is the default (`[data-theme]` persisted to `localStorage`, applied pre-paint).
+**Five public themes, one token layer.** `lib/themes.js` is the registry (ids, names, preview
+swatches, resolution helpers); `app/globals.css` carries the full token set per theme under
+`:root[data-theme="<id>"]` — page/surface/elevated/deep backgrounds, text/muted/faint, primary and
+secondary accents (links and primary buttons derive from them), annotation, borders, danger/
+success/status colours, input background/border, focus ring, shadows and chart colours
+(`--chart-1..5`). Components never branch on a theme id; they consume tokens only.
+
+| Theme | Scheme | Background | Surface | Text | Accent | Accent 2 |
+|---|---|---|---|---|---|---|
+| Midnight Editorial (default) | dark | `#172438` | `#223249` | `#F3EFE6` | `#C49A62` | `#8FA9B8` |
+| Ivory Academic | light | `#F5F1E8` | `#FFFFFF` | `#202A35` | `#8A5F33` | `#4E6675` |
+| Graphite Technology | dark | `#171B22` | `#242B35` | `#F0F3F6` | `#75A9D1` | `#8CBDAF` |
+| Forest Intelligence | dark | `#172B27` | `#243B35` | `#F0EFE5` | `#C2A477` | `#8EAF9C` |
+| Monochrome Studio | dark | `#111315` | `#202428` | `#F4F4F0` | `#D0D3D2` | `#9AA6AD` |
+
+Starting values were refined only where contrast required it (Ivory's brief accent `#9B7041` is
+≈4.2:1 on parchment → `#8A5F33` ≈5.0:1; its secondary `#647D8B` → `#4E6675`, muted `#65717C` →
+`#55626E`). Every theme's text, muted, accent, accent-2, annotation and danger colours meet
+WCAG AA (≥4.5:1) on background and surface. Typography: Newsreader (display/long-form), Inter
+(UI), IBM Plex Mono (metadata), sentence-case annotations (no forced uppercase).
+
+**Theme selection.** The header selector (`ThemeSelector` in `components/Client.jsx`) offers the
+five themes with swatch previews plus *System* (light → Ivory Academic, dark → Midnight
+Editorial, live-follows OS changes). It applies instantly, persists to `localStorage`
+(`portfolio-theme`; legacy `theme` dark/light is migrated once), and is a proper menu
+(`menuitemradio`, arrow/Home/End/Escape keyboard support, outside-click close). The inline
+pre-paint script in `app/layout.jsx` resolves the stored choice before first render, so there is
+no flash and no hydration mismatch (`data-theme-choice` records what was applied). First-time
+visitors get the site default from `profile.defaultTheme` (admin Appearance settings; Midnight
+Editorial until changed) — a visitor's stored choice is never overwritten by the server default.
 
 **Personal mark** (`components/Brand.jsx`): a geometric **AR monogram** — A's copper crossbar and
-R's copper leg inside an open square frame (iteration, not a closed system). Variants: framed
-(primary lockup with the RAHMANI wordmark), plain, mono (single-colour documents), and tile-dark /
-tile-light app tiles. Static assets live in `public/brand/` (`logo-primary.svg`,
-`logo-primary-dark.svg`, `logo-mono.svg`, `logo-tile.svg`, `logo-tile-light.svg`) with
-`public/favicon.svg` as the browser-tab icon. Fig. 01, the labelled conceptual agent loop
-(perception → reasoning → memory → adaptation → evaluation), remains the research diagram,
-captioned as conceptual. Motion is limited to hover states and one fade-in;
-`prefers-reduced-motion` disables animation. Focus states use a 2px copper outline.
+R's copper leg inside an open square frame. Variants: framed (primary lockup with the RAHMANI
+wordmark), plain, mono, tile-dark/tile-light; static assets in `public/brand/` and
+`public/favicon.svg`. Fig. 01, the labelled conceptual agent loop, remains the research diagram.
+Motion is limited to hover states and one fade-in; `prefers-reduced-motion` disables animation.
+Focus states use a 2px `--focus` outline.
 
-The homepage hero is an editorial split: text (name, headline, intro, pathways, profiles) left,
-the real uploaded portrait in a framed 4:5 crop right (~one third of hero width). On mobile the
-order is intro → portrait → calls to action. The portrait is never repeated at size elsewhere.
+The homepage hero is an editorial split: text left, the real uploaded portrait in a framed 4:5
+crop right (~one third of hero width); on mobile the order is intro → portrait → calls to
+action. The portrait is never repeated at size elsewhere.
+
+### Admin workspace (separate design system)
+
+`app/admin/page.jsx` is a responsive CMS shell: collapsible grouped sidebar (Dashboard / Content /
+Configuration / System) that becomes an off-canvas drawer with scrim on small screens, a sticky
+topbar with live save state and sign-out, and a wide content column. The **Overview** shows a
+computed statistics grid (counts by record with honest sub-counts — published-only papers, drafts,
+open-source projects, lecturing institutions), recently modified records (from real `updatedAt`
+values), a drafts/attention list, profile-completeness checklist, quick actions and the latest
+real backup/revision timestamps. Collection editors (`components/admin/fields.jsx`,
+`panels.jsx`) share search + status filtering, add/duplicate/reorder, delete confirmations,
+empty states and help text; failed saves return structured `issues` (path + message) from
+`PUT /api/content` and render next to the exact field. A sticky save bar shows Save / Discard /
+Export / Reset with a persistent unsaved indicator; tabs never discard edits (state is retained,
+plus the browser-draft safety net and `beforeunload` warning).
+
+The admin carries its **own token set** scoped to `.ad-shell` (calm slate-dark default, optional
+light mode persisted in `localStorage` as `admin-appearance`), so public theme changes never
+restyle administration. The **Appearance** panel previews all five public themes via
+`[data-public-theme]` token scopes and sets `profile.defaultTheme` (validated against the
+registry in schema + migration; invalid values fall back to Midnight Editorial). A **Security /
+Session** panel shows the real session expiry from `/api/auth/session`.
 
 ## SEO & performance
 

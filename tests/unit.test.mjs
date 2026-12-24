@@ -185,3 +185,50 @@ test("hero editorial refresh upgrades only previous default headline/intro value
   assert.equal(custom.profile.headline, "My own headline");
   assert.equal(custom.profile.intro, "My own intro.");
 });
+
+/* ---------- public themes ---------- */
+
+test("theme registry: five themes, midnight-editorial is the default", async () => {
+  const { PUBLIC_THEMES, PUBLIC_THEME_IDS, DEFAULT_PUBLIC_THEME } = await import("../lib/themes.js");
+  assert.equal(PUBLIC_THEMES.length, 5);
+  assert.equal(DEFAULT_PUBLIC_THEME, "midnight-editorial");
+  assert.deepEqual(PUBLIC_THEME_IDS, [
+    "midnight-editorial", "ivory-academic", "graphite-technology", "forest-intelligence", "monochrome-studio",
+  ]);
+  for (const th of PUBLIC_THEMES) {
+    assert.ok(th.name && th.description, `${th.id} needs name+description`);
+    for (const k of ["bg", "surface", "text", "accent", "accent2"]) assert.match(th.swatches[k], /^#[0-9A-Fa-f]{6}$/);
+  }
+});
+
+test("resolveThemeChoice: ids, system, legacy and unknown values", async () => {
+  const { resolveThemeChoice } = await import("../lib/themes.js");
+  assert.equal(resolveThemeChoice("forest-intelligence"), "forest-intelligence");
+  assert.equal(resolveThemeChoice("system", { prefersLight: true }), "ivory-academic");
+  assert.equal(resolveThemeChoice("system", { prefersLight: false }), "midnight-editorial");
+  assert.equal(resolveThemeChoice("light"), "ivory-academic");
+  assert.equal(resolveThemeChoice("dark"), "midnight-editorial");
+  assert.equal(resolveThemeChoice("neon-glow"), "midnight-editorial");
+  assert.equal(resolveThemeChoice(null, { fallback: "graphite-technology" }), "graphite-technology");
+  assert.equal(resolveThemeChoice("bogus", { fallback: "also-bogus" }), "midnight-editorial");
+});
+
+test("migration defaults profile.defaultTheme and keeps valid admin choices", () => {
+  const fresh = migrateContent({ ...v1Fixture(), profile: {} });
+  assert.equal(fresh.profile.defaultTheme, "midnight-editorial");
+  const chosen = migrateContent({ ...v1Fixture(), profile: { defaultTheme: "forest-intelligence" } });
+  assert.equal(chosen.profile.defaultTheme, "forest-intelligence");
+  const invalid = migrateContent({ ...v1Fixture(), profile: { defaultTheme: "solarized-neon" } });
+  assert.equal(invalid.profile.defaultTheme, "midnight-editorial");
+});
+
+test("detailed validation reports the exact field path for theme and slug errors", async () => {
+  const { validateContentDetailed } = await import("../lib/schema.js");
+  assert.deepEqual(validateContentDetailed(bundled), []);
+  const bad = structuredClone(bundled);
+  bad.profile.defaultTheme = "not-a-theme";
+  bad.papers[0].slug = "Bad Slug!";
+  const issues = validateContentDetailed(bad);
+  assert.ok(issues.some((i) => i.path[0] === "profile" && i.path[1] === "defaultTheme"));
+  assert.ok(issues.some((i) => i.path[0] === "papers" && i.path[1] === 0 && i.path[2] === "slug"));
+});

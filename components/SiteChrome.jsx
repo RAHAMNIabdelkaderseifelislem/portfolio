@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { BrandLockup } from "./Brand";
-import { ThemeToggle } from "./Client";
+import { ThemeSelector } from "./Client";
 
 export const NAV = [
   ["/", "Home"],
@@ -15,7 +15,7 @@ export const NAV = [
   ["/contact", "Contact"],
 ];
 
-export function SiteHeader({ shortName }) {
+export function SiteHeader({ shortName, defaultTheme }) {
   const pathname = usePathname() || "/";
   const [open, setOpen] = useState(false);
   const isCurrent = (href) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
@@ -39,7 +39,7 @@ export function SiteHeader({ shortName }) {
               {label}
             </a>
           ))}
-          <ThemeToggle />
+          <ThemeSelector defaultTheme={defaultTheme} />
         </div>
       </nav>
     </header>

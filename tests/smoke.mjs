@@ -32,6 +32,15 @@ for (const [path, needle] of pages) {
 }
 
 {
+  const { text } = await get("/");
+  check("pre-paint script resolves all five visitor themes", ["midnight-editorial", "ivory-academic", "graphite-technology", "forest-intelligence", "monochrome-studio"].every((id) => text.includes(id)));
+  check("homepage ships the accessible theme selector", text.includes("Change theme"));
+}
+{
+  const { res, text } = await get("/admin");
+  check("admin page loads its independent workspace shell", res.status === 200 && text.includes("Checking session"));
+}
+{
   const { res, text } = await get("/engineering/rahmani-portfolio");
   check("project detail page renders with GitHub + deployment links", res.status === 200 && text.includes("github.com/RAHAMNIabdelkaderseifelislem/portfolio") && text.includes("aekrahmani.netlify.app"), `(status ${res.status})`);
 }

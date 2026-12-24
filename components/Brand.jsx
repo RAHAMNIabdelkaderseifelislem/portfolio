@@ -36,8 +36,8 @@ export function RahmaniMark({ variant = "framed", className = "mark", decorative
     const dark = variant === "tile-dark";
     return (
       <svg className={className} viewBox="0 0 48 48" {...a11y}>
-        <rect x="1" y="1" width="46" height="46" rx="9" fill={dark ? "#182235" : "#F1EDE3"} />
-        <g stroke={dark ? "#F1EDE3" : "#182235"}>{glyph(dark ? "#BE9863" : "#8A6234")}</g>
+        <rect x="1" y="1" width="46" height="46" rx="9" fill={dark ? "#172438" : "#F5F1E8"} />
+        <g stroke={dark ? "#F3EFE6" : "#172438"}>{glyph(dark ? "#C49A62" : "#8A5F33")}</g>
       </svg>
     );
   }

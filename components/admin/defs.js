@@ -24,7 +24,7 @@ export const FIELDS = {
   ],
   papers: [
     ["title", "Title (never reword)", "area"],
-    ["slug", "Slug (URL)"],
+    ["slug", "Slug (URL)", undefined, undefined, "Lowercase letters, digits and hyphens. Must be unique — it becomes the public URL."],
     ["authors", "Authors (comma separated)", "area"],
     ["abstract", "Abstract (optional)", "area"],
     ["venue", "Venue"],
@@ -43,7 +43,7 @@ export const FIELDS = {
   ],
   projects: [
     ["name", "Name", "area"],
-    ["slug", "Slug (URL)"],
+    ["slug", "Slug (URL)", undefined, undefined, "Lowercase letters, digits and hyphens. Must be unique — it becomes the public URL."],
     ["description", "Description", "area"],
     ["problem", "Problem", "area"],
     ["motivation", "Motivation", "area"],
@@ -66,7 +66,7 @@ export const FIELDS = {
   ],
   certificates: [
     ["title", "Certificate title", "area"],
-    ["slug", "Slug"],
+    ["slug", "Slug", undefined, undefined, "Lowercase letters, digits and hyphens. Must be unique."],
     ["issuer", "Issuer"],
     ["category", "Category", "select", ["governance", "engineering", "research", "lecturing", "other"]],
     ["issueDate", "Issue date (YYYY-MM-DD or year)"],
@@ -94,7 +94,7 @@ export const FIELDS = {
     ["year", "Academic year (e.g. 2026–2027)"],
     ["semester", "Semester"],
     ["title", "Course title"],
-    ["slug", "Slug"],
+    ["slug", "Slug", undefined, undefined, "Lowercase letters, digits and hyphens. Must be unique."],
     ["level", "Level / specialty"],
     ["institution", "University"],
     ["department", "Department / faculty"],
@@ -129,7 +129,7 @@ export const FIELDS = {
 
 export const ARTICLE_FIELDS = [
   ["title", "Title", "area"],
-  ["slug", "Slug (URL)"],
+  ["slug", "Slug (URL)", undefined, undefined, "Lowercase letters, digits and hyphens. Must be unique — it becomes the public URL."],
   ["status", "Status (drafts are never public or indexed)", "select", ["draft", "published"]],
   ["category", "Category", "select", ["engineering-stories", "research-notes", "technical-case-studies", "lessons-advice", "tutorials"]],
   ["excerpt", "Excerpt", "area"],

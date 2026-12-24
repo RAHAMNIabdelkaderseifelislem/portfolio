@@ -15,7 +15,8 @@
       "I see research, engineering, and lecturing as complementary disciplines. Research helps me identify and investigate difficult problems. Engineering allows me to turn ideas into working systems. Lecturing challenges me to understand concepts deeply enough to explain them clearly.",
       "My direction is to contribute to the development of intelligent systems that do more than generate outputs: systems that learn from experience, adapt to change, preserve useful knowledge, and improve in a measurable and responsible way."
     ],
-    "researchRoot": "Intelligent agents"
+    "researchRoot": "Intelligent agents",
+    "defaultTheme": "midnight-editorial"
   },
   "stats": [
     {

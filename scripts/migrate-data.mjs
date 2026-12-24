@@ -16,6 +16,7 @@ raw.profile = {
   name: "AbdElKader Seif El Islem Rahmani",
   kicker: "AI Researcher & Engineer",
   headline: "Researching how intelligent systems improve. Building the systems that make it possible.",
+  defaultTheme: "midnight-editorial",
   intro:
     "AI researcher and engineer exploring autonomous and self-improving agents while developing practical AI systems for real-world applications.",
   researchFocus:
