@@ -140,7 +140,7 @@ export const ARTICLE_FIELDS = [
   ["tags", "Tags (comma separated)", "list"],
   ["seoTitle", "SEO title (optional)"],
   ["seoDescription", "SEO description (optional)", "area"],
-  ["references", "References (one per line)", "area"],
+  ["references", "References (one per line — commas and full stops stay intact)", "area"],
   ["featured", "Featured", "checkbox"],
   ["visibility", "Visibility", "select", VIS],
   ["content", "Content (Markdown: headings, lists, links, images, code blocks, tables, blockquotes)", "md"],
