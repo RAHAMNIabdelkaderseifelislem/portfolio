@@ -99,5 +99,15 @@ for (const [path, needle] of pages) {
   check("unknown/draft article URL is 404, never leaked", res.status === 404, `(status ${res.status})`);
 }
 
+{
+  const res = await fetch(`${base}/course-studio`);
+  const text = await res.text();
+  check("course studio index renders", res.status === 200 && text.includes("Course Studio"));
+}
+{
+  const res = await fetch(`${base}/api/studio/download?course=nope&item=nope`);
+  check("studio download for unknown item is 404", res.status === 404, `(status ${res.status})`);
+}
+
 console.log(failures === 0 ? "\nSMOKE OK" : `\nSMOKE FAILED (${failures})`);
 process.exit(failures === 0 ? 0 : 1);

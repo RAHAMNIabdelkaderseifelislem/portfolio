@@ -20,6 +20,7 @@ There is intentionally **no Vercel configuration anywhere in this repo**.
 | `/credentials` | Certificates (ISO/IEC 42001 Lead Implementer featured), education, skills, CV download |
 | `/blog`, `/blog/[slug]` | Articles in five categories with tags, Markdown rendering, references, related work, RSS |
 | `/lecturing` | Course/TD/TP lecturing record by academic year and semester, plus mentoring (`/teaching` redirects here) |
+| `/course-studio`, `/course-studio/[slug]` | Personal teaching portfolio: course presentations (PDF/Google Slides/PowerPoint) synced from Google Drive, embedded preview where shared, server-enforced downloads |
 | `/contact` | Academic/professional email, WhatsApp service buttons, profile links |
 
 Design system: six visitor-selectable colorways, each in light and dark (twelve complete
@@ -58,6 +59,8 @@ production Netlify Blobs is the durable store).
 | `ADMIN_SESSION_SECRET` | Recommended | Signing key for admin session tokens. If unset, derived from `ADMIN_PASSWORD` |
 | `ADMIN_SESSION_TTL_HOURS` | No (default `12`) | Admin session lifetime |
 | `NEXT_PUBLIC_SITE_URL` | No | Canonical URL for metadata/sitemap/RSS. Defaults to `https://aekrahmani.netlify.app` |
+| `GOOGLE_DRIVE_API_KEY` | No | Course Studio sync via Drive API for files shared "anyone with the link" |
+| `GOOGLE_DRIVE_CLIENT_ID` + `GOOGLE_DRIVE_CLIENT_SECRET` + `GOOGLE_DRIVE_REFRESH_TOKEN` | No | Course Studio sync/download proxy for the owner's Drive files (files stay private; the site checks visibility per request) |
 
 Copy `.env.example` to `.env.local` for local runs. In Netlify: **Site configuration → Environment
 variables**. Never commit secrets (`.env*` is gitignored; CI also secret-scans).

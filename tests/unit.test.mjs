@@ -254,3 +254,94 @@ test("detailed validation reports the exact field path for theme and slug errors
   okTheme.profile.defaultTheme = "classic-zellij:light";
   assert.ok(!validateContentDetailed(okTheme).some((i) => i.path[0] === "profile" && i.path[1] === "defaultTheme"));
 });
+
+test("drive input parsing extracts file and folder ids", async () => {
+  const { parseDriveInput } = await import("../lib/drive.js");
+  assert.equal(parseDriveInput("https://drive.google.com/file/d/1AbCdefGhijKlmnop/view?usp=sharing").id, "1AbCdefGhijKlmnop");
+  assert.equal(parseDriveInput("https://drive.google.com/drive/folders/1AbCdefGhijKlmnop").folderHint, true);
+  assert.equal(parseDriveInput("https://drive.google.com/uc?id=1AbCdefGhijKlmnop").id, "1AbCdefGhijKlmnop");
+  assert.equal(parseDriveInput("1AbCdefGhijKlmnop").id, "1AbCdefGhijKlmnop");
+  assert.equal(parseDriveInput("not a drive link"), null);
+  assert.equal(parseDriveInput(""), null);
+});
+
+test("drive kinds and sharing detection", async () => {
+  const { kindFromMime, kindFromName, isPubliclyShared } = await import("../lib/drive.js");
+  assert.equal(kindFromMime("application/pdf"), "pdf");
+  assert.equal(kindFromMime("application/vnd.google-apps.presentation"), "slides");
+  assert.equal(kindFromMime("application/vnd.openxmlformats-officedocument.presentationml.presentation"), "pptx");
+  assert.equal(kindFromName("lecture-01.PDF"), "pdf");
+  assert.equal(kindFromName("deck.pptx"), "pptx");
+  assert.equal(isPubliclyShared({ permissions: [{ type: "anyone", role: "reader" }] }), true);
+  assert.equal(isPubliclyShared({ permissions: [{ type: "user", role: "reader" }] }), false);
+  assert.equal(isPubliclyShared({}), false);
+});
+
+test("drive sync defaults are fail-closed and merge preserves admin choices", async () => {
+  const { presentationFromDriveFile, mergeSyncedPresentations } = await import("../lib/drive.js");
+  const file = { id: "fileId1234567890", name: "Lecture 1", mimeType: "application/vnd.google-apps.presentation", size: "2048", modifiedTime: "2026-01-02T00:00:00.000Z", permissions: [{ type: "anyone", role: "reader" }] };
+  const fresh = presentationFromDriveFile(file);
+  assert.equal(fresh.visibility, "hidden");
+  assert.equal(fresh.allowPreview, false);
+  assert.equal(fresh.allowDownload, false);
+  assert.equal(fresh.kind, "slides");
+  assert.equal(fresh.sharedPublicly, true);
+  assert.equal(fresh.sizeBytes, 2048);
+
+  const existing = { ...fresh, title: "My custom title", visibility: "public", allowDownload: true, description: "Admin notes" };
+  const renamed = { ...file, name: "Lecture 1 (revised)", size: "4096", permissions: [] };
+  const merged = mergeSyncedPresentations([existing], [renamed]);
+  assert.equal(merged.added, 0);
+  assert.equal(merged.updated, 1);
+  assert.equal(merged.presentations.length, 1);
+  const p = merged.presentations[0];
+  assert.equal(p.title, "My custom title");
+  assert.equal(p.driveName, "Lecture 1 (revised)");
+  assert.equal(p.visibility, "public");
+  assert.equal(p.allowDownload, true);
+  assert.equal(p.description, "Admin notes");
+  assert.equal(p.sharedPublicly, false);
+  assert.equal(p.sizeBytes, 4096);
+});
+
+test("course studio public serialization never leaks hidden items or drive ids", async () => {
+  const { publicStudioCourse } = await import("../lib/studio.js");
+  const course = {
+    slug: "ai-fundamentals", title: "AI Fundamentals", visibility: "public", topics: ["ML"],
+    presentations: [
+      { id: "a1", title: "Public deck", kind: "slides", driveFileId: "publicFileId111", sharedPublicly: true, allowPreview: true, allowDownload: true, visibility: "public" },
+      { id: "b2", title: "Draft deck", kind: "pdf", driveFileId: "hiddenFileId222", sharedPublicly: true, allowPreview: true, allowDownload: true, visibility: "hidden" },
+      { id: "c3", title: "Private deck", kind: "pdf", driveFileId: "privateFileId333", sharedPublicly: false, allowPreview: true, allowDownload: false, visibility: "public" },
+    ],
+  };
+  const pub = publicStudioCourse(course);
+  assert.equal(pub.presentationCount, 2);
+  const json = JSON.stringify(pub);
+  assert.ok(!json.includes("hiddenFileId222"), "hidden presentation id leaked");
+  assert.ok(!json.includes("privateFileId333"), "unshared presentation id leaked");
+  assert.ok(!json.includes('"driveFileId"'), "driveFileId key leaked");
+  const byId = Object.fromEntries(pub.presentations.map((p) => [p.id, p]));
+  assert.ok(byId.a1.previewUrl.includes("drive.google.com/file/d/publicFileId111/preview"));
+  assert.ok(byId.a1.downloadUrl.startsWith("/api/studio/download?"));
+  assert.equal(byId.c3.previewUrl, null);
+  assert.equal(byId.c3.downloadUrl, null);
+  assert.equal(publicStudioCourse({ ...course, visibility: "hidden" }), null);
+});
+
+test("studio download lookup enforces every rule on the full document", async () => {
+  const { findStudioPresentation, canDownload } = await import("../lib/studio.js");
+  const content = { studioCourses: [{
+    slug: "s1", title: "S1", visibility: "public",
+    presentations: [
+      { id: "ok", title: "OK", driveFileId: "file1234567890", visibility: "public", allowDownload: true },
+      { id: "no", title: "No", driveFileId: "file1234567890", visibility: "public", allowDownload: false },
+      { id: "hid", title: "Hid", driveFileId: "file1234567890", visibility: "hidden", allowDownload: true },
+    ],
+  }]};
+  assert.equal(findStudioPresentation(content, "s1", "ok").presentation.id, "ok");
+  assert.equal(canDownload(findStudioPresentation(content, "s1", "ok").presentation), true);
+  assert.equal(canDownload(findStudioPresentation(content, "s1", "no").presentation), false);
+  assert.equal(findStudioPresentation(content, "s1", "hid"), null);
+  assert.equal(findStudioPresentation(content, "missing", "ok"), null);
+  assert.equal(findStudioPresentation({ studioCourses: [{ ...content.studioCourses[0], visibility: "hidden" }] }, "s1", "ok"), null);
+});

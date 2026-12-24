@@ -169,6 +169,38 @@ Session** panel shows the real session expiry from `/api/auth/session`.
   propagate to the rendering function, so inline scripts were blocked and the admin never
   hydrated. `frame-src` permits Netlify's own preview toolbar on deploy previews.
 
+## Course Studio
+
+A personal teaching portfolio at `/course-studio` (separate from the
+Lecturing record): studio courses, each with embedded presentation
+metadata — **never file binaries**. Records live in `content.studioCourses`
+(presentation fields: kind `pdf|slides|pptx|other`, mime type, Drive file
+id, size, modified time, sharing state, per-item `visibility`,
+`allowPreview`, `allowDownload`).
+
+- **Import/sync** (`lib/drive.js`, `POST /api/drive/sync`, admin-only):
+  official Google Drive API v3. Two credential modes — an API key
+  (`GOOGLE_DRIVE_API_KEY`, public/shared files) or an OAuth refresh token
+  (`GOOGLE_DRIVE_CLIENT_ID/_SECRET/_REFRESH_TOKEN`, the owner's files).
+  Sync fetches metadata only and merges it server-side; admin-curated
+  fields (visibility, preview/download flags, custom titles, descriptions)
+  survive re-syncs, and **new items default to hidden with preview and
+  download off** (fail-closed).
+- **Privacy contract** (`lib/studio.js`): the public serializer
+  (`getPublicContent`) drops hidden courses/presentations and never emits
+  a Drive file id. Preview URLs (Drive embed) exist only for files shared
+  "anyone with the link" in Drive with preview explicitly allowed.
+- **Downloads** (`GET /api/studio/download`): every request re-checks the
+  full document (course public + presentation public + download allowed);
+  all denials are an indistinguishable 404. With OAuth configured the
+  binary streams through the endpoint (the Drive file stays private);
+  with only an API key, publicly-shared files redirect to Google's
+  download URL.
+- **CSP**: `frame-src` additionally allows `https://drive.google.com` for
+  the preview embed (in both `next.config.mjs` and `netlify.toml`).
+- Course Studio is a presentation viewer, deliberately not an LMS: no
+  student accounts, assignments, grading, analytics, or generated content.
+
 ## Testing strategy
 
 Unit (`node --test`): slugs, migration idempotency/preservation, schema rules including the

@@ -438,3 +438,216 @@ export function BackupsPanel({ setMsg, reloadContent }) {
 }
 
 export { ObjList };
+
+/* ---------------- Course Studio panel ----------------
+ * Teaching portfolio: studio courses with embedded presentation metadata.
+ * Presentations come from Google Drive sync (metadata only — binaries
+ * never enter the document) or manual Drive file IDs. Everything starts
+ * hidden; the admin publishes explicitly. Persistence uses the regular
+ * admin Save flow; visibility/download rules are enforced server-side. */
+
+function blankStudioCourse() {
+  return {
+    title: "", slug: "", subtitle: "", description: "", academicYear: "", semester: "",
+    level: "", institution: "", topics: [], driveFolderId: "", presentations: [],
+    featured: false, visibility: "public",
+  };
+}
+
+function parseManualDriveId(input) {
+  const v = String(input || "").trim();
+  const m = v.match(/\/(?:file\/d|folders)\/([A-Za-z0-9_-]{10,})/)
+    || v.match(/[?&]id=([A-Za-z0-9_-]{10,})/)
+    || v.match(/^([A-Za-z0-9_-]{10,})$/);
+  return m ? m[1] : "";
+}
+
+function kindFromText(text) {
+  const t = String(text || "").toLowerCase();
+  if (t.includes(".pdf")) return "pdf";
+  if (t.includes(".pptx") || t.includes(".ppt")) return "pptx";
+  if (t.includes("presentation") || t.includes("slides")) return "slides";
+  return "other";
+}
+
+export function StudioPanel({ items, onChange, setMsg, errors = [] }) {
+  const courses = Array.isArray(items) ? items : [];
+  const [sel, setSel] = useState(0);
+  const [syncInput, setSyncInput] = useState("");
+  const [manualInput, setManualInput] = useState("");
+  const [busy, setBusy] = useState(false);
+  const index = Math.min(sel, Math.max(0, courses.length - 1));
+  const course = courses[index] || null;
+
+  const errAt = (...path) => errors.find((i) => JSON.stringify(i.path) === JSON.stringify(path))?.message;
+  const replaceCourse = (next) => onChange(courses.map((c, i) => (i === index ? next : c)));
+  const patchCourse = (patch) => { if (course) replaceCourse({ ...course, ...patch }); };
+  const patchPresentation = (id, patch) => {
+    if (!course) return;
+    replaceCourse({
+      ...course,
+      presentations: (course.presentations || []).map((p) => (p.id === id ? { ...p, ...patch } : p)),
+    });
+  };
+
+  const addCourse = () => {
+    onChange([...courses, blankStudioCourse()]);
+    setSel(courses.length);
+    setMsg("Studio course added. Fill it in, add presentations, then Save.");
+  };
+
+  const removeCourse = () => {
+    if (!course || !window.confirm(`Delete studio course "${course.title || "this course"}" and its presentations?`)) return;
+    onChange(courses.filter((_, i) => i !== index));
+    setSel(0);
+  };
+
+  const syncFromDrive = async () => {
+    const input = syncInput.trim() || course?.driveFolderId || "";
+    if (!input) { setMsg("Paste a Drive folder or file URL/ID above, or set the course Drive folder first."); return; }
+    setBusy(true);
+    try {
+      const res = await adminFetch("/api/drive/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ input, presentations: course?.presentations || [] }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Drive sync failed.");
+      patchCourse({ presentations: data.presentations });
+      setMsg(`Drive sync: ${data.added} new, ${data.updated} updated. New presentations start hidden — review each one, then press Save.`);
+    } catch (e) {
+      setMsg(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const addManual = () => {
+    const fid = parseManualDriveId(manualInput);
+    if (!fid) { setMsg("Paste a Google Drive file URL or file ID."); return; }
+    if ((course.presentations || []).some((p) => p.driveFileId === fid)) {
+      setMsg("That Drive file is already in this course.");
+      return;
+    }
+    patchCourse({
+      presentations: [...(course.presentations || []), {
+        id: fid, title: "Untitled presentation", driveName: "", description: "",
+        kind: kindFromText(manualInput), mimeType: "", driveFileId: fid, sizeBytes: null,
+        modifiedTime: "", sharedPublicly: false, allowPreview: false, allowDownload: false,
+        visibility: "hidden", source: "manual",
+      }],
+    });
+    setManualInput("");
+    setMsg("Presentation added as hidden. Set its title and publishing options below, then Save.");
+  };
+
+  const removePresentation = (id) => {
+    if (!course) return;
+    patchCourse({ presentations: (course.presentations || []).filter((p) => p.id !== id) });
+  };
+
+  return (
+    <div>
+      <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
+        {courses.map((c, i) => (
+          <button
+            key={c.id || c.slug || i}
+            type="button"
+            className="btn"
+            aria-pressed={i === index}
+            onClick={() => setSel(i)}
+            style={{ opacity: i === index ? 1 : 0.7 }}
+          >
+            {c.title || "Untitled course"} · {(c.presentations || []).length} file{(c.presentations || []).length === 1 ? "" : "s"}
+          </button>
+        ))}
+        <button type="button" className="btn" onClick={addCourse}>Add studio course</button>
+      </div>
+
+      {!course ? (
+        <p className="sub">No studio courses yet. Add one, then attach presentations from Google Drive — sync imports file metadata only, and every presentation starts hidden until you publish it.</p>
+      ) : (
+        <>
+          <p className="sub">Course</p>
+          <Field def={["title", "Course title"]} value={course.title || ""} onChange={(v) => patchCourse({ title: v })} error={errAt("studioCourses", index, "title")} />
+          <div className="g2">
+            <Field def={["slug", "Slug (URL: /course-studio/<slug>)", undefined, undefined, "Lowercase letters, digits and hyphens. Must be unique."]} value={course.slug || ""} onChange={(v) => patchCourse({ slug: v })} error={errAt("studioCourses", index, "slug")} />
+            <Field def={["subtitle", "Subtitle (optional)"]} value={course.subtitle || ""} onChange={(v) => patchCourse({ subtitle: v })} />
+          </div>
+          <Field def={["description", "Description (optional)", "area"]} value={course.description || ""} onChange={(v) => patchCourse({ description: v })} />
+          <div className="g2">
+            <Field def={["academicYear", "Academic year (e.g. 2026–2027)"]} value={course.academicYear || ""} onChange={(v) => patchCourse({ academicYear: v })} />
+            <Field def={["semester", "Semester"]} value={course.semester || ""} onChange={(v) => patchCourse({ semester: v })} />
+            <Field def={["level", "Level / specialty"]} value={course.level || ""} onChange={(v) => patchCourse({ level: v })} />
+            <Field def={["institution", "University"]} value={course.institution || ""} onChange={(v) => patchCourse({ institution: v })} />
+          </div>
+          <Field def={["topics", "Topics (comma separated)", "list"]} value={course.topics || []} onChange={(v) => patchCourse({ topics: v })} />
+          <div className="g2">
+            <Field def={["visibility", "Course visibility", "select", ["public", "hidden"]]} value={course.visibility || "public"} onChange={(v) => patchCourse({ visibility: v })} />
+            <Field def={["featured", "Featured", "checkbox"]} value={Boolean(course.featured)} onChange={(v) => patchCourse({ featured: v })} />
+          </div>
+          <Field def={["driveFolderId", "Default Drive folder (optional)", undefined, undefined, "Folder URL or ID used when the sync box below is empty."]} value={course.driveFolderId || ""} onChange={(v) => patchCourse({ driveFolderId: v })} />
+
+          <p className="sub">Presentations from Google Drive</p>
+          <p className="field-help">
+            Sync imports metadata (title, kind, size, sharing state) for PDF, Slides and PowerPoint files
+            via the official Google Drive API. Binaries are never stored in the site data. New items start
+            hidden with preview/download off — nothing becomes public until you set it below and Save.
+          </p>
+          <div className="g2">
+            <Field def={["sync", "Drive folder or file URL / ID"]} value={syncInput} onChange={setSyncInput} />
+            <div>
+              <label aria-hidden="true">&nbsp;</label>
+              <div className="row">
+                <button type="button" className="btn" onClick={syncFromDrive} disabled={busy}>{busy ? "Syncing…" : "Sync from Drive"}</button>
+              </div>
+            </div>
+          </div>
+
+          <p className="sub">Add one file manually</p>
+          <div className="g2">
+            <Field def={["manual", "Drive file URL or ID"]} value={manualInput} onChange={setManualInput} />
+            <div>
+              <label aria-hidden="true">&nbsp;</label>
+              <div className="row">
+                <button type="button" className="btn" onClick={addManual}>Add file</button>
+              </div>
+            </div>
+          </div>
+
+          {(course.presentations || []).map((p, pi) => (
+            <div key={p.id || pi} style={{ border: "1px solid var(--line)", borderRadius: 10, padding: 14, marginTop: 12 }}>
+              <Field def={["ptitle", "Presentation title"]} value={p.title || ""} onChange={(v) => patchPresentation(p.id, { title: v })} error={errAt("studioCourses", index, "presentations", pi, "title")} />
+              <Field def={["pdesc", "Description (optional)", "area"]} value={p.description || ""} onChange={(v) => patchPresentation(p.id, { description: v })} />
+              <div className="g2">
+                <Field def={["pkind", "Kind", "select", ["pdf", "slides", "pptx", "other"]]} value={p.kind || "other"} onChange={(v) => patchPresentation(p.id, { kind: v })} />
+                <Field def={["pvis", "Visibility", "select", ["hidden", "public"], undefined, "Hidden = never listed, previewable or downloadable."]} value={p.visibility || "hidden"} onChange={(v) => patchPresentation(p.id, { visibility: v })} />
+              </div>
+              <Field def={["fid", "Drive file ID", undefined, undefined, "From the file's Drive URL: /file/d/<this-id>/… Sync fills this automatically."]} value={p.driveFileId || ""} onChange={(v) => patchPresentation(p.id, { driveFileId: v })} />
+              <Field def={["prev", "Allow inline preview (needs the file shared in Drive as anyone-with-the-link)", "checkbox"]} value={Boolean(p.allowPreview)} onChange={(v) => patchPresentation(p.id, { allowPreview: v })} />
+              <Field def={["dl", "Allow download (the site checks visibility on every request before serving)", "checkbox"]} value={Boolean(p.allowDownload)} onChange={(v) => patchPresentation(p.id, { allowDownload: v })} />
+              <Field def={["shared", "In Drive this file is shared as anyone-with-the-link", "checkbox", undefined, "Sync reads this from Drive permissions. Set manually only if true — it enables the embedded preview."]} value={Boolean(p.sharedPublicly)} onChange={(v) => patchPresentation(p.id, { sharedPublicly: v })} />
+              <p className="meta">
+                {[
+                  p.source === "drive-sync" ? "Drive sync" : "Manual",
+                  p.driveName && p.driveName !== p.title ? `Drive name: ${p.driveName}` : "",
+                  p.sizeBytes ? `${Math.round(p.sizeBytes / 1024)} KB` : "",
+                  p.modifiedTime ? `Modified ${String(p.modifiedTime).slice(0, 10)}` : "",
+                ].filter(Boolean).join(" · ")}
+              </p>
+              <div className="row">
+                <button type="button" className="btn" onClick={() => removePresentation(p.id)}>Remove presentation</button>
+              </div>
+            </div>
+          ))}
+          {!(course.presentations || []).length ? <p className="sub">No presentations yet — sync a Drive folder or add a file manually.</p> : null}
+
+          <div className="row" style={{ marginTop: 16 }}>
+            <button type="button" className="btn" onClick={removeCourse}>Delete this course</button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

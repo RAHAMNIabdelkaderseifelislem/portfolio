@@ -398,3 +398,43 @@ test.describe("admin + publishing flows", () => {
     await putContent(page, clean);
   });
 });
+
+test.describe("course studio", () => {
+  test("public pages sanitize presentations and download endpoint enforces rules", async ({ page }) => {
+    await apiAuthed(page);
+    const content = await getFullContent(page);
+    const fid = "e2eFakeDriveFile1";
+    content.studioCourses = [{
+      title: "E2E Studio Course", slug: "e2e-studio-course", subtitle: "", description: "Studio test course.",
+      academicYear: "2026-2027", semester: "1st semester", level: "", institution: "", topics: ["AI"],
+      featured: false, visibility: "public",
+      presentations: [
+        { id: fid, title: "Public Deck", driveName: "Public Deck", description: "", kind: "slides", mimeType: "application/vnd.google-apps.presentation", driveFileId: fid, sizeBytes: 2048, modifiedTime: "2026-01-01T00:00:00.000Z", sharedPublicly: true, allowPreview: true, allowDownload: true, visibility: "public", source: "manual" },
+        { id: "hidden-deck", title: "Secret Deck", driveName: "Secret Deck", description: "", kind: "pdf", mimeType: "application/pdf", driveFileId: "secretFileId12345", sizeBytes: 1024, modifiedTime: "", sharedPublicly: true, allowPreview: true, allowDownload: true, visibility: "hidden", source: "manual" },
+        { id: "nodl-deck", title: "No Download Deck", driveName: "No Download Deck", description: "", kind: "pdf", mimeType: "application/pdf", driveFileId: "noDlFileId123456", sizeBytes: 1024, modifiedTime: "", sharedPublicly: true, allowPreview: true, allowDownload: false, visibility: "public", source: "manual" },
+      ],
+    }];
+    await putContent(page, content);
+
+    await page.goto("/course-studio/e2e-studio-course");
+    await expect(page.getByRole("heading", { name: "E2E Studio Course" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Public Deck/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Secret Deck/ })).toHaveCount(0);
+    const html = await page.content();
+    expect(html).not.toContain("secretFileId12345");
+    expect(html).not.toContain("noDlFileId123456");
+
+    const okRes = await page.context().request.get("/api/studio/download?course=e2e-studio-course&item=" + fid, { maxRedirects: 0 });
+    expect(okRes.status()).toBe(302);
+    expect(okRes.headers().location).toContain("uc?export=download&id=" + fid);
+
+    const deniedRes = await page.context().request.get("/api/studio/download?course=e2e-studio-course&item=nodl-deck");
+    expect(deniedRes.status()).toBe(404);
+
+    const hiddenRes = await page.context().request.get("/api/studio/download?course=e2e-studio-course&item=hidden-deck");
+    expect(hiddenRes.status()).toBe(404);
+
+    await page.goto("/course-studio");
+    await expect(page.getByRole("link", { name: /E2E Studio Course/ })).toBeVisible();
+  });
+});
