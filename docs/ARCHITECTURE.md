@@ -157,11 +157,13 @@ Session** panel shows the real session expiry from `/api/auth/session`.
 - Fonts are self-hosted (Fontsource latin subsets in `public/fonts/`, `@font-face` with
   `display=swap`, hero faces preloaded) — no third-party stylesheet blocks first paint; uploaded
   assets are cache-versioned; no heavy client libraries ship to public pages (shared JS
-  ≈ 103 kB first load at time of writing). Security headers: `middleware.js` sets a per-request
-  nonce-based CSP (`script-src 'self' 'nonce-…' 'strict-dynamic'`, dev relaxes eval/ws for
-  `next dev` only); `nosniff`/`Referrer-Policy` also remain as static backstops in
-  `next.config.mjs`/`netlify.toml`, which no longer carry CSP so they cannot conflict with the
-  nonce. `frame-src` additionally permits Netlify's own preview toolbar on deploy previews.
+  ≈ 103 kB first load at time of writing). Security headers: a declarative CSP in
+  `next.config.mjs` `headers()` (mirrored in `netlify.toml` for Netlify deploys) —
+  `script-src 'self' 'unsafe-inline'` because App Router emits inline bootstrap/flight scripts;
+  the dev variant additionally allows `'unsafe-eval'`/ws for `next dev`'s webpack/HMR. A
+  nonce-based variant was tried and reverted: on Netlify the edge middleware's nonce does not
+  propagate to the rendering function, so inline scripts were blocked and the admin never
+  hydrated. `frame-src` permits Netlify's own preview toolbar on deploy previews.
 
 ## Testing strategy
 

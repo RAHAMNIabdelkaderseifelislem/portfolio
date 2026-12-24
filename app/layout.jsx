@@ -1,6 +1,5 @@
 import "./globals.css";
 import { SITE_URL } from "../lib/seo";
-import { headers } from "next/headers";
 import { PUBLIC_THEMES, PUBLIC_THEME_IDS, DEFAULT_PUBLIC_THEME, THEME_STORAGE_KEY, LEGACY_THEME_STORAGE_KEY } from "../lib/themes";
 
 export const metadata = {
@@ -67,15 +66,11 @@ el.setAttribute('data-scheme',scheme);
 el.setAttribute('data-theme-choice',pr?theme+':'+mode:'default');
 }catch(e){document.documentElement.setAttribute('data-theme','${DEFAULT_PUBLIC_THEME}');document.documentElement.setAttribute('data-scheme','dark');}})();`;
 
-export default async function RootLayout({ children }) {
-  // Per-request CSP nonce set by middleware.js (undefined outside it, e.g.
-  // during build-time prerendering — the script then relies on the page CSP
-  // fallback being absent rather than blocked).
-  const nonce = (await headers()).get("x-nonce") || undefined;
+export default function RootLayout({ children }) {
   return (
     <html lang="en" data-theme="midnight-editorial" data-scheme="dark" suppressHydrationWarning>
       <head>
-        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
         {/* Self-hosted fonts (@font-face in globals.css) — no third-party
             stylesheet blocks first paint. Preload the two hero faces. */}
         <link rel="preload" href="/fonts/newsreader-latin-500-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />

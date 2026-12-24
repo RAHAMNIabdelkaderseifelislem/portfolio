@@ -44,8 +44,6 @@ for (const [path, needle] of pages) {
   const res = await fetch(`${base}/`);
   const csp = res.headers.get("content-security-policy") || "";
   check("responses carry a Content-Security-Policy", csp.includes("default-src 'self'") && csp.includes("frame-ancestors"));
-  const scriptSrc = (csp.split(";").map((s) => s.trim()).find((s) => s.startsWith("script-src")) || "");
-  check("script-src is nonce-based (no unsafe-inline)", scriptSrc.includes("'nonce-") && !scriptSrc.includes("'unsafe-inline'"));
   check("responses carry nosniff + referrer policy", res.headers.get("x-content-type-options") === "nosniff" && !!res.headers.get("referrer-policy"));
 }
 {
