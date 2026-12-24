@@ -4,7 +4,7 @@ import { Field, TupleList, ObjList } from "../../components/admin/fields";
 import { BLANK, FIELDS, TITLE } from "../../components/admin/defs";
 import { BlogPanel, FilesPanel, MediaPanel, BackupsPanel } from "../../components/admin/panels";
 import { RahmaniMark } from "../../components/Brand";
-import { PUBLIC_THEMES, DEFAULT_PUBLIC_THEME, normalizeThemeId } from "../../lib/themes";
+import { PUBLIC_THEME_VARIANTS, normalizeThemeChoice } from "../../lib/themes";
 import "./admin.css"; // admin-only styles (kept out of the public CSS bundle)
 
 /* ---------- admin workspace (server-session authenticated) ----------
@@ -337,7 +337,7 @@ export default function Admin() {
     ["At least one project", coll("projects").length > 0],
   ];
   const completenessPct = Math.round((completeness.filter(([, ok]) => ok).length / completeness.length) * 100);
-  const defaultTheme = normalizeThemeId(pr.defaultTheme, DEFAULT_PUBLIC_THEME);
+  const defaultChoice = normalizeThemeChoice(pr.defaultTheme);
 
   const projectOptions = (c.projects || []).map((x) => ({ slug: x.slug, label: x.name || x.slug, sub: [x.category, x.visibility === "hidden" ? "hidden" : ""].filter(Boolean).join(" · ") }));
   const paperOptions = (c.papers || []).map((x) => ({ slug: x.slug, label: x.title || x.slug, sub: [x.year, x.status, x.visibility === "hidden" ? "hidden" : ""].filter(Boolean).join(" · ") }));
@@ -345,10 +345,10 @@ export default function Admin() {
     <ObjList kind={kind} noun={noun} items={c[kind] || []} onChange={set(kind)} blank={BLANK[kind]} fields={FIELDS[kind]} titleOf={TITLE[kind]} errors={colIssues(kind)} linkOptions={{ relatedProjects: projectOptions, relatedPublications: paperOptions }} />
   );
 
-  const setDefaultTheme = (id) => {
-    setIn("profile", "defaultTheme")(id);
-    const th = PUBLIC_THEMES.find((x) => x.id === id);
-    setMsg({ t: `${th?.name || id} will be the default theme for first-time visitors once you press Save. Visitors with their own saved choice keep theirs, and the admin appearance is unaffected.` });
+  const setDefaultTheme = (choice) => {
+    setIn("profile", "defaultTheme")(choice);
+    const v = PUBLIC_THEME_VARIANTS.find((x) => x.choice === choice);
+    setMsg({ t: `${v?.name || choice} will be the default theme for first-time visitors once you press Save. Visitors with their own saved choice keep theirs, and the admin appearance is unaffected.` });
   };
 
   const [metaTitle, metaDesc] = SECTION_META[tab] || ["Admin", ""];
@@ -620,11 +620,11 @@ export default function Admin() {
               {tab === "appearance" && (
                 <div>
                   <div className="appearance-grid">
-                    {PUBLIC_THEMES.map((th) => {
-                      const isDefault = th.id === defaultTheme;
+                    {PUBLIC_THEME_VARIANTS.map((th) => {
+                      const isDefault = th.choice === defaultChoice;
                       return (
-                        <article key={th.id} className={`theme-card${isDefault ? " is-default" : ""}`}>
-                          <div className="theme-card-preview" data-public-theme={th.id} aria-label={`Preview of ${th.name}`}>
+                        <article key={th.choice} className={`theme-card${isDefault ? " is-default" : ""}`}>
+                          <div className="theme-card-preview" data-public-theme={th.themeId} data-public-scheme={th.scheme} aria-label={`Preview of ${th.name}`}>
                             <div className="tp-row">
                               <span className="tp-name">Research preview</span>
                               <span className="tp-aa" aria-hidden="true">Aa</span>
@@ -645,7 +645,7 @@ export default function Admin() {
                               bg {th.swatches.bg} · surface {th.swatches.surface} · text {th.swatches.text} · accent {th.swatches.accent} · accent2 {th.swatches.accent2} · {th.scheme}
                             </p>
                             <div className="row" style={{ margin: "4px 0 0" }}>
-                              <button type="button" className="btn p" disabled={isDefault} onClick={() => setDefaultTheme(th.id)}>
+                              <button type="button" className="btn p" disabled={isDefault} onClick={() => setDefaultTheme(th.choice)}>
                                 {isDefault ? "Current site default" : "Set as site default"}
                               </button>
                               <a className="btn" href="/" target="_blank" rel="noreferrer">Preview public site ↗</a>

@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { PUBLIC_THEME_VARIANTS } from "../lib/themes.js";
 
 const PW = "e2e-admin-pass";
 
@@ -92,18 +93,19 @@ test.describe("public site", () => {
     await expect(page.getByText("Computer Architectures")).toBeVisible();
   });
 
-test("capture homepage screenshots in all five themes", async ({ page }, testInfo) => {
+test("capture homepage screenshots in all twelve theme variants", async ({ page }, testInfo) => {
     await page.goto("/");
     await expect(page.locator(".hero-portrait")).toBeVisible();
-    for (const id of ["midnight-editorial", "ivory-academic", "graphite-technology", "forest-intelligence", "monochrome-studio"]) {
-      await page.evaluate((themeId) => {
-        localStorage.setItem("portfolio-theme", themeId);
+    for (const v of PUBLIC_THEME_VARIANTS) {
+      await page.evaluate(({ choice, themeId, scheme }) => {
+        localStorage.setItem("portfolio-theme", choice);
         document.documentElement.setAttribute("data-theme", themeId);
-      }, id);
+        document.documentElement.setAttribute("data-scheme", scheme);
+      }, v);
       await page.waitForTimeout(150);
-      const shotPath = testInfo.outputDir + `/homepage-${id}.png`;
+      const shotPath = testInfo.outputDir + `/homepage-${v.choice.replace(":", "-")}.png`;
       await page.screenshot({ path: shotPath });
-      await testInfo.attach(`homepage-${id}`, { path: shotPath, contentType: "image/png" });
+      await testInfo.attach(`homepage-${v.choice}`, { path: shotPath, contentType: "image/png" });
     }
   });
 
@@ -114,17 +116,32 @@ test("capture homepage screenshots in all five themes", async ({ page }, testInf
     const picker = page.getByRole("button", { name: /Theme:/ });
     await expect(picker).toBeVisible();
     await picker.click();
+    // The mode control offers Light / Dark / System alongside the colorways.
+    await expect(page.getByRole("radio", { name: "Light", exact: true })).toBeVisible();
+    await expect(page.getByRole("radio", { name: "Dark", exact: true })).toBeVisible();
+    await expect(page.getByRole("radio", { name: "System", exact: true })).toBeVisible();
+    // Choosing a colorway keeps the current mode (Dark by default here).
     await page.getByRole("menuitemradio", { name: /Forest Intelligence/ }).click();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "forest-intelligence");
+    const html = page.locator("html");
+    await expect(html).toHaveAttribute("data-theme", "forest-intelligence");
+    await expect(html).toHaveAttribute("data-scheme", "dark");
+    await expect(html).toHaveAttribute("data-theme-choice", "forest-intelligence:dark");
     await page.reload();
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "forest-intelligence");
+    await expect(html).toHaveAttribute("data-theme", "forest-intelligence");
+    await expect(html).toHaveAttribute("data-scheme", "dark");
     if (await menuBtn.isVisible()) await menuBtn.click();
     await expect(page.getByRole("button", { name: /Theme: Forest Intelligence/ })).toBeVisible();
-    // System option resolves against the OS preference (Playwright defaults to light here).
+    // Switching mode flips the variant of the same colorway, no reload.
     await page.getByRole("button", { name: /Theme:/ }).click();
-    await page.getByRole("menuitemradio", { name: /System/ }).click();
-    await expect(page.locator("html")).toHaveAttribute("data-theme-choice", "system");
-    await expect(page.locator("html")).toHaveAttribute("data-theme", /ivory-academic|midnight-editorial/);
+    await page.getByRole("radio", { name: "Light", exact: true }).click();
+    await expect(html).toHaveAttribute("data-theme", "forest-intelligence");
+    await expect(html).toHaveAttribute("data-scheme", "light");
+    await expect(html).toHaveAttribute("data-theme-choice", "forest-intelligence:light");
+    // System mode follows the OS preference within the chosen colorway.
+    await page.getByRole("radio", { name: "System", exact: true }).click();
+    await expect(html).toHaveAttribute("data-theme-choice", "forest-intelligence:system");
+    await expect(html).toHaveAttribute("data-theme", "forest-intelligence");
+    await expect(html).toHaveAttribute("data-scheme", /light|dark/);
   });
 
 test("no horizontal scrolling at this viewport", async ({ page }) => {
@@ -274,7 +291,7 @@ test.describe("admin + publishing flows", () => {
     await openNav();
     await page.getByRole("button", { name: "Appearance", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Appearance" })).toBeVisible();
-    for (const name of ["Midnight Editorial", "Ivory Academic", "Graphite Technology", "Forest Intelligence", "Monochrome Studio"]) {
+    for (const name of ["Midnight Editorial", "Ivory Academic", "Graphite Technology", "Forest Intelligence", "Monochrome Studio", "Classic Zellij"]) {
       await expect(page.getByRole("heading", { name: new RegExp(name) }).first()).toBeVisible();
     }
     // Setting a new site default marks the card and enables Save.

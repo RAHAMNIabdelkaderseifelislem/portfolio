@@ -1,6 +1,6 @@
 import "./globals.css";
 import { SITE_URL } from "../lib/seo";
-import { PUBLIC_THEME_IDS, DEFAULT_PUBLIC_THEME, THEME_STORAGE_KEY, LEGACY_THEME_STORAGE_KEY } from "../lib/themes";
+import { PUBLIC_THEMES, PUBLIC_THEME_IDS, DEFAULT_PUBLIC_THEME, THEME_STORAGE_KEY, LEGACY_THEME_STORAGE_KEY } from "../lib/themes";
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
@@ -29,26 +29,46 @@ export const metadata = {
   },
 };
 
-export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#172438" };
+export const viewport = {
+  width: "device-width", initialScale: 1, viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F5F1E8" },
+    { media: "(prefers-color-scheme: dark)", color: "#172438" },
+  ],
+};
 
-// Pre-paint theme resolution (runs before first render — no flash):
-// visitor's stored choice (incl. "system") wins; the legacy dark/light key is
-// migrated once; otherwise the site default (Midnight Editorial unless the
-// administrator changed it in Appearance settings, applied by <ThemeSelector>
-// on mount when no stored choice exists).
+// Pre-paint theme resolution (runs before first render — no flash): the
+// visitor's stored "<colorway>:<mode>" choice wins (legacy bare ids, "system"
+// and the old light/dark key are migrated); otherwise Midnight Editorial in
+// its default (dark) scheme, corrected on mount by <ThemeSelector> when the
+// administrator configured a different site default.
 const THEME_INIT = `(function(){try{
 var valid=${JSON.stringify(PUBLIC_THEME_IDS)};
+var defs=${JSON.stringify(Object.fromEntries(PUBLIC_THEMES.map((th) => [th.id, th.defaultScheme])))};
 var choice=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});
 var legacy=localStorage.getItem(${JSON.stringify(LEGACY_THEME_STORAGE_KEY)});
-if(!choice&&legacy){choice=legacy==='light'?'ivory-academic':legacy==='dark'?'midnight-editorial':null;if(choice)localStorage.setItem(${JSON.stringify(THEME_STORAGE_KEY)},choice);}
-function resolve(c){if(c==='system'){var l=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches;return l?'ivory-academic':'${DEFAULT_PUBLIC_THEME}';}return valid.indexOf(c)>-1?c:'${DEFAULT_PUBLIC_THEME}';}
-document.documentElement.setAttribute('data-theme',resolve(choice));
-document.documentElement.setAttribute('data-theme-choice',choice==='system'||valid.indexOf(choice)>-1?choice:'default');
-}catch(e){document.documentElement.setAttribute('data-theme','${DEFAULT_PUBLIC_THEME}');}})();`;
+if(!choice&&legacy){choice=legacy==='light'?'ivory-academic:light':legacy==='dark'?'${DEFAULT_PUBLIC_THEME}:dark':null;if(choice)localStorage.setItem(${JSON.stringify(THEME_STORAGE_KEY)},choice);}
+function parse(c){if(!c||typeof c!=='string')return null;
+if(c==='system')return{t:'${DEFAULT_PUBLIC_THEME}',m:'system'};
+if(c==='light')return{t:'ivory-academic',m:'light'};
+if(c==='dark')return{t:'${DEFAULT_PUBLIC_THEME}',m:'dark'};
+var p=c.split(':');if(valid.indexOf(p[0])<0)return null;
+if(p[1]==='light'||p[1]==='dark'||p[1]==='system')return{t:p[0],m:p[1]};
+if(p.length===1)return{t:p[0],m:defs[p[0]]};
+return null;}
+var pr=parse(choice);
+var theme=pr?pr.t:'${DEFAULT_PUBLIC_THEME}';
+var mode=pr?pr.m:'dark';
+var scheme=mode==='system'?((window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark'):mode;
+var el=document.documentElement;
+el.setAttribute('data-theme',theme);
+el.setAttribute('data-scheme',scheme);
+el.setAttribute('data-theme-choice',pr?theme+':'+mode:'default');
+}catch(e){document.documentElement.setAttribute('data-theme','${DEFAULT_PUBLIC_THEME}');document.documentElement.setAttribute('data-scheme','dark');}})();`;
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" data-theme="midnight-editorial" suppressHydrationWarning>
+    <html lang="en" data-theme="midnight-editorial" data-scheme="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />

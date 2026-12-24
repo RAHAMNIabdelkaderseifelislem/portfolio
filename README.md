@@ -22,12 +22,15 @@ There is intentionally **no Vercel configuration anywhere in this repo**.
 | `/lecturing` | Course/TD/TP lecturing record by academic year and semester, plus mentoring (`/teaching` redirects here) |
 | `/contact` | Academic/professional email, WhatsApp service buttons, profile links |
 
-Design system: five complete, visitor-selectable themes built on one token layer
-(`app/globals.css`, registry in `lib/themes.js`) — **Midnight Editorial** (default; `#172438` /
-`#223249`, parchment text `#F3EFE6`, copper `#C49A62`), **Ivory Academic** (light; `#F5F1E8`,
-ink `#202A35`, bronze `#8A5F33`), **Graphite Technology** (`#171B22` + steel-blue `#75A9D1`),
-**Forest Intelligence** (`#172B27` + brass `#C2A477`) and **Monochrome Studio** (`#111315`, grey
-accent), plus a *System* option that follows the OS preference. A pre-paint script applies the
+Design system: six visitor-selectable colorways, each in light and dark (twelve complete
+variants), built on one token layer (`app/globals.css`, registry in `lib/themes.js`) —
+**Midnight Editorial** (default; `#172438` / `#223249`, parchment text `#F3EFE6`, copper
+`#C49A62`), **Ivory Academic** (`#F5F1E8`, ink `#202A35`, bronze `#8A5F33`), **Graphite
+Technology** (`#171B22` + steel-blue `#75A9D1`), **Forest Intelligence** (`#172B27` + brass
+`#C2A477`), **Monochrome Studio** (`#111315`, grey accent) and **Classic Zellij** (the original
+site style: plaster `#F1F3EF`, zellij teal `#0B6B68`, lapis `#233F8C`, saffron highlight). The
+selector pairs a colorway with a Light / Dark / System mode; *System* follows the OS preference
+within the chosen colorway. A pre-paint script applies the
 visitor's stored choice (localStorage only) before first render — no flash, no reload; the
 administrator-configured site default (Appearance settings) themes first-time visits. Typography:
 Newsreader (display serif), Inter (UI), IBM Plex Mono (metadata); numbered editorial sections

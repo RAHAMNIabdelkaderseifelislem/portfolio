@@ -188,38 +188,56 @@ test("hero editorial refresh upgrades only previous default headline/intro value
 
 /* ---------- public themes ---------- */
 
-test("theme registry: five themes, midnight-editorial is the default", async () => {
-  const { PUBLIC_THEMES, PUBLIC_THEME_IDS, DEFAULT_PUBLIC_THEME } = await import("../lib/themes.js");
-  assert.equal(PUBLIC_THEMES.length, 5);
+test("theme registry: six colorways × light/dark, midnight-editorial is the default", async () => {
+  const { PUBLIC_THEMES, PUBLIC_THEME_IDS, PUBLIC_THEME_VARIANTS, DEFAULT_PUBLIC_THEME } = await import("../lib/themes.js");
+  assert.equal(PUBLIC_THEMES.length, 6);
   assert.equal(DEFAULT_PUBLIC_THEME, "midnight-editorial");
   assert.deepEqual(PUBLIC_THEME_IDS, [
-    "midnight-editorial", "ivory-academic", "graphite-technology", "forest-intelligence", "monochrome-studio",
+    "midnight-editorial", "ivory-academic", "graphite-technology", "forest-intelligence", "monochrome-studio", "classic-zellij",
   ]);
+  assert.equal(PUBLIC_THEME_VARIANTS.length, 12);
   for (const th of PUBLIC_THEMES) {
     assert.ok(th.name && th.description, `${th.id} needs name+description`);
-    for (const k of ["bg", "surface", "text", "accent", "accent2"]) assert.match(th.swatches[k], /^#[0-9A-Fa-f]{6}$/);
+    for (const scheme of ["dark", "light"]) {
+      const v = th.variants[scheme];
+      assert.ok(v, `${th.id} needs a ${scheme} variant`);
+      for (const k of ["bg", "surface", "text", "accent", "accent2"]) assert.match(v[k], /^#[0-9A-Fa-f]{6}$/);
+    }
   }
+  for (const v of PUBLIC_THEME_VARIANTS) assert.ok(v.choice === `${v.themeId}:${v.scheme}`);
 });
 
-test("resolveThemeChoice: ids, system, legacy and unknown values", async () => {
-  const { resolveThemeChoice } = await import("../lib/themes.js");
-  assert.equal(resolveThemeChoice("forest-intelligence"), "forest-intelligence");
-  assert.equal(resolveThemeChoice("system", { prefersLight: true }), "ivory-academic");
-  assert.equal(resolveThemeChoice("system", { prefersLight: false }), "midnight-editorial");
-  assert.equal(resolveThemeChoice("light"), "ivory-academic");
-  assert.equal(resolveThemeChoice("dark"), "midnight-editorial");
-  assert.equal(resolveThemeChoice("neon-glow"), "midnight-editorial");
-  assert.equal(resolveThemeChoice(null, { fallback: "graphite-technology" }), "graphite-technology");
-  assert.equal(resolveThemeChoice("bogus", { fallback: "also-bogus" }), "midnight-editorial");
+test("resolveThemeChoice: composites, bare ids, system mode, legacy and unknown values", async () => {
+  const { resolveThemeChoice, normalizeThemeChoice, isThemeChoice } = await import("../lib/themes.js");
+  assert.deepEqual(resolveThemeChoice("forest-intelligence"), { themeId: "forest-intelligence", scheme: "dark" });
+  assert.deepEqual(resolveThemeChoice("forest-intelligence:light"), { themeId: "forest-intelligence", scheme: "light" });
+  assert.deepEqual(resolveThemeChoice("ivory-academic"), { themeId: "ivory-academic", scheme: "light" });
+  assert.deepEqual(resolveThemeChoice("classic-zellij:dark"), { themeId: "classic-zellij", scheme: "dark" });
+  // System mode follows the OS within the chosen colorway; bare legacy
+  // "system" falls back to the default colorway.
+  assert.deepEqual(resolveThemeChoice("system", { prefersLight: true }), { themeId: "midnight-editorial", scheme: "light" });
+  assert.deepEqual(resolveThemeChoice("forest-intelligence:system", { prefersLight: false }), { themeId: "forest-intelligence", scheme: "dark" });
+  assert.deepEqual(resolveThemeChoice("light"), { themeId: "ivory-academic", scheme: "light" });
+  assert.deepEqual(resolveThemeChoice("dark"), { themeId: "midnight-editorial", scheme: "dark" });
+  assert.deepEqual(resolveThemeChoice("neon-glow"), { themeId: "midnight-editorial", scheme: "dark" });
+  assert.deepEqual(resolveThemeChoice(null, { fallback: "graphite-technology" }), { themeId: "graphite-technology", scheme: "dark" });
+  assert.deepEqual(resolveThemeChoice("bogus", { fallback: "also-bogus" }), { themeId: "midnight-editorial", scheme: "dark" });
+  assert.equal(normalizeThemeChoice("forest-intelligence"), "forest-intelligence:dark");
+  assert.equal(normalizeThemeChoice("system"), "midnight-editorial:system");
+  assert.equal(normalizeThemeChoice("classic-zellij:light"), "classic-zellij:light");
+  assert.ok(isThemeChoice("classic-zellij:light") && isThemeChoice("ivory-academic") && isThemeChoice("system"));
+  assert.ok(!isThemeChoice("classic-zellij:neon") && !isThemeChoice("neon-glow") && !isThemeChoice(null));
 });
 
 test("migration defaults profile.defaultTheme and keeps valid admin choices", () => {
   const fresh = migrateContent({ ...v1Fixture(), profile: {} });
-  assert.equal(fresh.profile.defaultTheme, "midnight-editorial");
+  assert.equal(fresh.profile.defaultTheme, "midnight-editorial:dark");
   const chosen = migrateContent({ ...v1Fixture(), profile: { defaultTheme: "forest-intelligence" } });
   assert.equal(chosen.profile.defaultTheme, "forest-intelligence");
+  const composite = migrateContent({ ...v1Fixture(), profile: { defaultTheme: "classic-zellij:light" } });
+  assert.equal(composite.profile.defaultTheme, "classic-zellij:light");
   const invalid = migrateContent({ ...v1Fixture(), profile: { defaultTheme: "solarized-neon" } });
-  assert.equal(invalid.profile.defaultTheme, "midnight-editorial");
+  assert.equal(invalid.profile.defaultTheme, "midnight-editorial:dark");
 });
 
 test("detailed validation reports the exact field path for theme and slug errors", async () => {
@@ -231,4 +249,8 @@ test("detailed validation reports the exact field path for theme and slug errors
   const issues = validateContentDetailed(bad);
   assert.ok(issues.some((i) => i.path[0] === "profile" && i.path[1] === "defaultTheme"));
   assert.ok(issues.some((i) => i.path[0] === "papers" && i.path[1] === 0 && i.path[2] === "slug"));
+  // Composite choices ("<colorway>:<mode>") are valid defaults too.
+  const okTheme = structuredClone(bundled);
+  okTheme.profile.defaultTheme = "classic-zellij:light";
+  assert.ok(!validateContentDetailed(okTheme).some((i) => i.path[0] === "profile" && i.path[1] === "defaultTheme"));
 });
