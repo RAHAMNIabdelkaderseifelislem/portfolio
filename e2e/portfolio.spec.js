@@ -320,13 +320,17 @@ test.describe("admin + publishing flows", () => {
     await fresh.locator("summary").click();
     await fresh.getByLabel("Title", { exact: true }).fill("E2E picker test article");
     await fresh.getByLabel(/Slug \(URL\)/).fill("e2e-picker-test-article");
-    // Projects: focus the search box, pick PaperSift from the dropdown.
-    await fresh.getByPlaceholder("Search projects…").click();
-    await fresh.locator(".slug-option", { hasText: "PaperSift" }).click();
+    // Projects: search narrows the dropdown; Enter picks the first match.
+    const projectSearch = fresh.getByPlaceholder("Search projects…");
+    await projectSearch.fill("PaperSift");
+    await expect(fresh.locator(".slug-option", { hasText: "PaperSift" })).toBeVisible();
+    await projectSearch.press("Enter");
     await expect(fresh.locator(".chip", { hasText: "PaperSift" })).toBeVisible();
-    // Publications: search filters the list, pick the survey paper.
-    await fresh.getByPlaceholder("Search publications…").fill("Architectural Patterns");
-    await fresh.locator(".slug-option", { hasText: "Architectural Patterns" }).first().click();
+    // Publications: same flow against the publications list.
+    const paperSearch = fresh.getByPlaceholder("Search publications…");
+    await paperSearch.fill("Architectural Patterns");
+    await expect(fresh.locator(".slug-option", { hasText: "Architectural Patterns" }).first()).toBeVisible();
+    await paperSearch.press("Enter");
     await expect(fresh.locator(".chip", { hasText: "Architectural Patterns" })).toBeVisible();
     await page.getByRole("button", { name: /Save changes/ }).click();
     const outcome = page.locator(".msg").first();

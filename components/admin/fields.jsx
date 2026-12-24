@@ -183,8 +183,12 @@ export function SlugPicker({ label, help, error, options = [], selected, onChang
         onKeyDown={(e) => {
           if (e.key === "Enter") {
             e.preventDefault();
+            if (shown.length > 0) { add(shown[0].slug); return; }
             const slug = query.trim().toLowerCase();
             if (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) add(slug);
+          } else if (e.key === "Escape") {
+            setQuery("");
+            e.currentTarget.blur();
           }
         }}
       />
