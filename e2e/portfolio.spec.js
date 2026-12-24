@@ -46,7 +46,8 @@ test.describe("public site", () => {
   test("research page renders questions and publications", async ({ page }) => {
     await page.goto("/research");
     await expect(page.getByRole("heading", { name: "Research questions" })).toBeVisible();
-    await expect(page.getByText("Architectural Patterns for Self-Improving Intelligent Agents")).toBeVisible();
+    // The title legitimately appears twice (related-publications list + publication list).
+    await expect(page.getByRole("link", { name: /Architectural Patterns for Self-Improving/ }).first()).toBeVisible();
   });
 
   test("engineering index and project detail render links from the record", async ({ page }) => {
@@ -74,11 +75,11 @@ test.describe("public site", () => {
 
   test("credentials page features ISO/IEC 42001", async ({ page }) => {
     await page.goto("/credentials");
-    await expect(page.getByText("ISO/IEC 42001 Lead Implementer Certificate, PECB")).toBeVisible();
+    await expect(page.getByText("ISO/IEC 42001 Lead Implementer Certificate, PECB").first()).toBeVisible();
   });
 
-  test("teaching page shows the preserved record", async ({ page }) => {
-    await page.goto("/teaching");
+  test("lecturing page shows the preserved record", async ({ page }) => {
+    await page.goto("/lecturing");
     await expect(page.getByText("Applications of Deep Learning in Finance")).toBeVisible();
     await expect(page.getByText("Computer Architectures")).toBeVisible();
   });

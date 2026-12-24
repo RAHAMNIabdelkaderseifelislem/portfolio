@@ -25,5 +25,8 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "^15.5.31"
   },
-  "type": "module"
+  "type": "module",
+  "overrides": {
+    "postcss": "^8.5.35"
+  }
 }

@@ -9,7 +9,9 @@ export default defineConfig({
   workers: 1,
   timeout: 60_000,
   expect: { timeout: 10_000 },
-  reporter: [["list"]],
+  // In CI the GitHub reporter emits ::error annotations (readable without
+  // downloading artifacts) and the HTML reporter is uploaded on failure.
+  reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : [["list"]],
   use: {
     baseURL,
     trace: "retain-on-failure",
