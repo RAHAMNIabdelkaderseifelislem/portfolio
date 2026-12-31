@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { KIND_LABELS, officeEmbedUrl } from "../lib/studio";
+import { fillTemplate } from "../lib/format";
 
 function formatSize(bytes) {
   if (!bytes || !Number.isFinite(bytes)) return "";
@@ -23,7 +24,9 @@ function formatModified(iso) {
  * reader finishing one presentation continues straight into the next.
  * A numbered list below jumps directly to any presentation.
  */
-export default function StudioViewer({ presentations }) {
+export default function StudioViewer({ presentations, copy = {}, kindLabels }) {
+  const t = (key, fallback) => copy?.[key] || fallback;
+  const kindLabel = (kind) => (kindLabels && kindLabels[kind]) || KIND_LABELS[kind] || t("fileLabel", "File");
   const items = useMemo(() => (Array.isArray(presentations) ? presentations : []), [presentations]);
   const firstPreview = items.findIndex((p) => p.previewUrl || p.previewProxyPath);
   const [index, setIndex] = useState(firstPreview >= 0 ? firstPreview : 0);
@@ -70,7 +73,7 @@ export default function StudioViewer({ presentations }) {
   }, [clamped, go]);
 
   if (!items.length || !selected) {
-    return <p style={{ color: "var(--muted)" }}>No public presentations yet.</p>;
+    return <p style={{ color: "var(--muted)" }}>{t("emptyText", "No public presentations yet.")}</p>;
   }
 
   const numberOf = (p, i) => String(p.order != null ? p.order : i + 1).padStart(2, "0");
@@ -92,17 +95,17 @@ export default function StudioViewer({ presentations }) {
           className="btn"
           onClick={() => go(clamped - 1)}
           disabled={isFirst}
-          aria-label="Previous presentation"
+          aria-label={t("previousAriaLabel", "Previous presentation")}
         >
-          ← Previous
+          {t("previousLabel", "← Previous")}
         </button>
         <span className="mono" aria-live="polite" style={{ fontSize: 13 }}>
           {numberOf(selected, clamped)} / {String(items.length).padStart(2, "0")} · {selected.title}
         </span>
         <span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
-          <span className="chip">{KIND_LABELS[selected.kind] || "File"}</span>
-          <button type="button" className="btn" onClick={toggleFullscreen} aria-label={isFullscreen ? "Exit full screen" : "View full screen"}>
-            {isFullscreen ? "Exit full screen" : "Full screen"}
+          <span className="chip">{kindLabel(selected.kind)}</span>
+          <button type="button" className="btn" onClick={toggleFullscreen} aria-label={isFullscreen ? t("exitFullscreenAriaLabel", "Exit full screen") : t("fullscreenAriaLabel", "View full screen")}>
+            {isFullscreen ? t("exitFullscreenLabel", "Exit full screen") : t("fullscreenLabel", "Full screen")}
           </button>
         </span>
       </div>
@@ -112,7 +115,7 @@ export default function StudioViewer({ presentations }) {
           <iframe
             key={selected.id}
             src={previewSrc}
-            title={`${selected.title} — preview`}
+            title={fillTemplate(t("previewTitleTemplate", "{title} — preview"), { title: selected.title })}
             loading="lazy"
             allowFullScreen
           />
@@ -124,8 +127,8 @@ export default function StudioViewer({ presentations }) {
           >
             <p style={{ color: "var(--muted)", margin: 0 }}>
               {selected.previewProxyPath && !origin
-                ? "Loading preview…"
-                : "No inline preview for this file. Download it below to view it in full."}
+                ? t("loadingPreviewText", "Loading preview…")
+                : t("noPreviewText", "No inline preview for this file. Download it below to view it in full.")}
             </p>
           </div>
         )}
@@ -136,7 +139,7 @@ export default function StudioViewer({ presentations }) {
       </h2>
       {selected.description ? <p>{selected.description}</p> : null}
       <p className="meta">
-        {[KIND_LABELS[selected.kind] || "File", formatSize(selected.sizeBytes), formatModified(selected.modifiedTime)]
+        {[kindLabel(selected.kind), formatSize(selected.sizeBytes), formatModified(selected.modifiedTime)]
           .filter(Boolean)
           .join(" · ")}
       </p>
@@ -145,14 +148,14 @@ export default function StudioViewer({ presentations }) {
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           {selected.downloadUrl ? (
             <a className="btn" href={selected.downloadUrl} download>
-              Download {KIND_LABELS[selected.kind] || "file"}
+              {fillTemplate(t("downloadTemplate", "Download {kind}"), { kind: kindLabel(selected.kind) })}
             </a>
           ) : (
-            <span className="meta">Downloads are not enabled for this file.</span>
+            <span className="meta">{t("downloadNotEnabledText", "Downloads are not enabled for this file.")}</span>
           )}
           {selected.openUrl ? (
             <a className="btn" href={selected.openUrl} target="_blank" rel="noopener noreferrer">
-              Open in Drive ↗
+              {t("openInDriveLabel", "Open in Drive")} ↗
             </a>
           ) : null}
         </div>
@@ -161,13 +164,13 @@ export default function StudioViewer({ presentations }) {
           className="btn"
           onClick={() => go(clamped + 1)}
           disabled={isLast}
-          aria-label="Next presentation"
+          aria-label={t("nextAriaLabel", "Next presentation")}
         >
-          {isLast ? "Last presentation" : "Next presentation →"}
+          {isLast ? t("lastLabel", "Last presentation") : t("nextLabel", "Next presentation →")}
         </button>
       </div>
 
-      <h3 style={{ marginTop: 36, marginBottom: 10 }}>All presentations</h3>
+      <h3 style={{ marginTop: 36, marginBottom: 10 }}>{t("allPresentationsTitle", "All presentations")}</h3>
       <ol
         style={{
           listStyle: "none", margin: 0, padding: 0,
@@ -185,14 +188,14 @@ export default function StudioViewer({ presentations }) {
               style={{ width: "100%", textAlign: "left", opacity: i === clamped ? 1 : 0.8 }}
             >
               <span className="mono">{numberOf(p, i)}</span>{" "}
-              <span className="chip">{KIND_LABELS[p.kind] || "File"}</span>{" "}
+              <span className="chip">{kindLabel(p.kind)}</span>{" "}
               <span style={{ fontWeight: i === clamped ? 600 : 400 }}>{p.title}</span>
             </button>
           </li>
         ))}
       </ol>
       <p className="meta" style={{ marginTop: 10 }}>
-        Tip: use ← / → arrow keys to move between presentations.
+        {t("tipText", "Tip: use ← / → arrow keys to move between presentations.")}
       </p>
     </div>
   );

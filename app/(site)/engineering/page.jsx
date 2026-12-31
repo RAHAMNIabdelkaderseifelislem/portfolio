@@ -1,72 +1,66 @@
-import { getPublicContent } from "../../../lib/content";
+import { getPublicContent, safeUrl } from "../../../lib/content";
 import { SectionHeading, ProjectCard, Tags } from "../../../components/Cards";
 import { Crumbs } from "../../../components/PageBits";
-import { PROJECT_CATEGORY_LABELS } from "../../../lib/format";
+import { PROJECT_CATEGORY_LABELS, fillTemplate, pickLabel } from "../../../lib/format";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Engineering",
-  description:
-    "Production AI engineering: LLM applications, agentic systems, RAG, FastAPI backends on PostgreSQL, Docker and CI/CD — case studies, open-source and research implementations.",
-  alternates: { canonical: "/engineering" },
-};
-
-const LOOP = [
-  ["Research", "The question worth answering, stated precisely enough to be wrong."],
-  ["Architecture", "Components, boundaries and failure modes before code."],
-  ["Implementation", "Typed, tested, reviewable — FastAPI, PostgreSQL, Docker."],
-  ["Experiment", "Measured against a baseline, not against hope."],
-  ["Deployment", "CI/CD, observability, rollback that is boring on purpose."],
-  ["Improvement", "Production evidence feeds the next research question."],
-];
+export async function generateMetadata() {
+  const c = await getPublicContent().catch(() => null);
+  const copy = c?.site?.copy?.engineering || {};
+  return {
+    title: copy.seoTitle || "Engineering",
+    description: copy.seoDescription || undefined,
+    alternates: { canonical: "/engineering" },
+  };
+}
 
 export default async function EngineeringPage() {
   const c = await getPublicContent();
+  const copy = c.site?.copy?.engineering || {};
+  const common = c.site?.copy?.common || {};
+  const labels = c.site?.labels || {};
   const projects = c.projects || [];
   const categories = [...new Set(projects.map((x) => x.category || "independent"))];
-  const ordered = ["production", "prototype", "open-source", "research-implementation", "independent", "private"].filter((x) => categories.includes(x));
+  const ordered = (c.site?.engineeringCategoryOrder?.length ? c.site.engineeringCategoryOrder : ["production", "prototype", "open-source", "research-implementation", "independent", "private"])
+    .filter((x) => categories.includes(x));
+  const categoryLabel = (cat) => pickLabel(labels.projectCategories, cat, PROJECT_CATEGORY_LABELS);
+  const steps = (c.engineeringSteps || []).filter((t) => t?.visibility !== "hidden" && t?.title);
+  const githubUrl = c.site?.githubProfileUrl && safeUrl(c.site.githubProfileUrl) !== "#" ? c.site.githubProfileUrl : "";
 
   return (
     <div className="w">
       <div className="page-head">
-        <Crumbs items={[{ name: "Home", path: "/" }, { name: "Engineering" }]} />
-        <p className="annotation" style={{ marginBottom: 12, color: "var(--accent2)" }}>Engineering / 02</p>
-        <h1>Building systems that survive production</h1>
-        <p className="lede">
-          Research asks what agents can become; engineering finds out what survives contact with production.
-          This page is the evidence: production platforms, personal and open-source projects, and research
-          implementations — with architecture and results stated plainly and code linked where it is public.
-        </p>
-        <div className="chip-row" aria-label="Project categories">
+        <Crumbs ariaLabel={common.breadcrumbLabel} items={[{ name: common.homeLabel || "Home", path: "/" }, { name: copy.title || "Engineering" }]} />
+        <p className="annotation" style={{ marginBottom: 12, color: "var(--accent2)" }}>{copy.eyebrow || "Engineering / 02"}</p>
+        <h1>{copy.title || "Building systems that survive production"}</h1>
+        <p className="lede">{copy.lede || ""}</p>
+        <div className="chip-row" aria-label={copy.categoriesAriaLabel || "Project categories"}>
           {ordered.map((cat) => (
             <a key={cat} className="chip" href={`#cat-${cat}`}>
-              {PROJECT_CATEGORY_LABELS[cat] || cat} ({projects.filter((x) => (x.category || "independent") === cat).length})
+              {categoryLabel(cat)} ({projects.filter((x) => (x.category || "independent") === cat).length})
             </a>
           ))}
-          <a className="chip" href="https://github.com/RAHAMNIabdelkaderseifelislem/" target="_blank" rel="noopener noreferrer">GitHub profile ↗</a>
+          {githubUrl && <a className="chip" href={githubUrl} target="_blank" rel="noopener noreferrer">{copy.githubProfileLabel || "GitHub profile"} ↗</a>}
         </div>
       </div>
 
       <section className="block">
-        <SectionHeading index="LOOP" title="Research → production, deliberately" />
+        <SectionHeading index={copy.loopIndex || "LOOP"} title={copy.loopTitle || "Research → production, deliberately"} />
         <div className="steps">
-          {LOOP.map(([t, body], i) => (
-            <div className="step" key={t}>
+          {steps.map((step, i) => (
+            <div className="step" key={step.id || step.title}>
               <span className="n">{String(i + 1).padStart(2, "0")}</span>
-              <b>{t}</b>
-              <span>{body}</span>
+              <b>{step.title}</b>
+              <span>{step.body}</span>
             </div>
           ))}
         </div>
-        <p className="meta" style={{ marginTop: 14 }}>
-          Context for the figures on this site: 70+ production releases and 99.9% uptime describe the Systelium
-          platform engagement; 30+ backend endpoints are part of that same production record.
-        </p>
+        {copy.loopNote && <p className="meta" style={{ marginTop: 14 }}>{copy.loopNote}</p>}
       </section>
 
       <section className="block">
-        <SectionHeading index="PRODUCTION" title="Production engineering experience" />
+        <SectionHeading index={copy.productionIndex || "PRODUCTION"} title={copy.productionTitle || "Production engineering experience"} />
         <div className="rows">
           {(c.experience || []).map((e, i) => (
             <div className="row-item" key={e.id || i}>
@@ -87,7 +81,7 @@ export default async function EngineeringPage() {
       </section>
 
       <section className="block">
-        <SectionHeading index="CAPABILITIES" title="Capabilities, as practised" />
+        <SectionHeading index={copy.capabilitiesIndex || "CAPABILITIES"} title={copy.capabilitiesTitle || "Capabilities, as practised"} />
         <dl className="spec">
           {(c.capabilities || []).map((r, i) => (
             <div className="spec-row" key={i}><dt>{r[0]}</dt><dd>{r[1]}</dd></div>
@@ -97,15 +91,15 @@ export default async function EngineeringPage() {
 
       {ordered.map((cat) => (
         <section className="block" id={`cat-${cat}`} key={cat} style={{ scrollMarginTop: 84, ...(cat === ordered[ordered.length - 1] ? { borderBottom: 0 } : {}) }}>
-          <SectionHeading index={PROJECT_CATEGORY_LABELS[cat] || cat} title={`${PROJECT_CATEGORY_LABELS[cat] || cat} projects`} />
+          <SectionHeading
+            index={categoryLabel(cat)}
+            title={fillTemplate(copy.categoryTitleTemplate || "{category} projects", { category: categoryLabel(cat) })}
+          />
           <div className="card-grid">
-            {projects.filter((x) => (x.category || "independent") === cat).map((x) => <ProjectCard key={x.slug} project={x} />)}
+            {projects.filter((x) => (x.category || "independent") === cat).map((x) => <ProjectCard key={x.slug} project={x} labels={labels} />)}
           </div>
-          {cat === "production" && (
-            <p className="meta" style={{ marginTop: 14 }}>
-              Confidential client work is described by architecture and outcomes, never by internals — private
-              projects stay private.
-            </p>
+          {cat === "production" && copy.productionNote && (
+            <p className="meta" style={{ marginTop: 14 }}>{copy.productionNote}</p>
           )}
         </section>
       ))}

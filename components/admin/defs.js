@@ -15,6 +15,15 @@ export const BLANK = {
   experience: { org: "", role: "", period: "", employmentType: "", description: "", lines: [["Problem", ""], ["System", ""], ["Result", ""]], footnote: "", technologies: [], relatedProjects: [], organizationUrl: "", visibility: "public" },
   evolution: { date: "", text: "", visibility: "public" },
   researchMap: { label: "", note: "" },
+  navigationItems: { href: "/", label: "", group: "main", visibility: "public" },
+  pathwayCards: { eyebrow: "", title: "", body: "", href: "/", ctaLabel: "", theme: "default", visibility: "public" },
+  serviceTracks: { key: "", title: "", audience: "", items: [], ctaLabel: "", ctaUrl: "", visibility: "public" },
+  testimonials: { quote: "", name: "", role: "", context: "", visibility: "public" },
+  inquiryTypes: { key: "", label: "", visibility: "public" },
+  engagementSteps: { title: "", body: "", visibility: "public" },
+  researchQuestions: { question: "", body: "", visibility: "public" },
+  engineeringSteps: { title: "", body: "", visibility: "public" },
+  speakingTopics: { title: "", body: "", visibility: "public" },
 };
 
 export const FIELDS = {
@@ -28,6 +37,7 @@ export const FIELDS = {
     ["slug", "Slug (URL)", undefined, undefined, "Lowercase letters, digits and hyphens. Must be unique — it becomes the public URL."],
     ["authors", "Authors (comma separated)", "area"],
     ["abstract", "Abstract (optional)", "area"],
+    ["takeaway", "Why it matters in practice (optional — overrides the generated box on the publication page)", "area"],
     ["venue", "Venue"],
     ["publisher", "Publisher"],
     ["type", "Type"],
@@ -126,6 +136,62 @@ export const FIELDS = {
     ["visibility", "Visibility", "select", VIS],
   ],
   researchMap: [["label", "Branch"], ["note", "Short note (papers, topics)"]],
+  navigationItems: [
+    ["label", "Label"],
+    ["href", "Link (root-relative /… or https://…)", undefined, undefined, "Main = header bar · Teaching = header dropdown · Footer = footer links · Services = evidence links on /services."],
+    ["group", "Placement", "select", ["main", "teaching", "footer", "services"]],
+    ["visibility", "Visibility", "select", VIS],
+  ],
+  pathwayCards: [
+    ["eyebrow", "Eyebrow"],
+    ["title", "Title"],
+    ["body", "Body (supports {publishedCount} and {plural} on the research card)", "area"],
+    ["href", "Link"],
+    ["ctaLabel", "Call-to-action label"],
+    ["theme", "Style", "select", ["default", "accent"]],
+    ["visibility", "Visibility", "select", VIS],
+  ],
+  serviceTracks: [
+    ["title", "Title", "area"],
+    ["key", "Topic key (used as ?topic=… on the contact form)", undefined, undefined, "Lowercase slug, e.g. advisory. The contact form pre-selects the inquiry type with the same key."],
+    ["audience", "Audience line"],
+    ["items", "Includes (comma separated)", "list"],
+    ["ctaLabel", "Button label"],
+    ["ctaUrl", "Button link override (root-relative or https) — blank = contact form with this topic pre-selected"],
+    ["visibility", "Visibility", "select", VIS],
+  ],
+  testimonials: [
+    ["quote", "Quote", "area"],
+    ["name", "Name"],
+    ["role", "Role / organisation"],
+    ["context", "Context (e.g. advisory client, 2026)"],
+    ["visibility", "Visibility", "select", VIS],
+  ],
+  inquiryTypes: [
+    ["label", "Label shown in the contact form"],
+    ["key", "Key (matches a service track key to pre-select it)", undefined, undefined, "Lowercase slug, e.g. advisory."],
+    ["visibility", "Visibility", "select", VIS],
+  ],
+  engagementSteps: [
+    ["title", "Step title"],
+    ["body", "Step text", "area"],
+    ["visibility", "Visibility", "select", VIS],
+  ],
+  researchQuestions: [
+    ["question", "Research question", "area"],
+    ["body", "Answer / note", "area"],
+    ["visibility", "Visibility", "select", VIS],
+  ],
+  engineeringSteps: [
+    ["title", "Step title"],
+    ["body", "Step text", "area"],
+    ["visibility", "Visibility", "select", VIS],
+  ],
+  speakingTopics: [
+    ["title", "Topic title", "area"],
+    ["body", "Optional detail"],
+    ["visibility", "Visibility", "select", VIS],
+  ],
 };
 
 export const ARTICLE_FIELDS = [
@@ -159,4 +225,13 @@ export const TITLE = {
   experience: (e) => `${e.org} — ${e.role}`,
   evolution: (e) => `${e.date}`,
   researchMap: (m) => m.label,
+  navigationItems: (n) => `${n.group || "main"} · ${n.label} → ${n.href}`,
+  pathwayCards: (c) => c.title,
+  serviceTracks: (t) => t.title,
+  testimonials: (t) => `${t.name} — “${String(t.quote || "").slice(0, 60)}”`,
+  inquiryTypes: (t) => t.label,
+  engagementSteps: (s) => s.title,
+  researchQuestions: (q) => q.question,
+  engineeringSteps: (s) => s.title,
+  speakingTopics: (t) => t.title,
 };

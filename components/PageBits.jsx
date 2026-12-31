@@ -1,10 +1,10 @@
 import { breadcrumbJsonLd, jsonLdScript } from "../lib/seo";
 
-export function Crumbs({ items }) {
+export function Crumbs({ items, ariaLabel = "Breadcrumb" }) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript({ "@context": "https://schema.org", ...breadcrumbJsonLd(items, true) }) }} />
-      <nav className="crumbs" aria-label="Breadcrumb">
+      <nav className="crumbs" aria-label={ariaLabel}>
         {items.map((item, i) => (
           <span key={item.name}>
             {i > 0 && <span aria-hidden="true"> / </span>}
@@ -42,7 +42,7 @@ export function groupCourses(courses) {
 
 export const COURSE_STATUS = { completed: ["Completed", ""], assigned: ["Assigned", "amber"], pending: ["Charge pending", "plain"] };
 
-export function CourseList({ courses, studioCourses = [], studioCourseLinks = [] }) {
+export function CourseList({ courses, studioCourses = [], studioCourseLinks = [], courseStatusLabels, materialsLabel = "Coursework materials" }) {
   const years = groupCourses(courses);
   // A linked studio course (published or still a hidden draft) decides the
   // button: it leads to the studio course page, which itself shows a
@@ -67,7 +67,8 @@ export function CourseList({ courses, studioCourses = [], studioCourseLinks = []
             <div key={s.name}>
               <p className="sem">{s.name}</p>
               {s.items.map((x, i) => {
-                const [label, cls] = COURSE_STATUS[x.status] || COURSE_STATUS.completed;
+                const [defaultLabel, cls] = COURSE_STATUS[x.status] || COURSE_STATUS.completed;
+                const label = (courseStatusLabels && courseStatusLabels[x.status]) || defaultLabel;
                 return (
                   <article className="course" key={x.id || i}>
                     <div>
@@ -81,7 +82,7 @@ export function CourseList({ courses, studioCourses = [], studioCourseLinks = []
                       {(x.topics || []).length > 1 * 0 && (x.topics || []).map((t) => <span className="tag" key={t}>{t}</span>)}
                       {studioByLecturing.has(x.slug) ? (
                         <a className="course-link" href={`/course-studio/${studioByLecturing.get(x.slug)}`}>
-                          Coursework materials
+                          {materialsLabel}
                         </a>
                       ) : null}
                     </div>

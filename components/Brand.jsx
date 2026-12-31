@@ -27,10 +27,10 @@ const FRAME = (
   <path d="M40 10 H10 V38 H38" fill="none" strokeWidth="2.6" strokeLinecap="square" />
 );
 
-export function RahmaniMark({ variant = "framed", className = "mark", decorative = false }) {
+export function RahmaniMark({ variant = "framed", className = "mark", decorative = false, ariaLabel = "AR monogram" }) {
   const a11y = decorative
     ? { "aria-hidden": true, focusable: false }
-    : { role: "img", "aria-label": "AR monogram of AbdElKader Seif El Islem Rahmani" };
+    : { role: "img", "aria-label": ariaLabel };
 
   if (variant === "tile-dark" || variant === "tile-light") {
     const dark = variant === "tile-dark";
@@ -54,12 +54,12 @@ export function RahmaniMark({ variant = "framed", className = "mark", decorative
 }
 
 /** Primary lockup: mark + RAHMANI wordmark, full professional name beneath. */
-export function BrandLockup({ markVariant = "framed", sub = "AbdElKader Seif El Islem Rahmani" }) {
+export function BrandLockup({ markVariant = "framed", wordmark = "RAHMANI", sub = "" }) {
   return (
     <span className="brand-lockup">
       <RahmaniMark variant={markVariant} decorative className="mark" />
       <span>
-        <span className="brand-name">RAHMANI</span>
+        <span className="brand-name">{wordmark}</span>
         {sub && <span className="brand-sub">{sub}</span>}
       </span>
     </span>

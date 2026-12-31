@@ -1,5 +1,5 @@
 import { safeUrl, fmtDate } from "../lib/content";
-import { PUBLICATION_STATUS_LABELS, PROJECT_CATEGORY_LABELS, authorList, ensurePeriod } from "../lib/format";
+import { PUBLICATION_STATUS_LABELS, PROJECT_CATEGORY_LABELS, authorList, ensurePeriod, pickLabel, fillTemplate } from "../lib/format";
 import { ARTICLE_CATEGORY_LABELS } from "../lib/schema";
 
 export function SectionHeading({ index, title, moreHref, moreLabel }) {
@@ -23,8 +23,8 @@ export function Tags({ tags }) {
   );
 }
 
-export function PublicationItem({ pub }) {
-  const statusLabel = PUBLICATION_STATUS_LABELS[pub.status] || pub.status || "Published";
+export function PublicationItem({ pub, labels }) {
+  const statusLabel = pickLabel(labels?.publicationStatuses, pub.status || "published", PUBLICATION_STATUS_LABELS);
   const isPub = statusLabel === "Published";
   return (
     <article className="pub">
@@ -46,12 +46,14 @@ export function PublicationItem({ pub }) {
   );
 }
 
-export function ProjectCard({ project }) {
+export function ProjectCard({ project, labels }) {
+  const categoryLabel = pickLabel(labels?.projectCategories, project.category || "independent", PROJECT_CATEGORY_LABELS);
+  const featuredLabel = labels?.common?.featured || "Featured";
   return (
     <a className="card" href={`/engineering/${project.slug}`}>
       <span className="meta">
-        {PROJECT_CATEGORY_LABELS[project.category] || project.category}
-        {project.featured ? " · Featured" : ""}
+        {categoryLabel}
+        {project.featured ? ` · ${featuredLabel}` : ""}
       </span>
       <h3>{project.name}</h3>
       <p>{project.description}</p>
@@ -65,13 +67,15 @@ export function ProjectCard({ project }) {
   );
 }
 
-export function ArticleCard({ article }) {
+export function ArticleCard({ article, labels, readingTimeTemplate }) {
+  const categoryLabel = pickLabel(labels?.articleCategories, article.category, ARTICLE_CATEGORY_LABELS);
+  const readText = fillTemplate(readingTimeTemplate || "{minutes} min read", { minutes: article.readingTime });
   return (
     <a className="card" href={`/blog/${article.slug}`}>
       <span className="meta">
-        {ARTICLE_CATEGORY_LABELS[article.category] || article.category}
+        {categoryLabel}
         {article.publishedAt ? ` · ${fmtDate(article.publishedAt.slice(0, 4), article.publishedAt.slice(5, 7))}` : ""}
-        {article.readingTime ? <> · <span className="nowrap">{article.readingTime} min read</span></> : ""}
+        {article.readingTime ? <> · <span className="nowrap">{readText}</span></> : ""}
       </span>
       <h3>{article.title}</h3>
       <p>{ensurePeriod(article.excerpt)}</p>

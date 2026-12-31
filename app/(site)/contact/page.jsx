@@ -1,81 +1,71 @@
 import { getPublicContent, safeUrl } from "../../../lib/content";
 import { SectionHeading } from "../../../components/Cards";
 import { Crumbs } from "../../../components/PageBits";
-import { ensurePeriod } from "../../../lib/format";
+import { ensurePeriod, fillTemplate } from "../../../lib/format";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Contact",
-  description:
-    "Contact AbdElKader Seif El Islem Rahmani for AI advisory, coaching and mentoring, university lecturing and workshops, research collaboration, and engineering enquiries.",
-  alternates: { canonical: "/contact" },
-};
-
-// Inquiry types for the form below. The `topic` query parameter (used by the
-// /services track buttons) pre-selects the matching type, e.g.
-// /contact?topic=advisory.
-const INQUIRY_TYPES = [
-  ["advisory", "AI Advisory"],
-  ["coaching", "Coaching / Mentoring"],
-  ["lecturing", "Lecturing / Workshop"],
-  ["engineering", "Engineering Project"],
-  ["research", "Research Collaboration"],
-];
-
-function waHref(number, service) {
-  const digits = String(number || "").replace(/\D/g, "");
-  const text = encodeURIComponent(`Hi Seif El Islem, I'm interested in your service: ${service}. I'd like to discuss a potential project.`);
-  return `https://wa.me/${digits}?text=${text}`;
+export async function generateMetadata() {
+  const c = await getPublicContent().catch(() => null);
+  const copy = c?.site?.copy?.contact || {};
+  return {
+    title: copy.seoTitle || "Contact",
+    description: copy.seoDescription || undefined,
+    alternates: { canonical: "/contact" },
+  };
 }
 
 export default async function ContactPage({ searchParams }) {
   const { topic, sent } = await searchParams;
   const c = await getPublicContent();
   const ct = c.contact || {};
-  const selectedTopic = INQUIRY_TYPES.find(([key]) => key === topic)?.[1] || "";
-  // Optional booking slot: set NEXT_PUBLIC_BOOKING_URL (Cal.com/Calendly) in the
-  // Netlify environment to surface a "Book a call" button here. Unset = hidden.
-  const bookingUrl = process.env.NEXT_PUBLIC_BOOKING_URL || "";
+  const copy = c.site?.copy?.contact || {};
+  const common = c.site?.copy?.common || {};
+  // Inquiry types are admin-managed (Admin → Contact). The `topic` query
+  // parameter (used by the /services track buttons) pre-selects by key,
+  // e.g. /contact?topic=advisory.
+  const inquiryTypes = (c.inquiryTypes || []).filter((t) => t?.visibility !== "hidden" && t?.key && t?.label);
+  const selectedTopic = inquiryTypes.find((t) => t.key === topic)?.label || "";
+  const bookingUrl = ct.bookingUrl && safeUrl(ct.bookingUrl) !== "#" ? ct.bookingUrl : "";
+  const messageTemplate = copy.whatsAppMessageTemplate || "Hi {name}, I'm interested in your service: {service}. I'd like to discuss a potential project.";
+  const waHref = (number, service) => {
+    const digits = String(number || "").replace(/\D/g, "");
+    const text = encodeURIComponent(fillTemplate(messageTemplate, { name: c.profile?.name || "", service }));
+    return `https://wa.me/${digits}?text=${text}`;
+  };
 
   return (
     <div className="w">
       <div className="page-head">
-        <Crumbs items={[{ name: "Home", path: "/" }, { name: "Contact" }]} />
-        <p className="annotation" style={{ marginBottom: 12 }}>Contact / 07</p>
-        <h1>Contact</h1>
-        <p className="lede">
-          AI advisory, coaching and mentoring, lecturing and workshops, research collaboration, and
-          engineering engagements — pick the channel that matches the enquiry, or use the form.
-        </p>
+        <Crumbs ariaLabel={common.breadcrumbLabel} items={[{ name: common.homeLabel || "Home", path: "/" }, { name: copy.title || "Contact" }]} />
+        <p className="annotation" style={{ marginBottom: 12 }}>{copy.eyebrow || "Contact / 07"}</p>
+        <h1>{copy.title || "Contact"}</h1>
+        <p className="lede">{copy.lede || ""}</p>
       </div>
 
       <section className="block">
         <div className="cols">
           <div>
-            <h3 style={{ fontSize: "1.35rem", marginBottom: 8 }}>Academic</h3>
-            <p style={{ color: "var(--muted)" }}>Research collaboration, supervision discussions, reviewing, talks.</p>
+            <h3 style={{ fontSize: "1.35rem", marginBottom: 8 }}>{copy.academicHeading || "Academic"}</h3>
+            <p style={{ color: "var(--muted)" }}>{copy.academicBody || ""}</p>
             <p><a href={`mailto:${ct.academicEmail}`}>{ct.academicEmail}</a></p>
-            <p className="meta">University of Naama – Salhi Ahmed</p>
+            <p className="meta">{copy.academicMeta || ""}</p>
           </div>
           <div>
-            <h3 style={{ fontSize: "1.35rem", marginBottom: 8 }}>Professional</h3>
-            <p style={{ color: "var(--muted)" }}>Advisory, consulting, coaching, training and mentoring enquiries.</p>
+            <h3 style={{ fontSize: "1.35rem", marginBottom: 8 }}>{copy.professionalHeading || "Professional"}</h3>
+            <p style={{ color: "var(--muted)" }}>{copy.professionalBody || ""}</p>
             <p><a href={`mailto:${ct.professionalEmail}`}>{ct.professionalEmail}</a></p>
-            <p className="meta">Lead AI Engineer engagements</p>
+            <p className="meta">{copy.professionalMeta || ""}</p>
           </div>
         </div>
       </section>
 
       <section className="block" id="inquiry">
-        <SectionHeading index="INQUIRY" title="Send an enquiry" />
-        <p style={{ color: "var(--muted)", maxWidth: "62ch" }}>
-          The form routes by inquiry type, so advisory, coaching, lecturing and project requests reach the
-          right conversation immediately. Prefer a direct channel? Email or WhatsApp below work just as well.
-        </p>
+        <SectionHeading index={copy.inquiryIndex || "INQUIRY"} title={copy.inquiryTitle || "Send an enquiry"} />
+        <p style={{ color: "var(--muted)", maxWidth: "62ch" }}>{copy.formIntro || ""}</p>
         {sent && (
           <p className="form-note" role="status">
-            Thank you — your enquiry was sent. I usually reply within a few days.
+            {copy.successMessage || "Thank you — your enquiry was sent. I usually reply within a few days."}
           </p>
         )}
         <form
@@ -88,56 +78,50 @@ export default async function ContactPage({ searchParams }) {
         >
           <input type="hidden" name="form-name" value="contact" />
           <p hidden>
-            <label>Don’t fill this out: <input name="bot-field" tabIndex={-1} autoComplete="off" /></label>
+            <label>{copy.honeypotLabel || "Don’t fill this out:"} <input name="bot-field" tabIndex={-1} autoComplete="off" /></label>
           </p>
           <div className="form-row">
             <label>
-              Your name *
-              <input name="name" required autoComplete="name" placeholder="Full name" />
+              {copy.nameLabel || "Your name"} *
+              <input name="name" required autoComplete="name" placeholder={copy.namePlaceholder || ""} />
             </label>
             <label>
-              Email *
-              <input type="email" name="email" required autoComplete="email" placeholder="you@example.com" />
+              {copy.emailLabel || "Email"} *
+              <input type="email" name="email" required autoComplete="email" placeholder={copy.emailPlaceholder || ""} />
             </label>
           </div>
           <div className="form-row">
             <label>
-              Organisation / role
-              <input name="organisation" autoComplete="organization" placeholder="Company, university, team…" />
+              {copy.organisationLabel || "Organisation / role"}
+              <input name="organisation" autoComplete="organization" placeholder={copy.organisationPlaceholder || ""} />
             </label>
             <label>
-              Inquiry type *
+              {copy.inquiryTypeLabel || "Inquiry type"} *
               <select name="inquiryType" required defaultValue={selectedTopic}>
-                <option value="" disabled>Select the closest match</option>
-                {INQUIRY_TYPES.map(([key, label]) => (
-                  <option key={key} value={label}>{label}</option>
+                <option value="" disabled>{copy.selectPlaceholder || "Select the closest match"}</option>
+                {inquiryTypes.map((t) => (
+                  <option key={t.id || t.key} value={t.label}>{t.label}</option>
                 ))}
               </select>
             </label>
           </div>
           <label>
-            Message *
-            <textarea name="message" required rows={6} placeholder="What are you working on, what would success look like, and are there timelines?"></textarea>
+            {copy.messageLabel || "Message"} *
+            <textarea name="message" required rows={6} placeholder={copy.messagePlaceholder || ""}></textarea>
           </label>
           <div className="hero-actions" style={{ marginTop: 0 }}>
-            <button className="btn primary" type="submit">Send enquiry</button>
+            <button className="btn primary" type="submit">{copy.submitLabel || "Send enquiry"}</button>
             {bookingUrl ? (
-              <a className="btn quiet" href={bookingUrl} target="_blank" rel="noopener noreferrer">Book a call ↗</a>
+              <a className="btn quiet" href={bookingUrl} target="_blank" rel="noopener noreferrer">{ct.bookingLabel || "Book a call"} ↗</a>
             ) : null}
           </div>
-          <p className="meta">
-            Handled by Netlify Forms on this site — no third-party tracking. For anything sensitive, prefer the
-            direct email or WhatsApp channels.
-          </p>
+          <p className="meta">{copy.formFootnote || ""}</p>
         </form>
       </section>
 
       <section className="block">
-        <SectionHeading index="SERVICES" title="Start a WhatsApp conversation" />
-        <p style={{ color: "var(--muted)", maxWidth: "62ch" }}>
-          For professional enquiries, these buttons open WhatsApp with the relevant service named. They are
-          complementary activities alongside the academic and platform roles.
-        </p>
+        <SectionHeading index={copy.whatsappIndex || "SERVICES"} title={copy.whatsappTitle || "Start a WhatsApp conversation"} />
+        <p style={{ color: "var(--muted)", maxWidth: "62ch" }}>{copy.whatsappIntro || ""}</p>
         <div className="wa">
           {(ct.services || []).map((s) => (
             <a key={s[0]} className="btn" target="_blank" rel="noopener noreferrer" href={waHref(ct.whatsapp, s[1])}>
@@ -148,7 +132,7 @@ export default async function ContactPage({ searchParams }) {
       </section>
 
       <section className="block" style={{ borderBottom: 0 }}>
-        <SectionHeading index="PROFILES" title="Profiles & records" />
+        <SectionHeading index={copy.profilesIndex || "PROFILES"} title={copy.profilesTitle || "Profiles & records"} />
         <div className="rows">
           {(ct.links || []).map((l) => (
             <div className="row-item" key={l[0]}>

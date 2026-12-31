@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Field, ObjList, SlugPicker, duplicateItem } from "./fields";
+import { Field, ObjList, SlugPicker, StringList, duplicateItem } from "./fields";
 import { BLANK, ARTICLE_FIELDS, TITLE } from "./defs";
 import { renderMarkdown } from "../../lib/markdown";
 import { slugify } from "../../lib/slug";
@@ -651,6 +651,91 @@ export function StudioPanel({ items, onChange, setMsg, errors = [] }) {
           </div>
         </>
       )}
+    </div>
+  );
+}
+
+/* ---------------- Site copy & labels (v3) ----------------
+ * Every static-page string lives in content.site.copy / content.site.labels
+ * and is rendered here generically: scalar fields become inputs, string
+ * lists become list editors, nested groups recurse. Nothing about the
+ * public pages' wording is hard-coded in the page components any more. */
+
+function humanizeKey(key) {
+  return String(key || "")
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
+    .replace(/[_-]+/g, " ")
+    .trim()
+    .replace(/^./, (ch) => ch.toUpperCase());
+}
+
+function CopyFields({ prefix, values, setPath }) {
+  const entries = Object.entries(values && typeof values === "object" ? values : {});
+  const scalars = entries.filter(([, v]) => typeof v === "string" || typeof v === "number" || typeof v === "boolean");
+  const lists = entries.filter(([, v]) => Array.isArray(v));
+  const groups = entries.filter(([, v]) => v && typeof v === "object" && !Array.isArray(v));
+  const isArea = (key, v) => typeof v === "string" && (v.length > 80 || /Template|Body|Text|Intro|Lede|Note|Caption|Success|Footnote|Placeholder|Message/.test(key));
+  return (
+    <>
+      <div className="g2">
+        {scalars.map(([key, v]) => (
+          <div key={key} style={isArea(key, v) ? { gridColumn: "1 / -1" } : undefined}>
+            <Field
+              def={[key, humanizeKey(key), typeof v === "boolean" ? "checkbox" : isArea(key, v) ? "area" : "text"]}
+              value={v}
+              onChange={setPath([...prefix, key])}
+            />
+          </div>
+        ))}
+      </div>
+      {lists.map(([key, v]) => (
+        <div key={key}>
+          <p className="sub" style={{ marginTop: 10 }}>{humanizeKey(key)}</p>
+          <StringList items={Array.isArray(v) ? v : []} onChange={setPath([...prefix, key])} noun={humanizeKey(key).toLowerCase()} area />
+        </div>
+      ))}
+      {groups.map(([key, v]) => (
+        <div key={key}>
+          <p className="sub" style={{ marginTop: 14 }}>{humanizeKey(key)}</p>
+          <CopyFields prefix={[...prefix, key]} values={v} setPath={setPath} />
+        </div>
+      ))}
+    </>
+  );
+}
+
+export function SiteCopyPanel({ site, setPath }) {
+  const copy = site?.copy || {};
+  const labels = site?.labels || {};
+  return (
+    <div>
+      <p className="meta">
+        All static-page wording, templates and taxonomy labels. Template fields support placeholders such as{" "}
+        <code>{"{publishedCount}"}</code>, <code>{"{count}"}</code>, <code>{"{year}"}</code>, <code>{"{name}"}</code> and{" "}
+        <code>{"{courseCount}"}</code> — they are filled from your records at render time. Save to publish.
+      </p>
+      <details className="item">
+        <summary>Site settings</summary>
+        <div className="g2">
+          <Field def={["teachingMenuLabel", "Teaching menu label"]} value={site?.teachingMenuLabel || ""} onChange={setPath(["site", "teachingMenuLabel"])} />
+          <Field def={["githubProfileUrl", "GitHub profile URL (engineering page + homepage footnote)"]} value={site?.githubProfileUrl || ""} onChange={setPath(["site", "githubProfileUrl"])} />
+          <Field def={["engineeringCategoryOrder", "Engineering category order (comma separated)", "list"]} value={site?.engineeringCategoryOrder || []} onChange={setPath(["site", "engineeringCategoryOrder"])} />
+          <Field def={["blogCategoryOrder", "Blog category order (comma separated)", "list"]} value={site?.blogCategoryOrder || []} onChange={setPath(["site", "blogCategoryOrder"])} />
+        </div>
+      </details>
+      {Object.entries(copy).map(([section, values]) => (
+        <details className="item" key={section}>
+          <summary>{humanizeKey(section)} — page copy</summary>
+          <CopyFields prefix={["site", "copy", section]} values={values} setPath={setPath} />
+        </details>
+      ))}
+      {Object.entries(labels).map(([group, values]) => (
+        <details className="item" key={group}>
+          <summary>{humanizeKey(group)} — labels</summary>
+          <CopyFields prefix={["site", "labels", group]} values={values} setPath={setPath} />
+        </details>
+      ))}
     </div>
   );
 }

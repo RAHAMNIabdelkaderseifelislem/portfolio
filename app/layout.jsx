@@ -1,36 +1,45 @@
 import "./globals.css";
 import { SITE_URL } from "../lib/seo";
+import { getPublicContent } from "../lib/content";
 import { ServiceWorker } from "../components/ServiceWorker";
 import { PUBLIC_THEMES, PUBLIC_THEME_IDS, DEFAULT_PUBLIC_THEME, THEME_STORAGE_KEY, LEGACY_THEME_STORAGE_KEY } from "../lib/themes";
 
-export const metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: {
-    default: "AbdElKader Seif El Islem Rahmani — AI Researcher, Engineer & Advisor",
-    template: "%s — A.E.S. Rahmani",
-  },
-  description:
-    "AI researcher investigating autonomous, self-improving LLM agents, and an engineer shipping production AI systems — plus AI advisory, coaching and university lecturing. Publications, engineering case studies, lecturing, credentials and technical writing.",
-  alternates: { canonical: "/" },
-  openGraph: {
-    type: "website",
-    siteName: "A.E.S. Rahmani",
-    title: "AbdElKader Seif El Islem Rahmani — AI Researcher, Engineer & Advisor",
-    description:
-      "Researching how intelligent systems improve. Building the systems that make it possible — and advising teams and teaching the next engineers. Research on self-improving agents; engineering of production AI systems.",
-    url: "/",
-  },
-  twitter: {
-    card: "summary",
-    title: "AbdElKader Seif El Islem Rahmani — AI Researcher, Engineer & Advisor",
-    description: "Researching how intelligent systems improve. Building the systems that make it possible.",
-  },
-  manifest: "/manifest.webmanifest",
-  icons: {
-    icon: "/favicon.svg",
-    apple: "/icons/apple-touch-icon.png",
-  },
-};
+export async function generateMetadata() {
+  let c = null;
+  try { c = await getPublicContent(); } catch { c = null; }
+  const seo = c?.seo || {};
+  const p = c?.profile || {};
+  const siteName = seo.siteName || p.shortName || "";
+  const defaultTitle = seo.defaultTitle || seo.homeTitle || seo.title || "";
+  const defaultDescription = seo.defaultDescription || seo.homeDescription || seo.description || p.intro || "";
+  const ogDescription = seo.ogDescription || defaultDescription;
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: {
+      default: defaultTitle,
+      template: seo.titleTemplate || (siteName ? `%s — ${siteName}` : "%s"),
+    },
+    description: defaultDescription || undefined,
+    alternates: { canonical: "/" },
+    openGraph: {
+      type: "website",
+      siteName: siteName || undefined,
+      title: seo.ogTitle || defaultTitle,
+      description: ogDescription || undefined,
+      url: "/",
+    },
+    twitter: {
+      card: "summary",
+      title: seo.twitterTitle || seo.ogTitle || defaultTitle,
+      description: seo.twitterDescription || ogDescription || undefined,
+    },
+    manifest: "/manifest.webmanifest",
+    icons: {
+      icon: "/favicon.svg",
+      apple: "/icons/apple-touch-icon.png",
+    },
+  };
+}
 
 export const viewport = {
   width: "device-width", initialScale: 1, viewportFit: "cover",
@@ -69,7 +78,9 @@ el.setAttribute('data-scheme',scheme);
 el.setAttribute('data-theme-choice',pr?theme+':'+mode:'default');
 }catch(e){document.documentElement.setAttribute('data-theme','${DEFAULT_PUBLIC_THEME}');document.documentElement.setAttribute('data-scheme','dark');}})();`;
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  let rssTitle = "";
+  try { rssTitle = (await getPublicContent())?.seo?.rssTitle || ""; } catch { rssTitle = ""; }
   return (
     <html lang="en" data-theme="midnight-editorial" data-scheme="dark" suppressHydrationWarning>
       <head>
@@ -78,7 +89,7 @@ export default function RootLayout({ children }) {
             stylesheet blocks first paint. Preload the two hero faces. */}
         <link rel="preload" href="/fonts/newsreader-latin-500-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        <link rel="alternate" type="application/rss+xml" title="A.E.S. Rahmani — articles" href="/rss.xml" />
+        <link rel="alternate" type="application/rss+xml" title={rssTitle || undefined} href="/rss.xml" />
       </head>
       <body>{children}<ServiceWorker /></body>
     </html>

@@ -3,28 +3,35 @@ import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { BrandLockup } from "./Brand";
 import { ThemeSelector } from "./Client";
+import { fillTemplate } from "../lib/format";
 
-export const NAV = [
-  ["/", "Home"],
-  ["/research", "Research"],
-  ["/engineering", "Engineering"],
-  ["/experience", "Experience"],
-  ["/credentials", "Credentials"],
-  ["/services", "Services"],
-  ["/blog", "Blog"],
-  ["/lecturing", "Lecturing"],
-  ["/contact", "Contact"],
-];
-
-export function SiteHeader({ shortName, defaultTheme }) {
+// Header navigation is admin-managed content (Admin → Site Content →
+// Navigation & Footer): `main` items render in order, `teaching` items form
+// the dropdown. Labels/order/visibility all come from the saved document.
+export function SiteHeader({
+  shortName,
+  defaultTheme,
+  navigationItems = [],
+  teachingLabel = "Teaching",
+  profileName = "",
+  headerCopy = {},
+}) {
   const pathname = usePathname() || "/";
   const [open, setOpen] = useState(false);
   const isCurrent = (href) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
+  const visible = (navigationItems || []).filter((n) => n?.href && n?.label && n.visibility !== "hidden");
+  const mainItems = visible.filter((n) => n.group === "main");
+  const teachingItems = visible.filter((n) => n.group === "teaching");
+  const teachingCurrent = teachingItems.some((n) => isCurrent(n.href));
+  const wordmark = String(profileName || shortName || "").trim().split(/\s+/).filter(Boolean).pop()?.toUpperCase() || "RAHMANI";
+  const brandAria = fillTemplate(headerCopy.brandAriaTemplate || "", { name: profileName || shortName || "" }) || undefined;
+  const close = () => setOpen(false);
+
   return (
     <header className="site">
-      <nav className="site-nav" aria-label="Main">
-        <a className="brand" href="/" aria-label="RAHMANI — AbdElKader Seif El Islem Rahmani, home">
-          <BrandLockup />
+      <nav className="site-nav" aria-label={headerCopy.mainNavLabel || "Main"}>
+        <a className="brand" href="/" aria-label={brandAria}>
+          <BrandLockup wordmark={wordmark} sub={profileName} />
         </a>
         <button
           className="nav-toggle"
@@ -32,31 +39,38 @@ export function SiteHeader({ shortName, defaultTheme }) {
           aria-controls="site-nav-links"
           onClick={() => setOpen((v) => !v)}
         >
-          {open ? "Close" : "Menu"}
+          {open ? headerCopy.menuCloseLabel || "Close" : headerCopy.menuOpenLabel || "Menu"}
         </button>
         <div id="site-nav-links" className={`nav-links${open ? " open" : ""}`}>
-          {NAV.filter(([href]) => href !== "/contact").map(([href, label]) => (
-            <a key={href} href={href} {...(isCurrent(href) ? { "aria-current": "page" } : {})} onClick={() => setOpen(false)}>
-              {label}
+          {mainItems.filter((n) => n.href !== "/contact").map((n) => (
+            <a key={n.id || n.href} href={n.href} {...(isCurrent(n.href) ? { "aria-current": "page" } : {})} onClick={close}>
+              {n.label}
             </a>
           ))}
-          <div className="nav-dd">
-            <button
-              type="button"
-              className="nav-dd-btn"
-              aria-haspopup="true"
-              {...(pathname.startsWith("/lecturing") || pathname.startsWith("/course-studio") ? { "aria-current": "page" } : {})}
-            >
-              Teaching <span aria-hidden="true">▾</span>
-            </button>
-            <div className="nav-dd-menu">
-              <a href="/lecturing" {...(isCurrent("/lecturing") ? { "aria-current": "page" } : {})} onClick={() => setOpen(false)}>Lecturing</a>
-              <a href="/course-studio" {...(isCurrent("/course-studio") ? { "aria-current": "page" } : {})} onClick={() => setOpen(false)}>Course Studio</a>
+          {teachingItems.length > 0 && (
+            <div className="nav-dd">
+              <button
+                type="button"
+                className="nav-dd-btn"
+                aria-haspopup="true"
+                {...(teachingCurrent ? { "aria-current": "page" } : {})}
+              >
+                {teachingLabel} <span aria-hidden="true">▾</span>
+              </button>
+              <div className="nav-dd-menu">
+                {teachingItems.map((n) => (
+                  <a key={n.id || n.href} href={n.href} {...(isCurrent(n.href) ? { "aria-current": "page" } : {})} onClick={close}>
+                    {n.label}
+                  </a>
+                ))}
+              </div>
             </div>
-          </div>
-          <a href="/contact" {...(isCurrent("/contact") ? { "aria-current": "page" } : {})} onClick={() => setOpen(false)}>
-            Contact
-          </a>
+          )}
+          {mainItems.filter((n) => n.href === "/contact").map((n) => (
+            <a key={n.id || n.href} href={n.href} {...(isCurrent(n.href) ? { "aria-current": "page" } : {})} onClick={close}>
+              {n.label}
+            </a>
+          ))}
         </div>
         <ThemeSelector defaultTheme={defaultTheme} />
       </nav>

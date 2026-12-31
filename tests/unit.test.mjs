@@ -7,6 +7,7 @@ import { slugify, uniqueSlug, isValidSlug, readingTimeMinutes } from "../lib/slu
 import { migrateContent, deepMerge } from "../lib/migrate.js";
 import { validateContent, projectPublishingErrors, PUBLICATION_STATUSES } from "../lib/schema.js";
 import { renderMarkdown, safeMarkdownUrl } from "../lib/markdown.js";
+import { fillTemplate, pickLabel, visibleItems } from "../lib/format.js";
 
 const bundled = JSON.parse(readFileSync(new URL("../data/content.json", import.meta.url), "utf8"));
 
@@ -49,9 +50,9 @@ function v1Fixture() {
   };
 }
 
-test("migration v1 -> v2 adds ids, slugs, timestamps and fixes the institution name", () => {
+test("migration v1 -> v3 adds ids, slugs, timestamps and fixes the institution name", () => {
   const m = migrateContent(v1Fixture(), "2026-01-01T00:00:00.000Z");
-  assert.equal(m.schemaVersion, 2);
+  assert.equal(m.schemaVersion, 3);
   assert.equal(m.papers[0].slug, "a-paper-about-agents");
   assert.equal(m.papers[0].id, "a-paper-about-agents");
   assert.equal(m.papers[0].status, "published"); // legacy assertion preserved
@@ -77,6 +78,35 @@ test("migration is idempotent and preserves unknown legacy properties", () => {
   assert.equal(twice.papers[0].slug, once.papers[0].slug);
   assert.equal(twice.papers[0].createdAt, once.papers[0].createdAt);
   assert.deepEqual(twice.legacyCustom, { keep: true });
+});
+
+test("migration v3 preserves admin site content and maps legacy SEO overrides", () => {
+  const m = migrateContent({
+    ...v1Fixture(),
+    seo: { title: "Legacy Home Title", description: "Legacy home description." },
+    site: { teachingMenuLabel: "Teach", copy: { home: { custom: "Keep me" } }, labels: { publicationStatuses: { published: "Out" } } },
+    testimonials: [{ quote: "Great work.", name: "A. Reader" }],
+    serviceTracks: [{ key: "advisory", title: "Advisory", items: ["Review"] }],
+    navigationItems: [{ href: "/services", label: "Services", group: "main" }],
+   papers: [{ title: "P", authors: "T", takeaway: "Why it matters." }],
+  });
+  assert.equal(m.seo.homeTitle, "Legacy Home Title");
+  assert.equal(m.seo.homeDescription, "Legacy home description.");
+  assert.equal(m.site.teachingMenuLabel, "Teach");
+  assert.equal(m.site.copy.home.custom, "Keep me");
+  assert.equal(m.site.labels.publicationStatuses.published, "Out");
+  assert.equal(m.testimonials[0].id, "a-reader-1");
+  assert.equal(m.serviceTracks[0].id, "advisory-1");
+  assert.equal(m.navigationItems[0].id, "services-1");
+  assert.equal(m.papers[0].takeaway, "Why it matters.");
+  assert.deepEqual(validateContent(m).filter((e) => /seo|site|testimonial|service|navigation/i.test(e)), []);
+});
+
+test("fillTemplate, pickLabel and visibleItems drive admin-managed rendering", () => {
+  assert.equal(fillTemplate("{count} papers · {missing}", { count: 12 }), "12 papers · {missing}");
+  assert.equal(pickLabel({ published: "Out now" }, "published", { published: "Published" }), "Out now");
+  assert.equal(pickLabel({}, "published", { published: "Published" }), "Published");
+  assert.equal(visibleItems([{ id: 1 }, { id: 2, visibility: "hidden" }, null]).length, 1);
 });
 
 test("empty certificates array stays empty (deletions are respected, not resurrected)", () => {

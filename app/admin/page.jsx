@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Field, TupleList, ObjList } from "../../components/admin/fields";
 import { BLANK, FIELDS, TITLE } from "../../components/admin/defs";
-import { BlogPanel, FilesPanel, MediaPanel, BackupsPanel, StudioPanel } from "../../components/admin/panels";
+import { BlogPanel, FilesPanel, MediaPanel, BackupsPanel, StudioPanel, SiteCopyPanel } from "../../components/admin/panels";
 import { RahmaniMark } from "../../components/Brand";
 import { PUBLIC_THEME_VARIANTS, normalizeThemeChoice } from "../../lib/themes";
 import "./admin.css"; // admin-only styles (kept out of the public CSS bundle)
@@ -22,6 +22,7 @@ const NAV_GROUPS = [
     ["projects", "Engineering Projects"], ["experience", "Experience"], ["certificates", "Certifications"],
     ["blog", "Blog"], ["courses", "Lecturing"], ["studio", "Course Studio"], ["skills", "Skills"], ["timeline", "Timeline"], ["contact", "Contact"],
   ]],
+  ["Site Content", [["navigation", "Navigation & Footer"], ["services", "Services, Steps & Testimonials"], ["sitecopy", "Page Copy & Labels"]]],
   ["Configuration", [["cv", "CV & Documents"], ["media", "Media Library"], ["seo", "SEO"], ["appearance", "Appearance"]]],
   ["System", [["backups", "Backups & Revisions"], ["raw", "Advanced JSON"], ["security", "Security / Session"]]],
 ];
@@ -39,13 +40,16 @@ const SECTION_META = {
   studio: ["Course Studio", "Personal teaching portfolio: studio courses and their presentations (PDF / Slides / PowerPoint). Sync metadata from Google Drive or add files by ID; presentations start hidden and nothing is public until you set it. Preview/download rules are enforced server-side."],
   skills: ["Skills", "Capability areas with their skill lists."],
   timeline: ["Timeline", "The research map centre and the research-evolution timeline."],
-  contact: ["Contact", "Public contact addresses, profile links and complementary service buttons."],
+  contact: ["Contact", "Public contact addresses, profile links, WhatsApp buttons, inquiry types and the optional booking link."],
+  navigation: ["Navigation & Footer", "Header, Teaching dropdown, footer and /services evidence links — plus the homepage pathway cards. Reorder with ↑ ↓."],
+  services: ["Services, Steps & Testimonials", "The /services tracks, how-engagements-start steps, and proof quotes shown on the homepage and /services. Testimonials render only when at least one is visible."],
+  sitecopy: ["Page Copy & Labels", "Every static-page string, template and taxonomy label (home, research, engineering, experience, credentials, blog, publications, course studio, lecturing, services, contact, header/footer)."],
   cv: ["CV & Documents", "CV text blocks plus the uploaded portrait and résumé PDF."],
   media: ["Media Library", "Uploaded images and PDFs, validated server-side by content, never by file name."],
   seo: ["SEO", "Search and sharing behaviour is generated from these records; the fields below override the homepage title/description only."],
   appearance: ["Appearance", "The five public themes. Choose the default for first-time visitors; returning visitors keep the theme they picked themselves. This panel does not change the admin appearance."],
   backups: ["Backups & Revisions", "Named snapshots plus the automatic revision taken before every save."],
-  raw: ["Advanced JSON", "The whole site as JSON (schema v2). Apply validates on Save; Import reads a file."],
+  raw: ["Advanced JSON", "The whole site as JSON (schema v3). Apply validates on Save; Import reads a file."],
   security: ["Security / Session", "How this workspace is authenticated and what the server currently holds."],
 };
 const DRAFT = "adm-draft";
@@ -94,6 +98,7 @@ export default function Admin() {
     const data = await r.json();
     if (Array.isArray(data.capabilities)) data.skills = data.capabilities;
     if (!data.seo || typeof data.seo !== "object") data.seo = {};
+    if (!data.site || typeof data.site !== "object") data.site = { copy: {}, labels: {} };
     setC(data);
     return data;
   }, []);
@@ -172,6 +177,14 @@ export default function Admin() {
 
   const set = (k) => (v) => { setC((p) => ({ ...p, [k]: v })); setDirty(true); };
   const setIn = (k, sub) => (v) => { setC((p) => ({ ...p, [k]: { ...(p[k] || {}), [sub]: v } })); setDirty(true); };
+  // Deep setter for nested admin-managed settings (site.copy.*, site.labels.*).
+  const setDeep = (obj, path, value) => {
+    if (!path.length) return value;
+    const [head, ...rest] = path;
+    const base = obj && typeof obj === "object" && !Array.isArray(obj) ? obj : {};
+    return { ...base, [head]: setDeep(base[head], rest, value) };
+  };
+  const setPath = (path) => (v) => { setC((p) => setDeep(p || {}, path, v)); setDirty(true); };
 
   async function save(obj = c) {
     setSaving(true); setMsg(null);
@@ -323,7 +336,7 @@ export default function Admin() {
     ...coll("projects").filter((p) => p.category === "open-source" && (p.visibility ?? "public") === "public" && !String(p.nonDeployedException || "").trim() && (!p.githubUrl || !p.deploymentUrl))
       .map((p) => ({ tab: "projects", text: `Open-source project missing links: “${p.name || p.slug}”.` })),
   ];
-  const hiddenCount = ["papers", "projects", "articles", "certificates", "researchProjects", "courses", "experience"]
+  const hiddenCount = ["papers", "projects", "articles", "certificates", "researchProjects", "courses", "experience", "navigationItems", "serviceTracks", "testimonials", "inquiryTypes", "engagementSteps", "researchQuestions", "engineeringSteps", "speakingTopics", "pathwayCards"]
     .reduce((n, k) => n + coll(k).filter((x) => x.visibility === "hidden").length, 0);
   if (hiddenCount > 0) attention.push({ tab: "overview", text: `${hiddenCount} hidden record${hiddenCount === 1 ? "" : "s"} excluded from the public site.` });
   const completeness = [
@@ -521,7 +534,7 @@ export default function Admin() {
                   </div>
                   <p className="meta" style={{ marginTop: 18 }}>
                     Security: HttpOnly server session · drafts are never public · every Save snapshots a revision
-                    (Backups &amp; Revisions) · schema v{c.schemaVersion || 2}.
+                    (Backups &amp; Revisions) · schema v{c.schemaVersion || 3}.
                   </p>
                 </div>
               )}
@@ -538,6 +551,14 @@ export default function Admin() {
                   <Field def={["rf", "Research focus", "area"]} value={pr.researchFocus} onChange={setIn("profile", "researchFocus")} error={ferr("profile", "researchFocus")} />
                   <Field def={["ra", "Research areas", "area"]} value={pr.researchAreas} onChange={setIn("profile", "researchAreas")} error={ferr("profile", "researchAreas")} />
                   <Field def={["p", "About paragraphs", "strings", { noun: "paragraph", area: true }]} value={pr.aboutParagraphs} onChange={setIn("profile", "aboutParagraphs")} error={ferr("profile", "aboutParagraphs")} />
+                  <div className="g2">
+                    <Field def={["jt", "Job title (structured data + hero caption role)", undefined, undefined, "Shown in search/scholar records and the portrait caption template."]} value={pr.jobTitle} onChange={setIn("profile", "jobTitle")} error={ferr("profile", "jobTitle")} />
+                    <Field def={["ex", "Expertise (knowsAbout, comma separated)", "list"]} value={pr.expertise || []} onChange={setIn("profile", "expertise")} error={ferr("profile", "expertise")} />
+                  </div>
+                  <Field def={["ps", "Homepage Position summary", "area"]} value={pr.positionSummary} onChange={setIn("profile", "positionSummary")} error={ferr("profile", "positionSummary")} />
+                  <Field def={["as", "Homepage Also summary", "area"]} value={pr.alsoSummary} onChange={setIn("profile", "alsoSummary")} error={ferr("profile", "alsoSummary")} />
+                  <p className="sub">Affiliations (structured data)</p>
+                  <TupleList items={pr.affiliations || []} onChange={setIn("profile", "affiliations")} labels={["Organisation", "Schema type (Organization / CollegeOrUniversity)"]} noun="affiliation" />
                 </div>
               )}
 
@@ -549,13 +570,54 @@ export default function Admin() {
               )}
 
               {tab === "papers" && objList("papers", "publication")}
-              {tab === "researchProjects" && objList("researchProjects", "research project")}
-              {tab === "projects" && objList("projects", "project")}
+              {tab === "researchProjects" && (
+                <div>
+                  {objList("researchProjects", "research project")}
+                  <p className="sub" style={{ marginTop: 20 }}>Research questions (Research page)</p>
+                  {objList("researchQuestions", "research question")}
+                </div>
+              )}
+              {tab === "projects" && (
+                <div>
+                  {objList("projects", "project")}
+                  <p className="sub" style={{ marginTop: 20 }}>Engineering loop steps (Engineering page)</p>
+                  {objList("engineeringSteps", "engineering step")}
+                </div>
+              )}
               {tab === "experience" && objList("experience", "experience record")}
               {tab === "certificates" && objList("certificates", "certificate")}
               {tab === "blog" && <BlogPanel items={c.articles || []} onChange={set("articles")} errors={colIssues("articles")} setMsg={setMsg} projects={c.projects || []} papers={c.papers || []} />}
-              {tab === "courses" && objList("courses", "course")}
+              {tab === "courses" && (
+                <div>
+                  {objList("courses", "course")}
+                  <p className="sub" style={{ marginTop: 20 }}>Speaking &amp; workshop topics (Lecturing page kit)</p>
+                  {objList("speakingTopics", "speaking topic")}
+                </div>
+              )}
               {tab === "studio" && <StudioPanel items={c.studioCourses || []} onChange={set("studioCourses")} errors={colIssues("studioCourses")} setMsg={setMsg} />}
+              {tab === "navigation" && (
+                <div>
+                  <p className="sub">Navigation &amp; footer links</p>
+                  {objList("navigationItems", "navigation item")}
+                  <p className="sub" style={{ marginTop: 20 }}>Homepage pathway cards</p>
+                  {objList("pathwayCards", "pathway card")}
+                </div>
+              )}
+              {tab === "services" && (
+                <div>
+                  <p className="sub">Service tracks (/services)</p>
+                  {objList("serviceTracks", "service track")}
+                  <p className="sub" style={{ marginTop: 20 }}>How engagements start (steps)</p>
+                  {objList("engagementSteps", "engagement step")}
+                  <p className="sub" style={{ marginTop: 20 }}>Testimonials (homepage + /services — hidden while empty)</p>
+                  {objList("testimonials", "testimonial")}
+                </div>
+              )}
+              {tab === "sitecopy" && (
+                <div>
+                  <SiteCopyPanel site={c.site || {}} setPath={setPath} />
+                </div>
+              )}
 
               {tab === "skills" && (
                 <div>
@@ -582,6 +644,12 @@ export default function Admin() {
                   </div>
                   <p className="sub">Profile links</p>
                   <TupleList items={ct.links || []} onChange={setIn("contact", "links")} labels={["Name", "URL (https://…)", "Short description"]} noun="link" />
+                  <div className="g2">
+                    <Field def={["bu", "Booking URL (Cal.com / Calendly — optional)", undefined, undefined, "When set, a Book a call button appears on /contact and /services. Leave blank to hide it."]} value={ct.bookingUrl} onChange={setIn("contact", "bookingUrl")} error={ferr("contact", "bookingUrl")} />
+                    <Field def={["bl", "Booking button label"]} value={ct.bookingLabel} onChange={setIn("contact", "bookingLabel")} error={ferr("contact", "bookingLabel")} />
+                  </div>
+                  <p className="sub">Inquiry types (contact form dropdown)</p>
+                  {objList("inquiryTypes", "inquiry type")}
                   <p className="sub">WhatsApp buttons (complementary professional activities)</p>
                   <TupleList items={ct.services || []} onChange={setIn("contact", "services")} labels={["Button text", "Phrase in the message (…interested in your service: X)"]} noun="button" area={false} />
                 </div>
@@ -608,8 +676,22 @@ export default function Admin() {
                     Per-page titles, Open Graph, JSON-LD, sitemap and RSS are generated from these records; drafts and
                     hidden items are excluded everywhere. The fields below override the homepage title/description only.
                   </p>
-                  <Field def={["t", "Homepage title (optional override)"]} value={seo.title} onChange={setIn("seo", "title")} error={ferr("seo", "title")} />
-                  <Field def={["d", "Homepage meta description (optional override)", "area"]} value={seo.description} onChange={setIn("seo", "description")} error={ferr("seo", "description")} />
+                  <div className="g2">
+                    <Field def={["sn", "Site name (title suffix / publisher)"]} value={seo.siteName} onChange={setIn("seo", "siteName")} error={ferr("seo", "siteName")} />
+                    <Field def={["tt", "Title template (%s = page title)"]} value={seo.titleTemplate} onChange={setIn("seo", "titleTemplate")} error={ferr("seo", "titleTemplate")} />
+                  </div>
+                  <Field def={["dt", "Default title (all pages)"]} value={seo.defaultTitle} onChange={setIn("seo", "defaultTitle")} error={ferr("seo", "defaultTitle")} />
+                  <Field def={["dd", "Default meta description (all pages)", "area"]} value={seo.defaultDescription} onChange={setIn("seo", "defaultDescription")} error={ferr("seo", "defaultDescription")} />
+                  <Field def={["ht", "Homepage title"]} value={seo.homeTitle || seo.title} onChange={setIn("seo", "homeTitle")} error={ferr("seo", "homeTitle")} />
+                  <Field def={["hd", "Homepage meta description", "area"]} value={seo.homeDescription || seo.description} onChange={setIn("seo", "homeDescription")} error={ferr("seo", "homeDescription")} />
+                  <div className="g2">
+                    <Field def={["ogt", "Open Graph title"]} value={seo.ogTitle} onChange={setIn("seo", "ogTitle")} error={ferr("seo", "ogTitle")} />
+                    <Field def={["ogd", "Open Graph description", "area"]} value={seo.ogDescription} onChange={setIn("seo", "ogDescription")} error={ferr("seo", "ogDescription")} />
+                    <Field def={["twt", "Twitter title"]} value={seo.twitterTitle} onChange={setIn("seo", "twitterTitle")} error={ferr("seo", "twitterTitle")} />
+                    <Field def={["twd", "Twitter description", "area"]} value={seo.twitterDescription} onChange={setIn("seo", "twitterDescription")} error={ferr("seo", "twitterDescription")} />
+                    <Field def={["rsst", "RSS channel title"]} value={seo.rssTitle} onChange={setIn("seo", "rssTitle")} error={ferr("seo", "rssTitle")} />
+                    <Field def={["rssd", "RSS channel description", "area"]} value={seo.rssDescription} onChange={setIn("seo", "rssDescription")} error={ferr("seo", "rssDescription")} />
+                  </div>
                   <dl className="spec" style={{ marginTop: 20 }}>
                     <div className="spec-row"><dt>Sitemap</dt><dd>/sitemap.xml — static pages + published articles, visible publications and projects</dd></div>
                     <div className="spec-row"><dt>Robots</dt><dd>/robots.txt — /admin and /api/ disallowed; drafts noindex + 404</dd></div>
@@ -689,7 +771,7 @@ export default function Admin() {
                         : "Session state could not be confirmed right now — the workspace above stays protected server-side."}
                     </dd></div>
                     <div className="spec-row"><dt>Unsaved changes</dt><dd>{dirty ? "You have unsaved edits (a draft copy is kept in this browser, and closing the tab warns you)." : "None — everything shown is saved."}</dd></div>
-                    <div className="spec-row"><dt>Content schema</dt><dd>v{c.schemaVersion || 2} · {coll("papers").length} publications · {coll("projects").length} projects · {coll("articles").length} articles</dd></div>
+                    <div className="spec-row"><dt>Content schema</dt><dd>v{c.schemaVersion || 3} · {coll("papers").length} publications · {coll("projects").length} projects · {coll("articles").length} articles</dd></div>
                     <div className="spec-row"><dt>Storage</dt><dd>Server-side document store (Netlify Blobs in production, in-memory during local development). Every save first snapshots the previous document as a revision.</dd></div>
                     <div className="spec-row"><dt>Admin appearance</dt><dd>Your own {adminMode} workspace appearance (top-right toggle) — independent of the public visitor themes.</dd></div>
                   </dl>
