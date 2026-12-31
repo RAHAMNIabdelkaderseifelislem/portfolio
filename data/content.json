@@ -2,7 +2,7 @@
   "profile": {
     "name": "AbdElKader Seif El Islem Rahmani",
     "shortName": "A.E.S. Rahmani",
-    "kicker": "AI Researcher & Engineer",
+    "kicker": "AI Researcher, Engineer & Advisor",
     "headline": "Researching how intelligent systems improve. Building the systems that make it possible.",
     "intro": "AI researcher and engineer exploring autonomous and self-improving agents while developing practical AI systems for real-world applications.",
     "researchFocus": "Generative AI methods for autonomous agents and self-improvement behavior — PhD in Computer Science (Artificial Intelligence), University of Naama – Salhi Ahmed.",
@@ -16,7 +16,30 @@
       "My direction is to contribute to the development of intelligent systems that do more than generate outputs: systems that learn from experience, adapt to change, preserve useful knowledge, and improve in a measurable and responsible way."
     ],
     "researchRoot": "Intelligent agents",
-    "defaultTheme": "midnight-editorial"
+    "defaultTheme": "midnight-editorial",
+    "jobTitle": "AI Researcher, Engineer & Advisor",
+    "positionSummary": "PhD researcher, AI — University of Naama – Salhi Ahmed; Lead AI Engineer & AI Advisor; university lecturer (Naama & Saida)",
+    "alsoSummary": "AI governance aligned with ISO/IEC 42001 (PECB Lead Implementer); advisory, coaching, mentoring and lecturing",
+    "expertise": [
+      "Generative AI",
+      "Agentic AI",
+      "Self-improving intelligent agents",
+      "Cognitive architectures",
+      "Continual learning",
+      "Large language models",
+      "Retrieval-augmented generation",
+      "Multi-agent systems"
+    ],
+    "affiliations": [
+      [
+        "University of Naama – Salhi Ahmed",
+        "Organization"
+      ],
+      [
+        "University of Saida",
+        "CollegeOrUniversity"
+      ]
+    ]
   },
   "stats": [
     {
@@ -48,7 +71,7 @@
     {
       "title": "Architectural Patterns for Self-Improving Intelligent Agents: A Systematic Survey of Generative and Cognitive Approaches",
       "authors": "AbdElKader Seif El Islem Rahmani, Yasser Yahiaoui, Abdelghani Bouziane",
-      "venue": "SN Computer Science, vol. 7",
+      "venue": "SN Computer Science, vol. 7, article 746",
       "type": "Journal article",
       "year": "2026",
       "month": "09",
@@ -71,7 +94,8 @@
       "publisher": "",
       "pdfUrl": "",
       "relatedResearchProject": "",
-      "featured": true
+      "featured": true,
+      "takeaway": ""
     },
     {
       "title": "Retention-Augmented Voice Assistant: A Lightweight Architecture for Stateful Interaction with Comprehensive Evaluation and Privacy-Preserving Design",
@@ -99,7 +123,8 @@
       "publisher": "",
       "pdfUrl": "",
       "relatedResearchProject": "",
-      "featured": true
+      "featured": true,
+      "takeaway": ""
     },
     {
       "title": "Characterizing Stochastic Self-Improvement in Autonomous LLM Agents: Mechanism Isolation and Boundary Condition Analysis",
@@ -126,12 +151,13 @@
       "publisher": "",
       "pdfUrl": "",
       "relatedResearchProject": "",
-      "featured": false
+      "featured": false,
+      "takeaway": ""
     },
     {
       "title": "MIND-META: A Monitoring-Based Adaptive Strategy for Non-Stationary Multi-Agent Collaboration",
       "authors": "AbdElKader Seif El Islem Rahmani, Yasser Yahiaoui, Abdelghani Bouziane, Anes Abdelouahab Mahammedi, Mohammed Maati",
-      "venue": "NCIIT26, University of Saida",
+      "venue": "NCIIT'26, University of Saida",
       "type": "Conference paper",
       "year": "2026",
       "month": "09",
@@ -154,12 +180,13 @@
       "publisher": "",
       "pdfUrl": "",
       "relatedResearchProject": "",
-      "featured": false
+      "featured": false,
+      "takeaway": ""
     },
     {
       "title": "Semantic Annotation of Arabic Text: A Pipeline-Centric Review",
       "authors": "Anes Abdelouahab Mahammedi, Abdelghani Bouziane, Yasser Yahiaoui, Djelloul Bouchiha, AbdElKader Seif El Islem Rahmani, Mohammed Maati",
-      "venue": "NCIIT26, University of Saida",
+      "venue": "NCIIT'26, University of Saida",
       "type": "Conference paper (co-authored review)",
       "year": "2026",
       "month": "09",
@@ -182,12 +209,13 @@
       "publisher": "",
       "pdfUrl": "",
       "relatedResearchProject": "",
-      "featured": false
+      "featured": false,
+      "takeaway": ""
     },
     {
       "title": "Arabic Dialect Identification on Social Media: A Review of Datasets, Models, and Emerging Trends",
       "authors": "Mohammed Maati, Abdelghani Bouziane, Djelloul Bouchiha, Anes Abdelouahab Mahammedi, AbdElKader Seif El Islem Rahmani",
-      "venue": "NCIIT26, University of Saida",
+      "venue": "NCIIT'26, University of Saida",
       "type": "Conference paper (co-authored review)",
       "year": "2026",
       "month": "09",
@@ -210,7 +238,8 @@
       "publisher": "",
       "pdfUrl": "",
       "relatedResearchProject": "",
-      "featured": false
+      "featured": false,
+      "takeaway": ""
     }
   ],
   "evolution": [
@@ -233,7 +262,7 @@
       "visibility": "public"
     },
     {
-      "date": "Sep 2026 · NCIIT26",
+      "date": "Sep 2026 · NCIIT'26",
       "text": "Adaptation: monitoring-based strategy for non-stationary multi-agent collaboration, plus two co-authored Arabic NLP reviews.",
       "id": "sep-2026-nciit26-4",
       "visibility": "public"
@@ -376,7 +405,7 @@
   "experience": [
     {
       "org": "Systelium",
-      "role": "Lead AI Engineer (freelance)",
+      "role": "Lead AI Engineer",
       "period": "06/2025 – present · Remote, France",
       "lines": [
         [
@@ -400,7 +429,7 @@
     },
     {
       "org": "AgriTechly",
-      "role": "Deep Learning Engineer",
+      "role": "Backend Engineer & Data Scientist",
       "period": "07/2023 – 06/2024 · Remote",
       "lines": [
         [
@@ -454,15 +483,15 @@
     ],
     [
       "Governance",
-      "ISO/IEC 42001 Lead Implementer training, AI risk and lifecycle management"
+      "ISO/IEC 42001 Lead Implementer (PECB certified), AI risk and lifecycle management"
     ]
   ],
   "cv": {
     "file": "AbdElKader_Seif_El_Islem_Rahmani_-_AI_ML_Engineer.pdf",
-    "headline": "Senior AI Engineer | Agentic AI, LLM Systems & AI Infrastructure",
+    "headline": "Lead AI Engineer | Agentic AI, LLM Systems & AI Infrastructure",
     "experience": [
-      "Lead AI Engineer (Freelance), Systelium — 06/2025–present",
-      "Deep Learning Engineer, AgriTechly — 07/2023–06/2024",
+      "Lead AI Engineer, Systelium — 06/2025–present",
+      "Backend Engineer & Data Scientist, AgriTechly — 07/2023–06/2024",
       "Independent Freelance Developer / AI Consultant — 01/2020–present"
     ],
     "education": [
@@ -531,7 +560,9 @@
         "Research collaboration",
         "an academic research collaboration"
       ]
-    ]
+    ],
+    "bookingUrl": "",
+    "bookingLabel": "Book a call"
   },
   "researchMap": [
     {
@@ -562,7 +593,7 @@
       "description": "Production AI platform for a French client: enterprise document workflows on FastAPI, PostgreSQL, async processing and microservices, with Google Gemini integrated into production workflows. Sole technical owner from prototype to production.",
       "problem": "Enterprise workflows with heavy manual document handling.",
       "motivation": "Replace manual document handling with a dependable AI-assisted platform that survives real production use.",
-      "role": "Lead AI Engineer (freelance), sole technical owner",
+      "role": "Lead AI Engineer, sole technical owner",
       "contributions": "Architecture and implementation end-to-end: backend (FastAPI, PostgreSQL), async processing, microservices, Docker deployment, CI/CD, and production Gemini integration.",
       "architecture": "FastAPI services backed by PostgreSQL, asynchronous processing workers, containerised with Docker and shipped through CI/CD. Gemini is called inside production workflows behind the platform's own API boundary.",
       "technologies": [
@@ -593,14 +624,14 @@
     {
       "slug": "agritechly-plant-disease-detection",
       "name": "AgriTechly Plant Disease Detection",
-      "category": "production",
+      "category": "prototype",
       "status": "archived",
       "visibility": "public",
       "featured": false,
-      "description": "Deep-learning system for plant disease detection, carried through the full ML workflow: data preparation, training, evaluation, optimisation and deployment.",
+      "description": "Experimental prototype (2024 startup programme): deep-learning system for plant disease detection, carried through the full ML workflow: data preparation, training, evaluation, optimisation and deployment.",
       "problem": "Detecting plant disease reliably enough to be useful in practice, not just in a notebook.",
       "motivation": "A complete, measurable ML pipeline rather than a one-off model demo.",
-      "role": "Deep Learning Engineer",
+      "role": "Backend Engineer & Data Scientist",
       "contributions": "End-to-end ML workflow: data prep, model training, evaluation, optimisation and deployment.",
       "architecture": "Deep-learning models served after an evaluation and optimisation stage; exact serving stack not specified in the public record.",
       "technologies": [
@@ -618,7 +649,7 @@
         "computer vision",
         "ML systems"
       ],
-      "nonDeployedException": "",
+      "nonDeployedException": "2024 experimental prototype — outcomes recorded; no live deployment is linked.",
       "id": "agritechly-plant-disease-detection",
       "createdAt": "2026-12-24T09:05:53.576Z",
       "updatedAt": "2026-12-24T09:05:53.576Z"
@@ -892,7 +923,7 @@
       "slug": "adaptive-multi-agent-collaboration",
       "title": "Adaptive Multi-Agent Collaboration in Non-Stationary Settings",
       "summary": "Monitoring-based adaptation (MIND-META) for teams of agents whose environment — and each other — keep changing.",
-      "description": "When the environment is non-stationary, fixed collaboration strategies decay. MIND-META monitors collaboration health and adapts strategy accordingly. Two co-authored Arabic NLP reviews (NCIIT26) run in parallel as part of the local research community's agenda.",
+      "description": "When the environment is non-stationary, fixed collaboration strategies decay. MIND-META monitors collaboration health and adapts strategy accordingly. Two co-authored Arabic NLP reviews (NCIIT'26) run in parallel as part of the local research community's agenda.",
       "status": "active",
       "featured": false,
       "visibility": "public",
@@ -974,7 +1005,7 @@
       "references": [
         "Architectural Patterns for Self-Improving Intelligent Agents — SN Computer Science. DOI: 10.1007/s42979-026-05333-6",
         "Retention-Augmented Voice Assistant — SPECOM 2025, Springer Nature Switzerland. DOI: 10.1007/978-3-032-07956-5_11",
-        "MIND-META — NCIIT26, University of Saida."
+        "MIND-META — NCIIT'26, University of Saida."
       ],
       "content": "Three threads, one programme: can an intelligent system become *measurably* better through experience, without silently losing what it knew?\n\n## Memory is a cost, not a feature\n\nRetention-augmented design starts from the uncomfortable observation that remembering everything is neither possible nor desirable. The SPECOM 2025 voice-assistant architecture treats retention as an explicit, evaluated component — including what the design refuses to store, on privacy grounds.\n\n## Self-improvement has boundary conditions\n\nIsolating the stochastic mechanisms behind self-improvement in LLM agents (NCMAI'26) is a way of asking where the improvement story stops being true: which gains survive a change of context, and which were noise wearing a lab coat? The systematic survey in SN Computer Science maps the architectural patterns the field has proposed, so the boundary questions can be asked against the whole landscape rather than one system.\n\n## Adaptation needs monitoring\n\nIn multi-agent collaboration under non-stationarity, MIND-META's premise is that strategy should follow monitored health, not habit. Adaptation without monitoring is just drift with better marketing.\n\nThe through-line is evaluation: retention, improvement and adaptation are claims only when something measured them. That is the thread from [the publications](/publications) to the [research programme](/research) behind them.",
       "id": "notes-on-self-improving-agents",
@@ -1009,7 +1040,7 @@
       "readingTime": 1
     }
   ],
-  "schemaVersion": 2,
+  "schemaVersion": 4,
   "skills": [
     [
       "Agents / AI",
@@ -1029,7 +1060,7 @@
     ],
     [
       "Governance",
-      "ISO/IEC 42001 Lead Implementer training, AI risk and lifecycle management"
+      "ISO/IEC 42001 Lead Implementer (PECB certified), AI risk and lifecycle management"
     ]
   ],
   "certificates": [
@@ -1038,9 +1069,9 @@
       "slug": "iso-iec-42001-lead-implementer-certificate-pecb",
       "title": "ISO/IEC 42001 Lead Implementer Certificate, PECB",
       "issuer": "PECB",
-      "issueDate": "",
+      "issueDate": "2026-08-26",
       "expirationDate": "",
-      "credentialId": "",
+      "credentialId": "9924748-2026-08",
       "verificationUrl": "",
       "image": "",
       "pdf": "",
@@ -1088,5 +1119,1064 @@
       "updatedAt": "2026-12-24T09:05:53.722Z"
     }
   ],
-  "studioCourses": []
+  "studioCourses": [],
+  "seo": {
+    "title": "AbdElKader Seif El Islem Rahmani — AI Researcher, Engineer & Advisor",
+    "description": "AI researcher investigating autonomous, self-improving LLM agents, and an engineer shipping production AI systems — plus AI advisory, coaching and university lecturing. Publications, engineering case studies, lecturing, credentials and technical writing.",
+    "siteName": "A.E.S. Rahmani",
+    "titleTemplate": "%s — A.E.S. Rahmani",
+    "defaultTitle": "AbdElKader Seif El Islem Rahmani — AI Researcher, Engineer & Advisor",
+    "defaultDescription": "AI researcher investigating autonomous, self-improving LLM agents, and an engineer shipping production AI systems — plus AI advisory, coaching and university lecturing. Publications, engineering case studies, lecturing, credentials and technical writing.",
+    "homeTitle": "AbdElKader Seif El Islem Rahmani — AI Researcher, Engineer & Advisor",
+    "homeDescription": "AI researcher investigating autonomous, self-improving LLM agents, and an engineer shipping production AI systems — plus AI advisory, coaching and university lecturing. Publications, engineering case studies, lecturing, credentials and technical writing.",
+    "ogTitle": "AbdElKader Seif El Islem Rahmani — AI Researcher, Engineer & Advisor",
+    "ogDescription": "Researching how intelligent systems improve. Building the systems that make it possible — and advising teams and teaching the next engineers. Research on self-improving agents; engineering of production AI systems.",
+    "twitterTitle": "AbdElKader Seif El Islem Rahmani — AI Researcher, Engineer & Advisor",
+    "twitterDescription": "Researching how intelligent systems improve. Building the systems that make it possible.",
+    "rssTitle": "A.E.S. Rahmani — articles",
+    "rssDescription": "Technical writing on agentic AI, LLM systems and production engineering."
+  },
+  "navigationItems": [
+    {
+      "id": "nav-1",
+      "href": "/",
+      "label": "Home",
+      "group": "main",
+      "visibility": "public"
+    },
+    {
+      "id": "nav-2",
+      "href": "/research",
+      "label": "Research",
+      "group": "main",
+      "visibility": "public"
+    },
+    {
+      "id": "nav-3",
+      "href": "/engineering",
+      "label": "Engineering",
+      "group": "main",
+      "visibility": "public"
+    },
+    {
+      "id": "nav-4",
+      "href": "/experience",
+      "label": "Experience",
+      "group": "main",
+      "visibility": "public"
+    },
+    {
+      "id": "nav-5",
+      "href": "/credentials",
+      "label": "Credentials",
+      "group": "main",
+      "visibility": "public"
+    },
+    {
+      "id": "nav-6",
+      "href": "/services",
+      "label": "Services",
+      "group": "main",
+      "visibility": "public"
+    },
+    {
+      "id": "nav-7",
+      "href": "/blog",
+      "label": "Blog",
+      "group": "main",
+      "visibility": "public"
+    },
+    {
+      "id": "nav-8",
+      "href": "/lecturing",
+      "label": "Lecturing",
+      "group": "main",
+      "visibility": "public"
+    },
+    {
+      "id": "nav-9",
+      "href": "/contact",
+      "label": "Contact",
+      "group": "main",
+      "visibility": "public"
+    },
+    {
+      "id": "nav-10",
+      "href": "/lecturing",
+      "label": "Lecturing",
+      "group": "teaching",
+      "visibility": "public"
+    },
+    {
+      "id": "nav-11",
+      "href": "/course-studio",
+      "label": "Course Studio",
+      "group": "teaching",
+      "visibility": "public"
+    },
+    {
+      "id": "nav-12",
+      "href": "/publications",
+      "label": "Publications",
+      "group": "footer",
+      "visibility": "public"
+    },
+    {
+      "id": "nav-13",
+      "href": "/services",
+      "label": "Services",
+      "group": "footer",
+      "visibility": "public"
+    },
+    {
+      "id": "nav-14",
+      "href": "/lecturing",
+      "label": "Lecturing",
+      "group": "footer",
+      "visibility": "public"
+    },
+    {
+      "id": "nav-15",
+      "href": "/course-studio",
+      "label": "Course Studio",
+      "group": "footer",
+      "visibility": "public"
+    },
+    {
+      "id": "nav-16",
+      "href": "/rss.xml",
+      "label": "RSS",
+      "group": "footer",
+      "visibility": "public"
+    },
+    {
+      "id": "nav-17",
+      "href": "/research",
+      "label": "Research programme",
+      "group": "services",
+      "visibility": "public"
+    },
+    {
+      "id": "nav-18",
+      "href": "/engineering",
+      "label": "Engineering case studies",
+      "group": "services",
+      "visibility": "public"
+    },
+    {
+      "id": "nav-19",
+      "href": "/credentials",
+      "label": "Credentials (incl. ISO/IEC 42001)",
+      "group": "services",
+      "visibility": "public"
+    },
+    {
+      "id": "nav-20",
+      "href": "/course-studio",
+      "label": "Course Studio (teaching portfolio)",
+      "group": "services",
+      "visibility": "public"
+    }
+  ],
+  "pathwayCards": [
+    {
+      "id": "pathway-research",
+      "eyebrow": "Research / 01",
+      "title": "Understanding how intelligent systems improve",
+      "body": "PhD research on generative methods for autonomous, self-improving agents — retention, adaptation, catastrophic forgetting, and evaluation. {publishedCount} publication{plural}, one coherent programme.",
+      "href": "/research",
+      "ctaLabel": "Enter the research",
+      "theme": "default",
+      "visibility": "public"
+    },
+    {
+      "id": "pathway-engineering",
+      "eyebrow": "Engineering / 02",
+      "title": "Building systems that survive production",
+      "body": "LLM applications, agentic architectures, RAG and FastAPI backends — 70+ production releases and 99.9% platform uptime in the Systelium engagement.",
+      "href": "/engineering",
+      "ctaLabel": "Enter the engineering",
+      "theme": "accent",
+      "visibility": "public"
+    }
+  ],
+  "serviceTracks": [
+    {
+      "id": "service-advisory",
+      "key": "advisory",
+      "title": "AI & Agent Architecture Advisory",
+      "audience": "For founders, CTOs and engineering organisations",
+      "items": [
+        "Architecture reviews for LLM and agentic systems — boundaries, failure modes, cost drivers",
+        "RAG and agent audits: evaluation quality, retrieval design, observability gaps",
+        "Production-readiness reviews: deployment, regression testing, monitoring",
+        "ISO/IEC 42001 readiness assessments: scope, risk treatment, Statement of Applicability"
+      ],
+      "ctaLabel": "Discuss an advisory engagement",
+      "ctaUrl": "",
+      "visibility": "public"
+    },
+    {
+      "id": "service-coaching",
+      "key": "coaching",
+      "title": "1:1 Coaching & Mentoring",
+      "audience": "For engineers moving into production AI, and researchers sharpening method",
+      "items": [
+        "Transitioning to production LLM/agent engineering — skills, system design, portfolios",
+        "PhD and paper methodology reviews: questions, protocols, evaluation design",
+        "Research supervision guidance and mentoring for early-career researchers",
+        "Honest evaluation practice: justifiable metrics before dashboards"
+      ],
+      "ctaLabel": "Apply for coaching",
+      "ctaUrl": "",
+      "visibility": "public"
+    },
+    {
+      "id": "service-development",
+      "key": "development",
+      "title": "Custom AI Development",
+      "audience": "Teams that need a production system built, not just reviewed",
+      "items": [
+        "LLM and RAG applications: retrieval pipelines, evaluation harnesses, guarded generation",
+        "AI agent systems built from the ground up — FastAPI backends, tools, memory and tracing",
+        "Production hardening: deployment, CI/CD, observability and cost control",
+        "Documentation and handover so your team can operate and extend it independently"
+      ],
+      "ctaLabel": "Discuss a build",
+      "ctaUrl": "",
+      "visibility": "public"
+    },
+    {
+      "id": "service-iso-implementation",
+      "key": "iso-implementation",
+      "title": "ISO/IEC 42001 Implementation",
+      "audience": "Organisations that need an AI management system that survives audit",
+      "items": [
+        "AI management system (AIMS) design aligned to ISO/IEC 42001:2023 clauses and Annex A",
+        "Policy, scope and Statement of Applicability built with your team",
+        "Control implementation with evidence trails your auditors will accept",
+        "Internal audit readiness and certification-stage support (PECB Lead Implementer)"
+      ],
+      "ctaLabel": "Plan your implementation",
+      "ctaUrl": "",
+      "visibility": "public"
+    },
+    {
+      "id": "service-iso-risk-assessment",
+      "key": "iso-risk-assessment",
+      "title": "AI Risk Assessment",
+      "audience": "Teams putting AI systems into production under regulatory pressure",
+      "items": [
+        "AI system inventory and risk register: what is deployed, where, and why",
+        "Impact and likelihood assessment per system, with EU AI Act mapping where relevant",
+        "Risk treatment plans tied to ISO/IEC 42001 Annex A controls",
+        "Residual-risk sign-off pack for management review"
+      ],
+      "ctaLabel": "Assess your AI risks",
+      "ctaUrl": "",
+      "visibility": "public"
+    },
+    {
+      "id": "service-iso-gap-analysis",
+      "key": "iso-gap-analysis",
+      "title": "ISO/IEC 42001 Gap Analysis",
+      "audience": "Organisations preparing for certification or an enterprise audit",
+      "items": [
+        "Current-state assessment against every ISO/IEC 42001 clause and Annex A control",
+        "Gap report with severity ratings and a prioritised remediation roadmap",
+        "Quick wins first: evidence, roles and processes you can fix in weeks",
+        "Follow-up review once remediation closes the gaps"
+      ],
+      "ctaLabel": "Get a gap analysis",
+      "ctaUrl": "",
+      "visibility": "public"
+    },
+    {
+      "id": "service-lecturing",
+      "key": "lecturing",
+      "title": "University Lecturing & Corporate Workshops",
+      "audience": "Universities, training organisations and engineering teams",
+      "items": [
+        "Module teaching (Course, TD, TP) at undergraduate and postgraduate level",
+        "Guest lectures and keynotes on self-improving agents and production AI",
+        "Half-day and full-day hands-on workshops: RAG/agent architecture, evaluation & governance",
+        "Languages: Arabic · English · French"
+      ],
+      "ctaLabel": "Request a lecture or workshop",
+      "ctaUrl": "",
+      "visibility": "public"
+    }
+  ],
+  "testimonials": [],
+  "inquiryTypes": [
+    {
+      "id": "inquiry-advisory",
+      "key": "advisory",
+      "label": "AI Advisory",
+      "visibility": "public"
+    },
+    {
+      "id": "inquiry-coaching",
+      "key": "coaching",
+      "label": "Coaching / Mentoring",
+      "visibility": "public"
+    },
+    {
+      "id": "inquiry-lecturing",
+      "key": "lecturing",
+      "label": "Lecturing / Workshop",
+      "visibility": "public"
+    },
+    {
+      "id": "inquiry-engineering",
+      "key": "engineering",
+      "label": "Engineering Project",
+      "visibility": "public"
+    },
+    {
+      "id": "inquiry-research",
+      "key": "research",
+      "label": "Research Collaboration",
+      "visibility": "public"
+    },
+    {
+      "id": "inquiry-development",
+      "key": "development",
+      "label": "Development / Build",
+      "visibility": "public"
+    },
+    {
+      "id": "inquiry-iso-implementation",
+      "key": "iso-implementation",
+      "label": "ISO 42001 Implementation",
+      "visibility": "public"
+    },
+    {
+      "id": "inquiry-iso-risk-assessment",
+      "key": "iso-risk-assessment",
+      "label": "ISO 42001 Risk Assessment",
+      "visibility": "public"
+    },
+    {
+      "id": "inquiry-iso-gap-analysis",
+      "key": "iso-gap-analysis",
+      "label": "ISO 42001 Gap Analysis",
+      "visibility": "public"
+    }
+  ],
+  "engagementSteps": [
+    {
+      "id": "engagement-1",
+      "title": "Send an enquiry",
+      "body": "Use the form (track pre-selected), WhatsApp, or email — a few lines on objective and timeline is enough.",
+      "visibility": "public"
+    },
+    {
+      "id": "engagement-2",
+      "title": "Short discovery call",
+      "body": "We clarify scope, constraints and what success looks like. No obligation either way.",
+      "visibility": "public"
+    },
+    {
+      "id": "engagement-3",
+      "title": "Scoped proposal",
+      "body": "Deliverables, format and timeline in writing, with justified metrics for how outcomes will be judged.",
+      "visibility": "public"
+    },
+    {
+      "id": "engagement-4",
+      "title": "Delivery, documented",
+      "body": "Work delivered with records you can keep: reviews, reports, teaching materials, next steps.",
+      "visibility": "public"
+    }
+  ],
+  "researchQuestions": [
+    {
+      "id": "rq-1",
+      "question": "What changes when an agent improves?",
+      "body": "Self-improvement is often asserted and rarely isolated. The programme decomposes it into mechanisms — stochastic variation, selection, retention — and asks which component actually changed.",
+      "visibility": "public"
+    },
+    {
+      "id": "rq-2",
+      "question": "What is retained, and what is forgotten?",
+      "body": "Continual learning fails quietly: new behaviour overwrites old competence. Retention is treated as an explicit architectural component with measurable costs, not as a default.",
+      "visibility": "public"
+    },
+    {
+      "id": "rq-3",
+      "question": "How should agents adapt when the world will not sit still?",
+      "body": "In non-stationary, multi-agent settings, fixed strategies decay. Monitoring-based adaptation (MIND-META) makes strategy follow observed collaboration health.",
+      "visibility": "public"
+    },
+    {
+      "id": "rq-4",
+      "question": "How would we know any of this is true?",
+      "body": "Evaluation is part of the architecture: boundary-condition analysis, whole-system protocols, and privacy as a design constraint rather than an afterthought.",
+      "visibility": "public"
+    }
+  ],
+  "engineeringSteps": [
+    {
+      "id": "eng-loop-1",
+      "title": "Research",
+      "body": "The question worth answering, stated precisely enough to be wrong.",
+      "visibility": "public"
+    },
+    {
+      "id": "eng-loop-2",
+      "title": "Architecture",
+      "body": "Components, boundaries and failure modes before code.",
+      "visibility": "public"
+    },
+    {
+      "id": "eng-loop-3",
+      "title": "Implementation",
+      "body": "Typed, tested, reviewable — FastAPI, PostgreSQL, Docker.",
+      "visibility": "public"
+    },
+    {
+      "id": "eng-loop-4",
+      "title": "Experiment",
+      "body": "Measured against a baseline, not against hope.",
+      "visibility": "public"
+    },
+    {
+      "id": "eng-loop-5",
+      "title": "Deployment",
+      "body": "CI/CD, observability, rollback that is boring on purpose.",
+      "visibility": "public"
+    },
+    {
+      "id": "eng-loop-6",
+      "title": "Improvement",
+      "body": "Production evidence feeds the next research question.",
+      "visibility": "public"
+    }
+  ],
+  "speakingTopics": [
+    {
+      "id": "topic-1",
+      "title": "Building production LLM systems: from prototype to dependable service",
+      "body": "",
+      "visibility": "public"
+    },
+    {
+      "id": "topic-2",
+      "title": "Multi-agent systems: when complexity pays — and when one agent is enough",
+      "body": "",
+      "visibility": "public"
+    },
+    {
+      "id": "topic-3",
+      "title": "Evaluating AI honestly: justifiable metrics and ISO/IEC 42001 governance",
+      "body": "",
+      "visibility": "public"
+    },
+    {
+      "id": "topic-4",
+      "title": "Memory, adaptation and self-improving agents: what the research actually shows",
+      "body": "",
+      "visibility": "public"
+    },
+    {
+      "id": "topic-5",
+      "title": "Hands-on workshop: designing RAG and agent architectures in practice",
+      "body": "",
+      "visibility": "public"
+    }
+  ],
+  "site": {
+    "teachingMenuLabel": "Teaching",
+    "githubProfileUrl": "https://github.com/RAHAMNIabdelkaderseifelislem/",
+    "engineeringCategoryOrder": [
+      "production",
+      "prototype",
+      "open-source",
+      "research-implementation",
+      "independent",
+      "private"
+    ],
+    "blogCategoryOrder": [
+      "engineering-stories",
+      "research-notes",
+      "technical-case-studies",
+      "lessons-advice",
+      "tutorials"
+    ],
+    "labels": {
+      "publicationStatuses": {
+        "published": "Published",
+        "accepted": "Accepted",
+        "in-press": "In press",
+        "preprint": "Preprint",
+        "submitted": "Submitted",
+        "in-progress": "In progress"
+      },
+      "projectCategories": {
+        "open-source": "Open source",
+        "production": "Production system",
+        "prototype": "Prototype",
+        "independent": "Personal / independent",
+        "research-implementation": "Research implementation",
+        "private": "Private project"
+      },
+      "projectStatuses": {
+        "in-production": "In production",
+        "active": "Active",
+        "in-development": "In development",
+        "archived": "Archived",
+        "documented": "Documented in publication",
+        "private": "Private"
+      },
+      "articleCategories": {
+        "engineering-stories": "Engineering Stories",
+        "research-notes": "Research Notes",
+        "technical-case-studies": "Technical Case Studies",
+        "lessons-advice": "Lessons & Advice",
+        "tutorials": "Tutorials"
+      },
+      "certificateCategories": {
+        "governance": "Governance",
+        "engineering": "Engineering",
+        "research": "Research",
+        "lecturing": "Lecturing",
+        "other": "Other"
+      },
+      "courseStatuses": {
+        "completed": "Completed",
+        "assigned": "Assigned",
+        "pending": "Charge pending"
+      },
+      "researchProjectStatuses": {
+        "active": "active",
+        "completed": "completed",
+        "described-in-publication": "described in publication",
+        "planned": "planned"
+      },
+      "presentationKinds": {
+        "pdf": "PDF",
+        "slides": "Google Slides",
+        "pptx": "PowerPoint",
+        "other": "File"
+      },
+      "common": {
+        "featured": "Featured",
+        "viewAll": "View all"
+      }
+    },
+    "copy": {
+      "common": {
+        "homeLabel": "Home",
+        "breadcrumbLabel": "Breadcrumb",
+        "readingTimeTemplate": "{minutes} min read",
+        "featuredLabel": "Featured",
+        "viewAllLabel": "View all"
+      },
+      "header": {
+        "skipLink": "Skip to main content",
+        "brandAriaTemplate": "RAHMANI — {name}, home",
+        "menuOpenLabel": "Menu",
+        "menuCloseLabel": "Close",
+        "mainNavLabel": "Main"
+      },
+      "footer": {
+        "ariaLabel": "Footer",
+        "tagline": "AI Researcher, Engineer & Advisor · University of Naama – Salhi Ahmed",
+        "copyrightTemplate": "© {year} {name}. This site is the canonical portfolio; Google Scholar, ResearchGate, LinkedIn and GitHub hold the deeper records."
+      },
+      "home": {
+        "captionTemplate": "{name} — {role}",
+        "statsAriaLabel": "Selected figures",
+        "pathwaysEyebrow": "Two disciplines, one practice",
+        "pathwaysHeading": "Research and engineering pathways",
+        "identityIndex": "01 — IDENTITY",
+        "identityTitle": "Researcher, engineer, lecturer",
+        "identityResearchLinkLabel": "The research programme",
+        "identityExperienceLinkLabel": "Experience in full",
+        "positionLabel": "Position",
+        "researchLabel": "Research",
+        "alsoLabel": "Also",
+        "researchIndex": "02 — RESEARCH",
+        "researchTitle": "Selected research contributions",
+        "researchMoreLabel": "Research programme",
+        "researchProjectLabel": "Research project",
+        "publicationsIndex": "03 — PUBLICATIONS",
+        "publicationsTitle": "Featured publications",
+        "publicationsMoreLabel": "All publications",
+        "publicationsFootnoteTemplate": "{count} publications recorded · Google Scholar and ResearchGate carry citations and full texts where public.",
+        "engineeringIndex": "04 — ENGINEERING",
+        "engineeringTitle": "Featured engineering work",
+        "engineeringMoreLabel": "All engineering",
+        "personalProjectsHeading": "Open source & personal projects",
+        "openSourceLabel": "Open source",
+        "personalProjectLabel": "Personal project",
+        "githubLinkLabel": "GitHub",
+        "liveLinkLabel": "Live",
+        "fullListPrefix": "Full list with case studies on the",
+        "fullListLinkLabel": "engineering page",
+        "githubAllLinkLabel": "All repositories on GitHub",
+        "experienceIndex": "05 — EXPERIENCE",
+        "experienceTitle": "Professional experience",
+        "experienceMoreLabel": "Full experience",
+        "credentialsIndex": "06 — CREDENTIALS",
+        "credentialsTitle": "Selected credentials",
+        "credentialsMoreLabel": "All credentials",
+        "educationHeading": "Education",
+        "cvDownloadLabel": "Download CV (PDF)",
+        "writingIndex": "07 — WRITING",
+        "writingTitle": "Latest technical writing",
+        "writingMoreLabel": "Blog",
+        "lecturingIndex": "08 — LECTURING",
+        "lecturingTitle": "Lecturing & mentoring",
+        "lecturingMoreLabel": "Lecturing record",
+        "lecturingNote": "Lecturing at the University of Naama – Salhi Ahmed and the University of Saida, across computer science, economics and biology departments — plus technical mentoring and training beyond scheduled modules.",
+        "testimonialsIndex": "09 — TESTIMONIALS",
+        "testimonialsTitle": "Kind words, on the record",
+        "contactIndexWithTestimonials": "10 — CONTACT",
+        "contactIndex": "09 — CONTACT",
+        "contactHeading": "Research collaboration, engineering, or a conversation about intelligent systems",
+        "contactAcademicLabel": "Academic enquiries:",
+        "contactProfessionalLabel": "Professional:",
+        "contactCtaLabel": "Get in touch",
+        "contactCvLabel": "Download CV",
+        "contactMetaTemplate": "Last updated {year} · {publications} publications · {courses} lecturing assignments · {roles} professional roles",
+        "heroResearchLabel": "Explore research",
+        "heroEngineeringLabel": "Explore engineering",
+        "heroServicesLabel": "Work with me",
+        "heroContactLabel": "Contact"
+      },
+      "research": {
+        "seoTitle": "Research",
+        "seoDescription": "PhD research on generative AI methods for autonomous, self-improving agents: retention, adaptation, catastrophic forgetting and evaluation — publications, themes and collaborations.",
+        "eyebrow": "Research / 01",
+        "title": "Understanding how intelligent systems improve",
+        "overviewIndex": "OVERVIEW",
+        "overviewTitle": "A coherent programme, not a list of topics",
+        "focusLabel": "Focus.",
+        "areasLabel": "Areas.",
+        "interlockText": "The interests interlock: generative AI supplies the candidate behaviours; cognitive architectures and memory decide what persists; continual learning is where persistence is tested (and where catastrophic forgetting wins if nobody is watching); meta-reflection monitors the whole arrangement; and reliability and evaluation are how any of it earns belief. Autonomous and semi-autonomous systems are the setting in which these questions stop being academic.",
+        "doctoralHomeLabel": "Doctoral home",
+        "doctoralHomeText": "University of Naama – Salhi Ahmed — PhD, Computer Science (Artificial Intelligence)",
+        "recordLabel": "Record",
+        "recordTemplate": "{count} publications: journal article, book chapter and conference papers (2025–2026)",
+        "externalRecordLabel": "External record",
+        "diagramCaption": "Fig. 01 — The loop this research programme investigates: perceive, reason, remember, adapt, evaluate, repeat. A conceptual diagram of the research questions, not a deployed architecture.",
+        "questionsIndex": "QUESTIONS",
+        "questionsTitle": "Research questions",
+        "themesIndex": "THEMES",
+        "themesTitle": "Research themes & projects",
+        "relatedPublicationsLabel": "Related publications:",
+        "researchMapHeading": "Research map",
+        "researchMapCentreNote": "The centre every thread below feeds into — or fails against.",
+        "publicationsIndex": "PUBLICATIONS",
+        "publicationsTitle": "Publications",
+        "publicationsMoreLabel": "Publication records",
+        "trajectoryIndex": "TRAJECTORY",
+        "trajectoryTitle": "Research evolution",
+        "collaborationIndex": "COLLABORATION",
+        "collaborationTitle": "Collaborators & community",
+        "collaboratorsIntro": "Co-authors across the publication record — the local research community at the University of Naama – Salhi Ahmed, the University of Saida, and national conferences (NCMAI’26, NCIIT’26) where much of this work was first presented and challenged.",
+        "collaboratorCountTemplate": "{count} co-authored publication{plural}",
+        "openToHeading": "Open to",
+        "openToItems": [
+          "Research collaboration on adaptive and self-improving agents",
+          "Reviewing and programme committees in AI and intelligent systems",
+          "Supervision discussions and academic exchanges"
+        ],
+        "academicContactLabel": "Academic contact:",
+        "engineeringNotePrefix": "Experimental and implementation work is documented under",
+        "engineeringLinkLabel": "Engineering",
+        "engineeringNoteSuffix": ", in its research-implementation category."
+      },
+      "engineering": {
+        "seoTitle": "Engineering",
+        "seoDescription": "Production AI engineering: LLM applications, agentic systems, RAG, FastAPI backends on PostgreSQL, Docker and CI/CD — case studies, open-source and research implementations.",
+        "eyebrow": "Engineering / 02",
+        "title": "Building systems that survive production",
+        "lede": "Research asks what agents can become; engineering finds out what survives contact with production. This page is the evidence: production platforms, personal and open-source projects, and research implementations — with architecture and results stated plainly and code linked where it is public.",
+        "categoriesAriaLabel": "Project categories",
+        "githubProfileLabel": "GitHub profile",
+        "loopIndex": "LOOP",
+        "loopTitle": "Research → production, deliberately",
+        "loopNote": "Context for the figures on this site: 70+ production releases and 99.9% uptime describe the Systelium platform engagement; 30+ backend endpoints are part of that same production record.",
+        "productionIndex": "PRODUCTION",
+        "productionTitle": "Production engineering experience",
+        "productionNote": "Confidential client work is described by architecture and outcomes, never by internals — private projects stay private.",
+        "capabilitiesIndex": "CAPABILITIES",
+        "capabilitiesTitle": "Capabilities, as practised",
+        "categoryTitleTemplate": "{category} projects"
+      },
+      "experience": {
+        "seoTitle": "Experience",
+        "seoDescription": "Professional experience: Lead AI Engineer (Systelium), Backend Engineer & Data Scientist (AgriTechly) and independent AI consulting — problems, systems and measured results.",
+        "eyebrow": "Experience / 03",
+        "title": "Experience",
+        "lede": "Employment, freelance platform ownership and independent consulting — kept distinct, with the metrics attached to the engagements that produced them.",
+        "organisationLinkLabel": "Organisation",
+        "relatedProjectsLabel": "Related projects:",
+        "capabilitiesIndex": "CAPABILITIES",
+        "capabilitiesTitle": "Capabilities, as practised",
+        "alongsideIndex": "ALONGSIDE",
+        "alongsideTitle": "Alongside the engineering",
+        "researchHeading": "Research",
+        "researchBodyPrefix": "PhD researcher in Artificial Intelligence at the University of Naama – Salhi Ahmed, working on generative methods for autonomous, self-improving agents.",
+        "researchLinkLabel": "Research programme",
+        "lecturingHeading": "Lecturing",
+        "lecturingBodyTemplate": "University lecturer at Naama and Saida — {courseCount} assignments recorded for 2025–2027, plus technical mentoring and training.",
+        "lecturingLinkLabel": "Lecturing record"
+      },
+      "credentials": {
+        "seoTitle": "Credentials",
+        "seoDescription": "Certifications (including ISO/IEC 42001 Lead Implementer), education and skills — structured records with verification links where available.",
+        "eyebrow": "Credentials / 04",
+        "title": "Credentials",
+        "lede": "Structured records — issuer, dates and verification where the credential carries them. Nothing here is embellished: empty fields stay empty until the document supports them.",
+        "downloadCvLabel": "Download CV (PDF)",
+        "requestVerificationLabel": "Request verification details",
+        "featuredIndex": "FEATURED",
+        "featuredTitle": "Featured credentials",
+        "allIndex": "ALL",
+        "allTitle": "All credentials",
+        "issuerFallback": "Issuer as recorded",
+        "certificateFallbackTemplate": "Recorded credential{governanceSuffix}. Verification details are linked where the issuer provides them.",
+        "governanceSuffix": " in AI management systems (ISO/IEC 42001)",
+        "verifyLabel": "Verify credential",
+        "certificatePdfLabel": "Certificate (PDF)",
+        "credentialIdLabel": "Credential ID:",
+        "educationIndex": "EDUCATION",
+        "educationTitle": "Education",
+        "educationLabels": [
+          "Doctoral",
+          "Masters",
+          "Bachelors"
+        ],
+        "skillsIndex": "SKILLS",
+        "skillsTitle": "Skills & capabilities",
+        "skillTags": [
+          "ISO/IEC 42001",
+          "FastAPI",
+          "PostgreSQL",
+          "Agentic AI",
+          "RAG"
+        ]
+      },
+      "blog": {
+        "seoTitle": "Blog",
+        "seoDescription": "Technical writing on agentic AI, LLM systems and production engineering: research notes, engineering stories, case studies, lessons and tutorials.",
+        "eyebrow": "Writing / 05",
+        "title": "Blog",
+        "ledePrefix": "Research notes, engineering stories, case studies, lessons and tutorials — the working record behind the publications and the production systems.",
+        "rssLinkLabel": "Subscribe via RSS",
+        "filterByCategoryLabel": "Filter by category",
+        "allLabel": "All",
+        "filterByTagLabel": "Filter by tag",
+        "tagsLabel": "Tags:",
+        "featuredLabel": "Featured",
+        "articlesIndex": "ARTICLES",
+        "allArticlesTitle": "All articles",
+        "categoryTitleTemplate": "{category}",
+        "taggedTitleTemplate": "Tagged “{tag}”",
+        "emptyText": "No published articles here yet. Drafts stay in the admin until they are ready."
+      },
+      "blogDetail": {
+        "notFoundTitle": "Article not found",
+        "publishedLabel": "Published",
+        "updatedLabel": "Updated",
+        "shareAriaLabel": "Share this article",
+        "shareXLabel": "Share on X",
+        "shareLinkedInLabel": "Share on LinkedIn",
+        "rssLabel": "RSS",
+        "shareTextTemplate": "{title} — {siteName}",
+        "referencesTitle": "References",
+        "relatedWorkTitle": "Related work",
+        "publicationSuffix": "publication",
+        "projectSuffix": "engineering project",
+        "moreInTemplate": "More in {category}",
+        "allArticlesLabel": "All articles"
+      },
+      "publications": {
+        "seoTitle": "Publications",
+        "seoDescription": "Publications by AbdElKader Seif El Islem Rahmani — journal articles, book chapters and conference papers on self-improving agents, memory and Arabic NLP, with DOIs where assigned.",
+        "eyebrow": "Publication / 08",
+        "title": "Publications",
+        "lede": "Every record carries its own status — published, accepted, in press, preprint, submitted or in progress — and its DOI or publisher link where one is assigned. Nothing is promoted beyond its record.",
+        "filterByStatusLabel": "Filter by status",
+        "allLabel": "All",
+        "citationCountsPrefix": "Citation counts and full texts:",
+        "recordsIndex": "RECORDS",
+        "allRecordsTitle": "All recorded works",
+        "statusRecordsTitleTemplate": "{status} works",
+        "emptyText": "No publications with this status right now."
+      },
+      "publicationDetail": {
+        "notFoundTitle": "Publication not found",
+        "featuredLabel": "Featured",
+        "publisherLabel": "Publisher page",
+        "pdfLabel": "PDF",
+        "abstractTitle": "Abstract",
+        "abstractFallbackTemplate": "Abstract forthcoming for this record — the publisher page{doiNote} carries the version of record where the publisher provides one.",
+        "doiNote": " (linked via the DOI)",
+        "takeawayTitle": "Why it matters in practice",
+        "takeawayTemplateProject": "Within {projectTitle}: {projectSummary}",
+        "takeawayTemplateThemes": "Contributes to {themes} within the research programme on autonomous, self-improving agents — the thread connecting this publication to practice.",
+        "takeawayTemplateDefault": "Part of the research programme on how intelligent systems improve — see the research page for how the threads connect.",
+        "researchProgrammeLabel": "Research programme",
+        "recordTitle": "Record",
+        "statusLabel": "Status",
+        "typeLabel": "Type",
+        "venueLabel": "Venue",
+        "publisherMetaLabel": "Publisher",
+        "dateLabel": "Date",
+        "pagesLabel": "Pages",
+        "isbnLabel": "ISBN",
+        "citeTitle": "Cite this work",
+        "apaLabel": "APA citation",
+        "copyCitationLabel": "Copy citation",
+        "bibtexLabel": "BibTeX",
+        "copyBibtexLabel": "Copy BibTeX",
+        "relatedTitle": "Related",
+        "researchProjectLabel": "Research project:",
+        "blogLabel": "From the blog:",
+        "allPublicationsLabel": "All publications",
+        "doiLabel": "DOI"
+      },
+      "engineeringDetail": {
+        "notFoundTitle": "Project not found",
+        "featuredLabel": "Featured",
+        "githubLabel": "GitHub",
+        "liveDeploymentLabel": "Live deployment",
+        "documentationLabel": "Documentation",
+        "roleLabel": "Role",
+        "technologiesLabel": "Technologies",
+        "tagsLabel": "Tags",
+        "problemTitle": "Problem",
+        "motivationTitle": "Motivation",
+        "contributionsTitle": "Contributions",
+        "architectureTitle": "Architecture",
+        "resultsTitle": "Results",
+        "screenshotsTitle": "Screenshots",
+        "relatedTitle": "Related",
+        "articleSuffix": "article",
+        "researchProjectSuffix": "research project"
+      },
+      "courseStudio": {
+        "seoTitle": "Course Studio",
+        "seoDescription": "Teaching presentations and course materials by AbdElKader Seif El Islem Rahmani — PDFs, slides and PowerPoint decks from University of Naama lecturing, presented as a personal teaching portfolio.",
+        "eyebrow": "Course Studio",
+        "title": "Course Studio",
+        "lede": "A personal teaching portfolio: the presentations and materials behind the lecturing record, presented course by course. PDFs, Google Slides and PowerPoint decks — preview online where enabled, download where offered.",
+        "coursesIndex": "COURSES",
+        "coursesTitle": "Studio courses",
+        "presentationCountTemplate": "{count} presentation{plural}",
+        "openCourseLabel": "Open course",
+        "emptyText": "Studio courses are being prepared. The lecturing record remains on the Lecturing page meanwhile."
+      },
+      "courseStudioDetail": {
+        "notFoundTitle": "Course not found",
+        "unpublishedSeoTitle": "Course materials",
+        "metaDescriptionTemplate": "Teaching presentations for {title}.",
+        "eyebrow": "Course Studio",
+        "unpublishedTitle": "Course materials",
+        "unpublishedLede": "This course’s materials have not been published yet.",
+        "statusIndex": "STATUS",
+        "statusTitle": "Not published yet",
+        "unpublishedBodyPrefix": "The presentations for this course are being prepared and will appear here once they are published. Meanwhile, the course record is on the",
+        "lecturingLinkLabel": "Lecturing page",
+        "unpublishedBodySuffix": ".",
+        "backToLecturingLabel": "Back to Lecturing",
+        "aboutIndex": "ABOUT",
+        "aboutTitle": "About this course",
+        "presentationsIndex": "PRESENTATIONS",
+        "presentationsTitle": "Presentations & materials",
+        "unpublishedCrumbLabel": "Course materials",
+        "viewer": {
+          "emptyText": "No public presentations yet.",
+          "previousLabel": "← Previous",
+          "previousAriaLabel": "Previous presentation",
+          "nextLabel": "Next presentation →",
+          "nextAriaLabel": "Next presentation",
+          "lastLabel": "Last presentation",
+          "fullscreenLabel": "Full screen",
+          "exitFullscreenLabel": "Exit full screen",
+          "fullscreenAriaLabel": "View full screen",
+          "exitFullscreenAriaLabel": "Exit full screen",
+          "loadingPreviewText": "Loading preview…",
+          "noPreviewText": "No inline preview for this file. Download it below to view it in full.",
+          "downloadNotEnabledText": "Downloads are not enabled for this file.",
+          "openInDriveLabel": "Open in Drive",
+          "downloadTemplate": "Download {kind}",
+          "allPresentationsTitle": "All presentations",
+          "tipText": "Tip: use ← / → arrow keys to move between presentations.",
+          "previewTitleTemplate": "{title} — preview",
+          "fileLabel": "File"
+        }
+      },
+      "lecturing": {
+        "seoTitle": "Lecturing",
+        "seoDescription": "University lecturing at the University of Naama – Salhi Ahmed and the University of Saida: courses, TD/TP load, levels and academic years, plus technical mentoring.",
+        "eyebrow": "Lecturing / 06",
+        "title": "Lecturing & mentoring",
+        "lede": "Lectures (Course), tutorials (TD) and practical work (TP) at the University of Naama – Salhi Ahmed and the University of Saida. Lecturing is the third leg of the practice: it is where research has to survive being explained clearly.",
+        "recordIndex": "RECORD",
+        "recordTitle": "Lecturing record",
+        "studioIndex": "STUDIO",
+        "studioTitle": "Course Studio",
+        "studioEyebrow": "Teaching portfolio",
+        "studioHeading": "Course materials, previewed properly",
+        "studioBody": "The presentations and materials behind these courses live in the Course Studio — decks previewed online in sequence, downloadable where offered. It is the teaching counterpart of the research and engineering case studies elsewhere on this site.",
+        "studioCtaLabel": "Open the Course Studio",
+        "speakingIndex": "SPEAKING KIT",
+        "speakingTitle": "Speaking & workshop kit",
+        "speakingBioFallback": "University lecturer at the University of Naama – Salhi Ahmed and the University of Saida, teaching computer science subjects and connecting them to production AI engineering practice.",
+        "languagesLine": "Languages taught: Arabic · English · French",
+        "formatsLine": "Formats: Course · TD (tutorials) · TP (practical work) · Workshop (half/full day) · Keynote",
+        "audiencesLine": "Audiences: CS undergraduates and postgraduates · engineering teams · research groups",
+        "topicsHeading": "Ready-to-book topics",
+        "requestLabel": "Request a lecture or workshop",
+        "mentoringIndex": "MENTORING",
+        "mentoringTitle": "Beyond the timetable",
+        "mentoringBody": "Alongside scheduled modules: technical mentoring and coaching, student-project guidance, and training activity connected to AI engineering practice. The through-line is the same as in research and production — concepts that survive being explained, questioned and applied.",
+        "complementaryHeading": "Complementary professional activities",
+        "complementaryBodyPrefix": "AI engineering consultancy, systems advisory, AI training and coaching, and ISO/IEC 42001-related governance work are offered as complementary engagements alongside the academic and platform roles — enquiries via the",
+        "complementaryLinkLabel": "contact page",
+        "complementaryBodySuffix": ".",
+        "courseworkMaterialsLabel": "Coursework materials"
+      },
+      "services": {
+        "seoTitle": "Services",
+        "seoDescription": "AI advisory, 1:1 coaching and mentoring, custom AI development, ISO/IEC 42001 implementation, AI risk assessment and gap analysis, and university lecturing/workshops with AbdElKader Seif El Islem Rahmani — agent & RAG architecture, governance that survives audit, and justifiable metrics, in Arabic, English and French.",
+        "eyebrow": "Services",
+        "title": "Work with me",
+        "lede": "Beyond research papers and production systems, I advise teams building AI, coach engineers and researchers, and teach at university level. Seven tracks, one standard: decisions that can be justified — in the architecture, the metrics, and the classroom alike.",
+        "primaryCtaLabel": "Start an enquiry",
+        "lecturingRecordLabel": "Lecturing record",
+        "tracksIndex": "TRACKS",
+        "tracksTitle": "Seven tracks",
+        "processIndex": "PROCESS",
+        "processTitle": "How engagements start",
+        "directChannelsPrefix": "Direct channels:",
+        "academicSuffix": " (academic)",
+        "professionalSuffix": " (professional)",
+        "whatsappPrefix": "· WhatsApp via the",
+        "whatsappLinkLabel": "contact page",
+        "testimonialsIndex": "PROOF",
+        "testimonialsTitle": "Kind words, on the record",
+        "evidenceIndex": "EVIDENCE",
+        "evidenceTitle": "Why these tracks",
+        "evidenceBody": "The advisory and coaching work draws on the same record documented across this site: a PhD programme on self-improving agents, production AI engineering, university lecturing at Naama and Saida, and ISO/IEC 42001 Lead Implementer certification. Claims stay attached to their records — publications, case studies and credentials are linked throughout."
+      },
+      "contact": {
+        "seoTitle": "Contact",
+        "seoDescription": "Contact AbdElKader Seif El Islem Rahmani for AI advisory, coaching and mentoring, university lecturing and workshops, research collaboration, and engineering enquiries.",
+        "eyebrow": "Contact / 07",
+        "title": "Contact",
+        "lede": "AI advisory, coaching and mentoring, lecturing and workshops, research collaboration, and engineering engagements — pick the channel that matches the enquiry, or use the form.",
+        "academicHeading": "Academic",
+        "academicBody": "Research collaboration, supervision discussions, reviewing, talks.",
+        "academicMeta": "University of Naama – Salhi Ahmed",
+        "professionalHeading": "Professional",
+        "professionalBody": "Advisory, consulting, coaching, training and mentoring enquiries.",
+        "professionalMeta": "Lead AI Engineer engagements",
+        "inquiryIndex": "INQUIRY",
+        "inquiryTitle": "Send an enquiry",
+        "formIntro": "Pick the service you need, then choose how I should reply: by email — leave your address and message and I reply within one week — or book a call at a date you pick from my open slots. Call requests are confirmed once I approve them.",
+        "successMessage": "Thank you — your enquiry was sent. I reply by email within one week.",
+        "nameLabel": "Your name",
+        "emailLabel": "Email",
+        "organisationLabel": "Organisation / role",
+        "inquiryTypeLabel": "Inquiry type",
+        "messageLabel": "Message",
+        "namePlaceholder": "Full name",
+        "emailPlaceholder": "you@example.com",
+        "organisationPlaceholder": "Company, university, team…",
+        "messagePlaceholder": "What are you working on, what would success look like, and are there timelines?",
+        "selectPlaceholder": "Select the closest match",
+        "submitLabel": "Send enquiry",
+        "formFootnote": "Handled by Netlify Forms on this site — no third-party tracking. For anything sensitive, prefer the direct email or WhatsApp channels.",
+        "honeypotLabel": "Don’t fill this out:",
+        "whatsappIndex": "SERVICES",
+        "whatsappTitle": "Start a WhatsApp conversation",
+        "whatsappIntro": "For professional enquiries, these buttons open WhatsApp with the relevant service named. They are complementary activities alongside the academic and platform roles.",
+        "whatsAppMessageTemplate": "Hi {name}, I'm interested in your service: {service}. I'd like to discuss a potential project.",
+        "profilesIndex": "PROFILES",
+        "profilesTitle": "Profiles & records",
+        "modeLabel": "How should I reply?",
+        "modeEmailLabel": "Reply by email",
+        "modeEmailNote": "Leave your email and message — I reply within one week.",
+        "modeCallLabel": "Book a call",
+        "modeCallNote": "Pick an open date below. Your request is confirmed by email once I approve it, and the appointment is added to my calendar.",
+        "slotLabel": "Open date & time",
+        "slotPlaceholder": "Select a date",
+        "slotEmptyText": "No open dates right now — please choose the email reply instead.",
+        "slotBookedSuffix": "booked",
+        "submitCallLabel": "Request this slot",
+        "sendingLabel": "Sending…",
+        "bookingSuccessTitle": "Request received",
+        "bookingSuccessEmailText": "Thank you — your enquiry was sent. I reply by email within one week.",
+        "bookingSuccessCallText": "Thank you — your call request for {slot} is received and pending approval. I confirm approved appointments by email, and the call is added to my calendar once approved.",
+        "bookingErrorText": "Sorry, that request could not be sent. Please check the highlighted fields, or email me directly.",
+        "slotUnavailableText": "That date was just taken — please pick another slot, or choose the email reply."
+      }
+    }
+  },
+  "availabilitySlots": [
+    {
+      "id": "slot-2027-01-05-1000",
+      "date": "2027-01-05",
+      "time": "10:00",
+      "endTime": "",
+      "durationMinutes": 60,
+      "timezone": "Africa/Algiers",
+      "services": [],
+      "note": "",
+      "visibility": "public"
+    },
+    {
+      "id": "slot-2027-01-07-1400",
+      "date": "2027-01-07",
+      "time": "14:00",
+      "endTime": "",
+      "durationMinutes": 60,
+      "timezone": "Africa/Algiers",
+      "services": [],
+      "note": "",
+      "visibility": "public"
+    },
+    {
+      "id": "slot-2027-01-12-1000",
+      "date": "2027-01-12",
+      "time": "10:00",
+      "endTime": "",
+      "durationMinutes": 45,
+      "timezone": "Africa/Algiers",
+      "services": [
+        "coaching"
+      ],
+      "note": "Coaching calls",
+      "visibility": "public"
+    },
+    {
+      "id": "slot-2027-01-14-1600",
+      "date": "2027-01-14",
+      "time": "16:00",
+      "endTime": "",
+      "durationMinutes": 60,
+      "timezone": "Africa/Algiers",
+      "services": [],
+      "note": "",
+      "visibility": "public"
+    },
+    {
+      "id": "slot-2027-01-19-1000",
+      "date": "2027-01-19",
+      "time": "10:00",
+      "endTime": "",
+      "durationMinutes": 60,
+      "timezone": "Africa/Algiers",
+      "services": [],
+      "note": "",
+      "visibility": "public"
+    }
+  ]
 }

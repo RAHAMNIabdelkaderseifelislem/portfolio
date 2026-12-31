@@ -10,9 +10,9 @@ const NODES = [
   { label: "evaluation", x: 52, y: 128 },
 ];
 
-export function AgentLoopDiagram() {
+export function AgentLoopDiagram({ ariaLabel }) {
   return (
-    <svg className="agent-loop" viewBox="0 0 340 340" role="img" aria-label="Conceptual loop of an adaptive intelligent agent: perception, reasoning, memory, adaptation and evaluation">
+    <svg className="agent-loop" viewBox="0 0 340 340" role="img" aria-label={ariaLabel || "Conceptual loop of an adaptive intelligent agent: perception, reasoning, memory, adaptation and evaluation"}>
       <circle className="ring" cx="170" cy="170" r="126" />
       {/* saffron tick marking the current point of attention on the loop */}
       <line className="tick" x1="170" y1="38" x2="170" y2="52" />
@@ -28,14 +28,11 @@ export function AgentLoopDiagram() {
   );
 }
 
-export function DiagramCaption() {
+export function DiagramCaption({ caption, ariaLabel }) {
   return (
     <figure className="diagram-card" style={{ margin: 0 }}>
-      <AgentLoopDiagram />
-      <figcaption>
-        Fig. 01 — The loop this research programme investigates: perceive, reason, remember, adapt,
-        evaluate, repeat. A conceptual diagram of the research questions, not a deployed architecture.
-      </figcaption>
+      <AgentLoopDiagram ariaLabel={ariaLabel} />
+      <figcaption>{caption}</figcaption>
     </figure>
   );
 }

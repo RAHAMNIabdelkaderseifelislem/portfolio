@@ -4,6 +4,8 @@ import { Portrait } from "../../components/Client";
 import { photoSrc, cvHref } from "../../components/PageBits";
 import { personJsonLd, publicationJsonLd, jsonLdScript } from "../../lib/seo";
 import { fmtDate } from "../../lib/content";
+import { sortExperienceDesc, fillTemplate, pickLabel } from "../../lib/format";
+import { Testimonials } from "../../components/Testimonials";
 
 export const dynamic = "force-dynamic";
 
@@ -11,8 +13,8 @@ export async function generateMetadata() {
   const c = await getPublicContent().catch(() => null);
   const seo = c?.seo || {};
   return {
-    title: seo.title || "AbdElKader Seif El Islem Rahmani — AI Researcher & Engineer",
-    description: seo.description || c?.profile?.intro || undefined,
+    title: { absolute: seo.homeTitle || seo.title || "" },
+    description: seo.homeDescription || seo.description || c?.profile?.intro || undefined,
     alternates: { canonical: "/" },
   };
 }
@@ -29,6 +31,16 @@ export default async function Home() {
   const projects = (c.projects || []).filter((x) => x.featured);
   const articles = [...(c.articles || [])].sort((a, b) => String(b.publishedAt).localeCompare(String(a.publishedAt))).slice(0, 3);
   const featuredCerts = (c.certificates || []).filter((x) => x.featured);
+  // Section 06 must never render the same credential twice (featured card +
+  // plain CV list): drop CV-list entries already shown as featured cards.
+  const featuredCertTitles = new Set(featuredCerts.map((x) => String(x.title || "").trim().toLowerCase()));
+  const extraCertList = (c.cv?.certifications || [])
+    .filter((t) => !featuredCertTitles.has(String(t).trim().toLowerCase()))
+    .slice(0, 3);
+  const copy = c.site?.copy?.home || {};
+  const commonCopy = c.site?.copy?.common || {};
+  const labels = c.site?.labels || {};
+  const hasTestimonials = (c.testimonials || []).some((t) => t?.quote && t.visibility !== "hidden");
   const upcomingCourses = (c.courses || []).filter((x) => x.status === "assigned" || x.status === "pending").slice(0, 3);
   // Counting rules (content-accuracy audit): paper counts follow publication
   // status, lecturing counts follow the course records, and the university
@@ -63,13 +75,14 @@ export default async function Home() {
           </div>
           <figure className="hero-portrait-wrap hero-portrait">
             <Portrait alt={`Portrait of ${p.name}`} src={photoSrc(c)} eager />
-            <figcaption>{p.name} — AI Researcher &amp; Engineer</figcaption>
+            <figcaption>{fillTemplate(copy.captionTemplate || "{name} — {role}", { name: p.name, role: p.jobTitle || p.kicker || "" })}</figcaption>
           </figure>
           <div className="hero-actions-wrap">
             <div className="hero-actions" style={{ marginTop: 0 }}>
-              <a className="btn primary" href="/research">Explore research</a>
-              <a className="btn" href="/engineering">Explore engineering</a>
-              <a className="btn quiet" href="/contact">Contact</a>
+              <a className="btn primary" href="/research">{copy.heroResearchLabel || "Explore research"}</a>
+              <a className="btn" href="/engineering">{copy.heroEngineeringLabel || "Explore engineering"}</a>
+              <a className="btn" href="/services">{copy.heroServicesLabel || "Work with me"}</a>
+              <a className="btn quiet" href="/contact">{copy.heroContactLabel || "Contact"}</a>
             </div>
             <p className="hero-links">
               {(ct.links || []).map((l, i) => (
@@ -80,36 +93,26 @@ export default async function Home() {
         </div>
 
         {c.stats?.length > 0 && (
-          <div className="stats" role="list" aria-label="Selected figures">
+          <div className="stats" role="list" aria-label={copy.statsAriaLabel || "Selected figures"}>
             {c.stats.filter((s) => s.visibility !== "hidden").slice(0, 4).map((s, i) => (
               <div key={s.id || i} role="listitem"><b>{statValue(s)}</b><span>{s.label}</span></div>
             ))}
           </div>
         )}
 
-        {/* ---- two pathways ---- */}
+        {/* ---- two pathways (admin-managed pathway cards) ---- */}
         <section className="block" style={{ borderBottom: 0, paddingTop: 40 }}>
-          <h2 className="sr-only">Research and engineering pathways</h2>
-          <p className="annotation" style={{ marginBottom: 14 }}>Two disciplines, one practice</p>
+          <h2 className="sr-only">{copy.pathwaysHeading || "Research and engineering pathways"}</h2>
+          <p className="annotation" style={{ marginBottom: 14 }}>{copy.pathwaysEyebrow || "Two disciplines, one practice"}</p>
           <div className="pathways">
-            <a className="pathway" href="/research">
-              <span className="annotation">Research / 01</span>
-              <h3>Understanding how intelligent systems improve</h3>
-              <p>
-                PhD research on generative methods for autonomous, self-improving agents — retention,
-                adaptation, catastrophic forgetting, and evaluation. Six publications, one coherent programme.
-              </p>
-              <span className="go">Enter the research →</span>
-            </a>
-            <a className="pathway eng" href="/engineering">
-              <span className="annotation" style={{ color: "var(--accent2)" }}>Engineering / 02</span>
-              <h3>Building systems that survive production</h3>
-              <p>
-                LLM applications, agentic architectures, RAG and FastAPI backends — 70+ production releases
-                and 99.9% platform uptime in the Systelium engagement.
-              </p>
-              <span className="go">Enter the engineering →</span>
-            </a>
+            {(c.pathwayCards || []).filter((card) => card.visibility !== "hidden").map((card) => (
+              <a className={`pathway${card.theme === "accent" ? " eng" : ""}`} key={card.id || card.href} href={card.href}>
+                <span className="annotation" style={card.theme === "accent" ? { color: "var(--accent2)" } : undefined}>{card.eyebrow}</span>
+                <h3>{card.title}</h3>
+                <p>{fillTemplate(card.body || "", { publishedCount, count: publishedCount, plural: publishedCount === 1 ? "" : "s" })}</p>
+                <span className="go">{card.ctaLabel} →</span>
+              </a>
+            ))}
           </div>
         </section>
       </div>
@@ -117,20 +120,20 @@ export default async function Home() {
       {/* ---- identity ---- */}
       <section className="block" id="about">
         <div className="w">
-          <SectionHeading index="01 — IDENTITY" title="Researcher, engineer, lecturer" />
+          <SectionHeading index={copy.identityIndex || "01 — IDENTITY"} title={copy.identityTitle || "Researcher, engineer, lecturer"} />
           <div className="cols">
             <div>
               {(p.aboutParagraphs || []).slice(0, 3).map((t, i) => <p key={i}>{t}</p>)}
               <p style={{ marginTop: 18 }}>
-                <a href="/research">The research programme →</a>
+                <a href="/research">{copy.identityResearchLinkLabel || "The research programme"} →</a>
                 {" · "}
-                <a href="/experience">Experience in full →</a>
+                <a href="/experience">{copy.identityExperienceLinkLabel || "Experience in full"} →</a>
               </p>
             </div>
             <dl className="spec">
-              <div className="spec-row"><dt>Position</dt><dd>PhD researcher, AI — University of Naama – Salhi Ahmed; Lead AI Engineer; lecturing at the universities of Naama and Saida</dd></div>
-              <div className="spec-row"><dt>Research</dt><dd>{p.researchAreas}</dd></div>
-              <div className="spec-row"><dt>Also</dt><dd>AI governance aligned with ISO/IEC 42001; technical mentoring and training</dd></div>
+              <div className="spec-row"><dt>{copy.positionLabel || "Position"}</dt><dd>{p.positionSummary}</dd></div>
+              <div className="spec-row"><dt>{copy.researchLabel || "Research"}</dt><dd>{p.researchAreas}</dd></div>
+              <div className="spec-row"><dt>{copy.alsoLabel || "Also"}</dt><dd>{p.alsoSummary}</dd></div>
             </dl>
           </div>
         </div>
@@ -139,11 +142,11 @@ export default async function Home() {
       {/* ---- selected research ---- */}
       <section className="block">
         <div className="w">
-          <SectionHeading index="02 — RESEARCH" title="Selected research contributions" moreHref="/research" moreLabel="Research programme" />
+          <SectionHeading index={copy.researchIndex || "02 — RESEARCH"} title={copy.researchTitle || "Selected research contributions"} moreHref="/research" moreLabel={copy.researchMoreLabel || "Research programme"} />
           <div className="card-grid" style={{ border: 0, gap: 0 }}>
             {(c.researchProjects || []).filter((r) => r.featured).map((r) => (
               <a className="card" key={r.slug} href={`/research#${r.slug}`}>
-                <span className="meta">Research project{(r.status ? ` · ${r.status.replace(/-/g, " ")}` : "")}</span>
+                <span className="meta">{copy.researchProjectLabel || "Research project"}{(r.status ? ` · ${pickLabel(labels.researchProjectStatuses, r.status, {}) || r.status.replace(/-/g, " ")}` : "")}</span>
                 <h3>{r.title}</h3>
                 <p>{r.summary}</p>
                 <div className="card-foot"><Tags tags={r.themes} /></div>
@@ -163,10 +166,10 @@ export default async function Home() {
       {/* ---- featured publications ---- */}
       <section className="block">
         <div className="w">
-          <SectionHeading index="03 — PUBLICATIONS" title="Featured publications" moreHref="/publications" moreLabel="All publications" />
-          {shownPapers.map((x) => <PublicationItem key={x.slug} pub={x} />)}
+          <SectionHeading index={copy.publicationsIndex || "03 — PUBLICATIONS"} title={copy.publicationsTitle || "Featured publications"} moreHref="/publications" moreLabel={copy.publicationsMoreLabel || "All publications"} />
+          {shownPapers.map((x) => <PublicationItem key={x.slug} pub={x} labels={labels} />)}
           <p className="meta" style={{ marginTop: 16 }}>
-            {papers.length} publications recorded · Google Scholar and ResearchGate carry citations and full texts where public.
+            {fillTemplate(copy.publicationsFootnoteTemplate || "", { count: papers.length })}
           </p>
         </div>
       </section>
@@ -175,31 +178,31 @@ export default async function Home() {
       {projects.length > 0 && (
         <section className="block">
           <div className="w">
-            <SectionHeading index="04 — ENGINEERING" title="Featured engineering work" moreHref="/engineering" moreLabel="All engineering" />
+            <SectionHeading index={copy.engineeringIndex || "04 — ENGINEERING"} title={copy.engineeringTitle || "Featured engineering work"} moreHref="/engineering" moreLabel={copy.engineeringMoreLabel || "All engineering"} />
             <div className="card-grid">
-              {projects.map((x) => <ProjectCard key={x.slug} project={x} />)}
+              {projects.map((x) => <ProjectCard key={x.slug} project={x} labels={labels} />)}
             </div>
             {(() => {
               const personal = (c.projects || []).filter((x) => x.category === "open-source" || x.category === "independent");
               if (!personal.length) return null;
               return (
                 <div style={{ marginTop: 30 }}>
-                  <p className="annotation" style={{ marginBottom: 6 }}>Open source &amp; personal projects</p>
+                  <p className="annotation" style={{ marginBottom: 6 }}>{copy.personalProjectsHeading || "Open source & personal projects"}</p>
                   <div className="rows">
                     {personal.slice(0, 6).map((x) => (
                       <div className="row-item" key={x.slug} style={{ padding: "12px 0" }}>
                         <h3 style={{ margin: 0, fontSize: "1.05rem" }}><a href={`/engineering/${x.slug}`}>{x.name}</a></h3>
                         <p className="meta" style={{ margin: 0 }}>
-                          {x.category === "open-source" ? "Open source" : "Personal project"}
-                          {x.githubUrl ? <> · <a href={safeUrl(x.githubUrl)} target="_blank" rel="noopener noreferrer">GitHub ↗</a></> : ""}
-                          {x.deploymentUrl ? <> · <a href={safeUrl(x.deploymentUrl)} target="_blank" rel="noopener noreferrer">Live ↗</a></> : ""}
+                          {x.category === "open-source" ? (copy.openSourceLabel || "Open source") : (copy.personalProjectLabel || "Personal project")}
+                          {x.githubUrl ? <> · <a href={safeUrl(x.githubUrl)} target="_blank" rel="noopener noreferrer">{copy.githubLinkLabel || "GitHub"} ↗</a></> : ""}
+                          {x.deploymentUrl ? <> · <a href={safeUrl(x.deploymentUrl)} target="_blank" rel="noopener noreferrer">{copy.liveLinkLabel || "Live"} ↗</a></> : ""}
                         </p>
                       </div>
                     ))}
                   </div>
                   <p className="meta" style={{ marginTop: 10 }}>
-                    Full list with case studies on the <a href="/engineering#cat-open-source">engineering page</a> ·{" "}
-                    <a href="https://github.com/RAHAMNIabdelkaderseifelislem/" target="_blank" rel="noopener noreferrer">All repositories on GitHub ↗</a>
+                    {copy.fullListPrefix || "Full list with case studies on the"} <a href="/engineering#cat-open-source">{copy.fullListLinkLabel || "engineering page"}</a> ·{" "}
+                    {c.site?.githubProfileUrl && <a href={safeUrl(c.site.githubProfileUrl)} target="_blank" rel="noopener noreferrer">{copy.githubAllLinkLabel || "All repositories on GitHub"} ↗</a>}
                   </p>
                 </div>
               );
@@ -211,9 +214,9 @@ export default async function Home() {
       {/* ---- experience preview ---- */}
       <section className="block">
         <div className="w">
-          <SectionHeading index="05 — EXPERIENCE" title="Professional experience" moreHref="/experience" moreLabel="Full experience" />
+          <SectionHeading index={copy.experienceIndex || "05 — EXPERIENCE"} title={copy.experienceTitle || "Professional experience"} moreHref="/experience" moreLabel={copy.experienceMoreLabel || "Full experience"} />
           <div className="rows">
-            {(c.experience || []).map((e, i) => (
+            {sortExperienceDesc(c.experience).map((e, i) => (
               <div className="row-item" key={e.id || i}>
                 <div>
                   <h3>{e.org}</h3>
@@ -231,7 +234,7 @@ export default async function Home() {
       {/* ---- credentials preview ---- */}
       <section className="block">
         <div className="w">
-          <SectionHeading index="06 — CREDENTIALS" title="Selected credentials" moreHref="/credentials" moreLabel="All credentials" />
+          <SectionHeading index={copy.credentialsIndex || "06 — CREDENTIALS"} title={copy.credentialsTitle || "Selected credentials"} moreHref="/credentials" moreLabel={copy.credentialsMoreLabel || "All credentials"} />
           <div className="cols">
             <div>
               {featuredCerts.map((cert) => (
@@ -242,17 +245,17 @@ export default async function Home() {
                   </div>
                 </div>
               ))}
-              {(c.cv?.certifications || []).slice(0, 3).map((t, i) => (
+              {extraCertList.map((t, i) => (
                 <p className="meta" key={i} style={{ margin: "10px 0 0" }}>{t}</p>
               ))}
             </div>
             <div>
-              <h3 style={{ fontSize: "1.25rem", marginBottom: 10 }}>Education</h3>
+              <h3 style={{ fontSize: "1.25rem", marginBottom: 10 }}>{copy.educationHeading || "Education"}</h3>
               <ul style={{ margin: 0, paddingLeft: 18, color: "var(--muted)" }}>
                 {(c.cv?.education || []).map((t, i) => <li key={i}>{t}</li>)}
               </ul>
               <div className="hero-actions" style={{ marginTop: 20 }}>
-                <a className="btn small" href={cvHref(c)} download={c.cv?.file}>Download CV (PDF)</a>
+                <a className="btn small" href={cvHref(c)} download={c.cv?.file}>{copy.cvDownloadLabel || "Download CV (PDF)"}</a>
               </div>
             </div>
           </div>
@@ -263,9 +266,9 @@ export default async function Home() {
       {articles.length > 0 && (
         <section className="block">
           <div className="w">
-            <SectionHeading index="07 — WRITING" title="Latest technical writing" moreHref="/blog" moreLabel="Blog" />
+            <SectionHeading index={copy.writingIndex || "07 — WRITING"} title={copy.writingTitle || "Latest technical writing"} moreHref="/blog" moreLabel={copy.writingMoreLabel || "Blog"} />
             <div className="card-grid">
-              {articles.map((a) => <ArticleCard key={a.slug} article={a} />)}
+              {articles.map((a) => <ArticleCard key={a.slug} article={a} labels={labels} readingTimeTemplate={commonCopy.readingTimeTemplate} />)}
             </div>
           </div>
         </section>
@@ -274,7 +277,7 @@ export default async function Home() {
       {/* ---- lecturing preview ---- */}
       <section className="block">
         <div className="w">
-          <SectionHeading index="08 — LECTURING" title="Lecturing & mentoring" moreHref="/lecturing" moreLabel="Lecturing record" />
+          <SectionHeading index={copy.lecturingIndex || "08 — LECTURING"} title={copy.lecturingTitle || "Lecturing & mentoring"} moreHref="/lecturing" moreLabel={copy.lecturingMoreLabel || "Lecturing record"} />
           <div className="rows">
             {upcomingCourses.map((x, i) => (
               <div className="row-item" key={x.id || i}>
@@ -286,29 +289,29 @@ export default async function Home() {
               </div>
             ))}
           </div>
-          <p style={{ color: "var(--muted)", marginTop: 16 }}>
-            Lecturing at the University of Naama – Salhi Ahmed and the University of Saida, across computer science,
-            economics and biology departments — plus technical mentoring and training beyond scheduled modules.
-          </p>
+          <p style={{ color: "var(--muted)", marginTop: 16 }}>{copy.lecturingNote || ""}</p>
         </div>
       </section>
+
+      {/* ---- testimonials (admin-managed collection; hidden while empty) ---- */}
+      <Testimonials items={c.testimonials || []} index={hasTestimonials ? copy.testimonialsIndex || "09 — TESTIMONIALS" : "TESTIMONIALS"} title={copy.testimonialsTitle || "Kind words, on the record"} />
 
       {/* ---- contact ---- */}
       <section className="block" style={{ borderBottom: 0 }}>
         <div className="w">
           <div className="contact-band">
-            <p className="annotation" style={{ marginBottom: 12 }}>09 — Contact</p>
-            <h2>Research collaboration, engineering, or a conversation about intelligent systems</h2>
+            <p className="annotation" style={{ marginBottom: 12 }}>{hasTestimonials ? copy.contactIndexWithTestimonials || "10 — CONTACT" : copy.contactIndex || "09 — CONTACT"}</p>
+            <h2>{copy.contactHeading || "Research collaboration, engineering, or a conversation about intelligent systems"}</h2>
             <p className="mute" style={{ maxWidth: "60ch" }}>
-              Academic enquiries: <a href={`mailto:${ct.academicEmail}`}>{ct.academicEmail}</a>
-              {" · "}Professional: <a href={`mailto:${ct.professionalEmail}`}>{ct.professionalEmail}</a>
+              {copy.contactAcademicLabel || "Academic enquiries:"} <a href={`mailto:${ct.academicEmail}`}>{ct.academicEmail}</a>
+              {" · "}{copy.contactProfessionalLabel || "Professional:"} <a href={`mailto:${ct.professionalEmail}`}>{ct.professionalEmail}</a>
             </p>
             <div className="hero-actions" style={{ marginTop: 22 }}>
-              <a className="btn primary" href="/contact">Get in touch</a>
-              <a className="btn quiet" href={cvHref(c)} download={c.cv?.file}>Download CV</a>
+              <a className="btn primary" href="/contact">{copy.contactCtaLabel || "Get in touch"}</a>
+              <a className="btn quiet" href={cvHref(c)} download={c.cv?.file}>{copy.contactCvLabel || "Download CV"}</a>
             </div>
             <p className="meta" style={{ marginTop: 14 }}>
-              Last updated {fmtDate(new Date().getFullYear(), "")} · {papers.length} publications · {c.courses?.length || 0} lecturing assignments · {c.experience?.length || 0} professional roles
+              {fillTemplate(copy.contactMetaTemplate || "", { year: fmtDate(new Date().getFullYear(), ""), publications: papers.length, courses: c.courses?.length || 0, roles: c.experience?.length || 0 })}
             </p>
           </div>
         </div>

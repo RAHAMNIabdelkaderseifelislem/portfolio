@@ -49,7 +49,7 @@ export function Field({ def, value, onChange, error, help, inputRef }) {
       ) : kind === "select" ? (
         <select {...common} ref={inputRef} onChange={(e) => onChange(e.target.value)}>{extra.map((o) => <option key={o} value={o}>{o}</option>)}</select>
       ) : (
-        <input {...common} ref={inputRef} inputMode={kind === "number" ? "numeric" : undefined} onChange={(e) => onChange(kind === "list" ? e.target.value.split(",").map((s) => s.trim()).filter(Boolean) : e.target.value)} />
+        <input {...common} ref={inputRef} type={kind === "date" ? "date" : kind === "time" ? "time" : undefined} inputMode={kind === "number" ? "numeric" : undefined} onChange={(e) => onChange(kind === "list" ? e.target.value.split(",").map((s) => s.trim()).filter(Boolean) : e.target.value)} />
       )}
       {error && <p className="field-error" id={errorId} role="alert">{error}</p>}
     </div>

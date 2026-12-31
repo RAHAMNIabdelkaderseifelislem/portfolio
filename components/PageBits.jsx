@@ -1,10 +1,10 @@
 import { breadcrumbJsonLd, jsonLdScript } from "../lib/seo";
 
-export function Crumbs({ items }) {
+export function Crumbs({ items, ariaLabel = "Breadcrumb" }) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript({ "@context": "https://schema.org", ...breadcrumbJsonLd(items, true) }) }} />
-      <nav className="crumbs" aria-label="Breadcrumb">
+      <nav className="crumbs" aria-label={ariaLabel}>
         {items.map((item, i) => (
           <span key={item.name}>
             {i > 0 && <span aria-hidden="true"> / </span>}
@@ -24,12 +24,15 @@ export function cvHref(content) {
   return content?.assets?.cv ? `/api/asset/cv?v=${content.assets.cv.updated}` : `/${content?.cv?.file || "cv.pdf"}`;
 }
 
-/** Group courses by academic year, then semester (newest year first). */
+/** Group courses by academic year, then semester (newest year first).
+ *  Year labels are normalised ("2026-2027" / "2026 - 2027" → "2026–2027") so a
+ *  hyphen/en-dash mix in stored data can never split one academic year in two. */
 export function groupCourses(courses) {
   const years = [];
   for (const c of courses || []) {
-    let y = years.find((x) => x.year === c.year);
-    if (!y) years.push((y = { year: c.year, sems: [] }));
+    const yearLabel = String(c.year || "").replace(/\s*-\s*/g, "–").trim() || c.year;
+    let y = years.find((x) => x.year === yearLabel);
+    if (!y) years.push((y = { year: yearLabel, sems: [] }));
     let s = y.sems.find((x) => x.name === c.semester);
     if (!s) y.sems.push((s = { name: c.semester, items: [] }));
     s.items.push(c);
@@ -39,7 +42,7 @@ export function groupCourses(courses) {
 
 export const COURSE_STATUS = { completed: ["Completed", ""], assigned: ["Assigned", "amber"], pending: ["Charge pending", "plain"] };
 
-export function CourseList({ courses, studioCourses = [], studioCourseLinks = [] }) {
+export function CourseList({ courses, studioCourses = [], studioCourseLinks = [], courseStatusLabels, materialsLabel = "Coursework materials" }) {
   const years = groupCourses(courses);
   // A linked studio course (published or still a hidden draft) decides the
   // button: it leads to the studio course page, which itself shows a
@@ -64,7 +67,8 @@ export function CourseList({ courses, studioCourses = [], studioCourseLinks = []
             <div key={s.name}>
               <p className="sem">{s.name}</p>
               {s.items.map((x, i) => {
-                const [label, cls] = COURSE_STATUS[x.status] || COURSE_STATUS.completed;
+                const [defaultLabel, cls] = COURSE_STATUS[x.status] || COURSE_STATUS.completed;
+                const label = (courseStatusLabels && courseStatusLabels[x.status]) || defaultLabel;
                 return (
                   <article className="course" key={x.id || i}>
                     <div>
@@ -78,7 +82,7 @@ export function CourseList({ courses, studioCourses = [], studioCourseLinks = []
                       {(x.topics || []).length > 1 * 0 && (x.topics || []).map((t) => <span className="tag" key={t}>{t}</span>)}
                       {studioByLecturing.has(x.slug) ? (
                         <a className="course-link" href={`/course-studio/${studioByLecturing.get(x.slug)}`}>
-                          Coursework materials
+                          {materialsLabel}
                         </a>
                       ) : null}
                     </div>

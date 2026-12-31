@@ -7,6 +7,8 @@ import { slugify, uniqueSlug, isValidSlug, readingTimeMinutes } from "../lib/slu
 import { migrateContent, deepMerge } from "../lib/migrate.js";
 import { validateContent, projectPublishingErrors, PUBLICATION_STATUSES } from "../lib/schema.js";
 import { renderMarkdown, safeMarkdownUrl } from "../lib/markdown.js";
+import { fillTemplate, pickLabel, visibleItems } from "../lib/format.js";
+import { validateBookingInput, slotApplies, slotEndTime, slotIsHeld } from "../lib/bookings.js";
 
 const bundled = JSON.parse(readFileSync(new URL("../data/content.json", import.meta.url), "utf8"));
 
@@ -49,9 +51,9 @@ function v1Fixture() {
   };
 }
 
-test("migration v1 -> v2 adds ids, slugs, timestamps and fixes the institution name", () => {
+test("migration v1 -> v4 adds ids, slugs, timestamps and fixes the institution name", () => {
   const m = migrateContent(v1Fixture(), "2026-01-01T00:00:00.000Z");
-  assert.equal(m.schemaVersion, 2);
+  assert.equal(m.schemaVersion, 4);
   assert.equal(m.papers[0].slug, "a-paper-about-agents");
   assert.equal(m.papers[0].id, "a-paper-about-agents");
   assert.equal(m.papers[0].status, "published"); // legacy assertion preserved
@@ -77,6 +79,95 @@ test("migration is idempotent and preserves unknown legacy properties", () => {
   assert.equal(twice.papers[0].slug, once.papers[0].slug);
   assert.equal(twice.papers[0].createdAt, once.papers[0].createdAt);
   assert.deepEqual(twice.legacyCustom, { keep: true });
+});
+
+test("migration v3 preserves admin site content and maps legacy SEO overrides", () => {
+  const m = migrateContent({
+    ...v1Fixture(),
+    seo: { title: "Legacy Home Title", description: "Legacy home description." },
+    site: { teachingMenuLabel: "Teach", copy: { home: { custom: "Keep me" } }, labels: { publicationStatuses: { published: "Out" } } },
+    testimonials: [{ quote: "Great work.", name: "A. Reader" }],
+    serviceTracks: [{ key: "advisory", title: "Advisory", items: ["Review"] }],
+    navigationItems: [{ href: "/services", label: "Services", group: "main" }],
+   papers: [{ title: "P", authors: "T", takeaway: "Why it matters." }],
+  });
+  assert.equal(m.seo.homeTitle, "Legacy Home Title");
+  assert.equal(m.seo.homeDescription, "Legacy home description.");
+  assert.equal(m.site.teachingMenuLabel, "Teach");
+  assert.equal(m.site.copy.home.custom, "Keep me");
+  assert.equal(m.site.labels.publicationStatuses.published, "Out");
+  assert.equal(m.testimonials[0].id, "a-reader-1");
+  assert.equal(m.serviceTracks[0].id, "advisory-1");
+  assert.equal(m.navigationItems[0].id, "services-1");
+  assert.equal(m.papers[0].takeaway, "Why it matters.");
+  assert.deepEqual(validateContent(m).filter((e) => /seo|site|testimonial|service|navigation/i.test(e)), []);
+});
+
+test("fillTemplate, pickLabel and visibleItems drive admin-managed rendering", () => {
+  assert.equal(fillTemplate("{count} papers · {missing}", { count: 12 }), "12 papers · {missing}");
+  assert.equal(pickLabel({ published: "Out now" }, "published", { published: "Published" }), "Out now");
+  assert.equal(pickLabel({}, "published", { published: "Published" }), "Published");
+  assert.equal(visibleItems([{ id: 1 }, { id: 2, visibility: "hidden" }, null]).length, 1);
+});
+
+test("migration v4 normalises availability slots and honours saved emptiness", () => {
+  const m = migrateContent({
+    ...v1Fixture(),
+    availabilitySlots: [
+      { date: "2027-01-05", time: "10:00", services: ["coaching"] },
+      { date: "2027-01-07", time: "14:00", endTime: "15:30", durationMinutes: 45, timezone: "Europe/Paris" },
+    ],
+  });
+  assert.equal(m.availabilitySlots.length, 2);
+  assert.ok(m.availabilitySlots[0].id);
+  assert.equal(m.availabilitySlots[0].durationMinutes, 60); // default-filled
+  assert.deepEqual(m.availabilitySlots[0].services, ["coaching"]);
+  assert.equal(m.availabilitySlots[1].endTime, "15:30");
+  const without = migrateContent(v1Fixture());
+  assert.equal(without.availabilitySlots, undefined); // absent stays absent for the seed merge
+  const emptied = migrateContent({ ...v1Fixture(), availabilitySlots: [] });
+  assert.deepEqual(emptied.availabilitySlots, []);
+  assert.deepEqual(validateContent(m).filter((e) => /slot|availability/i.test(e)), []);
+});
+
+test("booking validation: email mode, call slots, service applicability and holds", () => {
+  const inquiryTypes = [
+    { key: "coaching", label: "Coaching / Mentoring" },
+    { key: "advisory", label: "AI Advisory" },
+  ];
+  const slots = [
+    { id: "s1", date: "2027-01-05", time: "10:00", durationMinutes: 60, timezone: "Africa/Algiers", services: [] },
+    { id: "s2", date: "2027-01-12", time: "10:00", durationMinutes: 45, timezone: "Africa/Algiers", services: ["coaching"] },
+    { id: "s3", date: "2026-12-01", time: "10:00", durationMinutes: 60, timezone: "Africa/Algiers", services: [] },
+  ];
+  const now = new Date("2026-12-31T00:00:00.000Z");
+  const base = { name: "Test Visitor", email: "visitor@example.com", serviceKey: "coaching", message: "I would like to talk through production agents." };
+
+  const emailOk = validateBookingInput({ ...base, mode: "email" }, { inquiryTypes, slots, now });
+  assert.equal(emailOk.ok, true);
+  assert.equal(emailOk.value.serviceLabel, "Coaching / Mentoring");
+
+  assert.equal(validateBookingInput({ ...base, mode: "email", email: "nope" }, { inquiryTypes, slots, now }).ok, false);
+  assert.equal(validateBookingInput({ ...base, mode: "email", serviceKey: "unknown" }, { inquiryTypes, slots, now }).ok, false);
+  assert.equal(validateBookingInput({ ...base, mode: "call" }, { inquiryTypes, slots, now }).ok, false);
+  assert.equal(validateBookingInput({ ...base, mode: "call", slotId: "s3" }, { inquiryTypes, slots, now }).ok, false); // past
+
+  const callOk = validateBookingInput({ ...base, mode: "call", slotId: "s1" }, { inquiryTypes, slots, now });
+  assert.equal(callOk.ok, true);
+  assert.equal(callOk.value.slotDate, "2027-01-05");
+  assert.equal(callOk.value.slotEndTime, "11:00");
+
+  // Coaching-only slot rejects advisory, accepts coaching.
+  assert.equal(slotApplies(slots[1], "advisory"), false);
+  assert.equal(slotApplies(slots[1], "coaching"), true);
+  assert.equal(validateBookingInput({ ...base, mode: "call", slotId: "s2", serviceKey: "advisory" }, { inquiryTypes, slots, now }).ok, false);
+
+  assert.equal(slotEndTime(slots[1]), "10:45");
+  assert.equal(slotEndTime({ time: "16:00", endTime: "17:30", durationMinutes: 60 }), "17:30");
+
+  assert.equal(slotIsHeld([{ slotId: "s1", mode: "call", status: "new" }], "s1"), true);
+  assert.equal(slotIsHeld([{ slotId: "s1", mode: "call", status: "rejected" }], "s1"), false);
+  assert.equal(slotIsHeld([{ slotId: "s1", mode: "email", status: "new" }], "s1"), false);
 });
 
 test("empty certificates array stays empty (deletions are respected, not resurrected)", () => {

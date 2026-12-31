@@ -1,61 +1,66 @@
 import { getPublicContent, safeUrl } from "../../../lib/content";
 import { SectionHeading, Tags } from "../../../components/Cards";
 import { Crumbs, cvHref } from "../../../components/PageBits";
-import { ARTICLE_CATEGORY_LABELS } from "../../../lib/schema";
+import { fillTemplate, pickLabel } from "../../../lib/format";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Credentials",
-  description:
-    "Certifications (including ISO/IEC 42001 Lead Implementer), education and skills — structured records with verification links where available.",
-  alternates: { canonical: "/credentials" },
-};
+export async function generateMetadata() {
+  const c = await getPublicContent().catch(() => null);
+  const copy = c?.site?.copy?.credentials || {};
+  return {
+    title: copy.seoTitle || "Credentials",
+    description: copy.seoDescription || undefined,
+    alternates: { canonical: "/credentials" },
+  };
+}
 
-const CERT_CATEGORY = { governance: "Governance", engineering: "Engineering", research: "Research", lecturing: "Lecturing", other: "Other" };
+const CERT_CATEGORY_FALLBACK = { governance: "Governance", engineering: "Engineering", research: "Research", lecturing: "Lecturing", other: "Other" };
 
 export default async function CredentialsPage() {
   const c = await getPublicContent();
+  const copy = c.site?.copy?.credentials || {};
+  const common = c.site?.copy?.common || {};
+  const labels = c.site?.labels || {};
   const certs = c.certificates || [];
   const featured = certs.filter((x) => x.featured);
   const rest = certs.filter((x) => !x.featured);
+  const categoryLabel = (cat) => pickLabel(labels.certificateCategories, cat, CERT_CATEGORY_FALLBACK);
+  const educationLabels = copy.educationLabels?.length ? copy.educationLabels : ["Doctoral", "Masters", "Bachelors"];
 
   return (
     <div className="w">
       <div className="page-head">
-        <Crumbs items={[{ name: "Home", path: "/" }, { name: "Credentials" }]} />
-        <p className="annotation" style={{ marginBottom: 12 }}>Credentials / 04</p>
-        <h1>Credentials</h1>
-        <p className="lede">
-          Structured records — issuer, dates and verification where the credential carries them. Nothing
-          here is embellished: empty fields stay empty until the document supports them.
-        </p>
+        <Crumbs ariaLabel={common.breadcrumbLabel} items={[{ name: common.homeLabel || "Home", path: "/" }, { name: copy.title || "Credentials" }]} />
+        <p className="annotation" style={{ marginBottom: 12 }}>{copy.eyebrow || "Credentials / 04"}</p>
+        <h1>{copy.title || "Credentials"}</h1>
+        <p className="lede">{copy.lede || ""}</p>
         <div className="hero-actions">
-          <a className="btn primary" href={cvHref(c)} download={c.cv?.file}>Download CV (PDF)</a>
-          <a className="btn quiet" href="/contact">Request verification details</a>
+          <a className="btn primary" href={cvHref(c)} download={c.cv?.file}>{copy.downloadCvLabel || "Download CV (PDF)"}</a>
+          <a className="btn quiet" href="/contact">{copy.requestVerificationLabel || "Request verification details"}</a>
         </div>
       </div>
 
       {featured.length > 0 && (
         <section className="block">
-          <SectionHeading index="FEATURED" title="Featured credentials" />
-          <div className="card-grid">
-            {featured.map((cert) => <CertificateCard key={cert.slug} cert={cert} />)}
+          <SectionHeading index={copy.featuredIndex || "FEATURED"} title={copy.featuredTitle || "Featured credentials"} />
+          <div className="card-grid card-grid-auto">
+            {featured.map((cert) => <CertificateCard key={cert.slug} cert={cert} copy={copy} />)}
           </div>
         </section>
       )}
 
       {rest.length > 0 && (
         <section className="block">
-          <SectionHeading index="ALL" title="All credentials" />
+          <SectionHeading index={copy.allIndex || "ALL"} title={copy.allTitle || "All credentials"} />
           <div className="rows">
             {rest.map((cert) => (
               <div className="row-item" key={cert.slug}>
-                <div className="meta">{CERT_CATEGORY[cert.category] || cert.category}{cert.issuer ? <><br />{cert.issuer}</> : null}{cert.issueDate ? <><br />{cert.issueDate}</> : null}</div>
+                <div className="meta">{categoryLabel(cert.category)}{cert.issuer ? <><br />{cert.issuer}</> : null}{cert.issueDate ? <><br />{cert.issueDate}</> : null}</div>
                 <div>
                   <h3 style={{ margin: 0 }}>{cert.title}</h3>
                   {cert.description && <p style={{ color: "var(--muted)", marginTop: 6 }}>{cert.description}</p>}
-                  <CertificateLinks cert={cert} />
+                  <CertificateLinks cert={cert} copy={copy} />
                 </div>
               </div>
             ))}
@@ -64,40 +69,37 @@ export default async function CredentialsPage() {
       )}
 
       <section className="block">
-        <SectionHeading index="EDUCATION" title="Education" />
+        <SectionHeading index={copy.educationIndex || "EDUCATION"} title={copy.educationTitle || "Education"} />
         <dl className="spec">
           {(c.cv?.education || []).map((t, i) => (
-            <div className="spec-row" key={i}><dt>{i === 0 ? "Doctoral" : i === 1 ? "Masters" : "Bachelors"}</dt><dd>{t}</dd></div>
+            <div className="spec-row" key={i}><dt>{educationLabels[i] || ""}</dt><dd>{t}</dd></div>
           ))}
         </dl>
         <p className="meta" style={{ marginTop: 12 }}>{c.cv?.headline}</p>
       </section>
 
       <section className="block" style={{ borderBottom: 0 }}>
-        <SectionHeading index="SKILLS" title="Skills & capabilities" />
+        <SectionHeading index={copy.skillsIndex || "SKILLS"} title={copy.skillsTitle || "Skills & capabilities"} />
         <dl className="spec">
           {(c.capabilities || []).map((r, i) => (
             <div className="spec-row" key={i}><dt>{r[0]}</dt><dd>{r[1]}</dd></div>
           ))}
         </dl>
-        <p className="meta" style={{ marginTop: 16 }}>
-          Writing categories include {Object.values(ARTICLE_CATEGORY_LABELS).join(", ").toLowerCase()} — see the <a href="/blog">blog</a>.
-        </p>
-        <Tags tags={["ISO/IEC 42001", "FastAPI", "PostgreSQL", "Agentic AI", "RAG"]} />
+        <Tags tags={copy.skillTags || []} />
       </section>
     </div>
   );
 }
 
-function CertificateLinks({ cert }) {
+function CertificateLinks({ cert, copy }) {
   const links = [
-    ["Verify credential", cert.verificationUrl],
-    ["Certificate (PDF)", cert.pdf],
+    [copy.verifyLabel || "Verify credential", cert.verificationUrl],
+    [copy.certificatePdfLabel || "Certificate (PDF)", cert.pdf],
   ].filter(([, u]) => safeUrl(u) !== "#");
   if (!links.length && !cert.credentialId) return null;
   return (
     <p className="meta" style={{ marginTop: 10 }}>
-      {cert.credentialId && <>Credential ID: {cert.credentialId}{links.length ? " · " : ""}</>}
+      {cert.credentialId && <>{copy.credentialIdLabel || "Credential ID:"} {cert.credentialId}{links.length ? " · " : ""}</>}
       {links.map(([label, url], i) => (
         <span key={label}>{i ? " · " : ""}<a href={safeUrl(url)} target="_blank" rel="noopener noreferrer">{label} ↗</a></span>
       ))}
@@ -105,20 +107,20 @@ function CertificateLinks({ cert }) {
   );
 }
 
-function CertificateCard({ cert }) {
+function CertificateCard({ cert, copy }) {
   const assetImage = cert.image && safeUrl(cert.image) !== "#" ? cert.image : null;
   return (
     <article className="card" style={{ textDecoration: "none" }}>
-      <span className="meta">{cert.issuer || "Issuer as recorded"}{cert.issueDate ? ` · ${cert.issueDate}` : ""}</span>
+      <span className="meta">{cert.issuer || copy.issuerFallback || "Issuer as recorded"}{cert.issueDate ? ` · ${cert.issueDate}` : ""}</span>
       <h3>{cert.title}</h3>
       {cert.description ? <p>{cert.description}</p> : (
-        <p>Recorded credential{cert.category === "governance" ? " in AI management systems (ISO/IEC 42001)" : ""}. Verification details are linked where the issuer provides them.</p>
+        <p>{fillTemplate(copy.certificateFallbackTemplate || "", { governanceSuffix: cert.category === "governance" ? copy.governanceSuffix || "" : "" })}</p>
       )}
       {assetImage && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={assetImage} alt={`Certificate: ${cert.title}`} loading="lazy" style={{ border: "1px solid var(--line)", marginTop: 10 }} />
       )}
-      <div className="card-foot"><CertificateLinks cert={cert} /></div>
+      <div className="card-foot"><CertificateLinks cert={cert} copy={copy} /></div>
     </article>
   );
 }

@@ -7,6 +7,7 @@ const STATIC = [
   ["/", 1, "monthly"],
   ["/research", 0.9, "monthly"],
   ["/engineering", 0.9, "monthly"],
+  ["/services", 0.8, "monthly"],
   ["/publications", 0.8, "monthly"],
   ["/experience", 0.7, "monthly"],
   ["/credentials", 0.7, "monthly"],
