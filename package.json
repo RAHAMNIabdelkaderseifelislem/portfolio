@@ -23,7 +23,7 @@
     "@eslint/eslintrc": "^3.3.7",
     "@playwright/test": "^1.66.1",
     "eslint": "^9.39.5",
-    "eslint-config-next": "^15.5.31"
+    "eslint-config-next": "^16.5.3"
   },
   "type": "module",
   "overrides": {
