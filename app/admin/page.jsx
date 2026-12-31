@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Field, TupleList, ObjList } from "../../components/admin/fields";
 import { BLANK, FIELDS, TITLE } from "../../components/admin/defs";
-import { BlogPanel, FilesPanel, MediaPanel, BackupsPanel, StudioPanel, SiteCopyPanel } from "../../components/admin/panels";
+import { BlogPanel, FilesPanel, MediaPanel, BackupsPanel, StudioPanel, SiteCopyPanel, BookingsPanel } from "../../components/admin/panels";
 import { RahmaniMark } from "../../components/Brand";
 import { PUBLIC_THEME_VARIANTS, normalizeThemeChoice } from "../../lib/themes";
 import "./admin.css"; // admin-only styles (kept out of the public CSS bundle)
@@ -22,7 +22,8 @@ const NAV_GROUPS = [
     ["projects", "Engineering Projects"], ["experience", "Experience"], ["certificates", "Certifications"],
     ["blog", "Blog"], ["courses", "Lecturing"], ["studio", "Course Studio"], ["skills", "Skills"], ["timeline", "Timeline"], ["contact", "Contact"],
   ]],
-  ["Site Content", [["navigation", "Navigation & Footer"], ["services", "Services, Steps & Testimonials"], ["sitecopy", "Page Copy & Labels"]]],
+  ["Site Content", [["navigation", "Navigation & Footer"], ["services", "Services, Steps & Testimonials"], ["availability", "Open Dates for Calls"], ["sitecopy", "Page Copy & Labels"]]],
+  ["Bookings", [["bookings", "Requests & Approvals"]]],
   ["Configuration", [["cv", "CV & Documents"], ["media", "Media Library"], ["seo", "SEO"], ["appearance", "Appearance"]]],
   ["System", [["backups", "Backups & Revisions"], ["raw", "Advanced JSON"], ["security", "Security / Session"]]],
 ];
@@ -43,13 +44,15 @@ const SECTION_META = {
   contact: ["Contact", "Public contact addresses, profile links, WhatsApp buttons, inquiry types and the optional booking link."],
   navigation: ["Navigation & Footer", "Header, Teaching dropdown, footer and /services evidence links — plus the homepage pathway cards. Reorder with ↑ ↓."],
   services: ["Services, Steps & Testimonials", "The /services tracks, how-engagements-start steps, and proof quotes shown on the homepage and /services. Testimonials render only when at least one is visible."],
+  availability: ["Open Dates for Calls", "The dates and times visitors can pick when booking a call on the contact page. Blank services = open for every service; past dates drop out automatically. Publish changes with the main Save button."],
+  bookings: ["Requests & Approvals", "Enquiries and call requests from the contact page. Approving a call adds it to your Google Calendar (automatically once the Calendar API env vars are set, otherwise via the one-click link); rejecting frees the slot."],
   sitecopy: ["Page Copy & Labels", "Every static-page string, template and taxonomy label (home, research, engineering, experience, credentials, blog, publications, course studio, lecturing, services, contact, header/footer)."],
   cv: ["CV & Documents", "CV text blocks plus the uploaded portrait and résumé PDF."],
   media: ["Media Library", "Uploaded images and PDFs, validated server-side by content, never by file name."],
   seo: ["SEO", "Search and sharing behaviour is generated from these records; the fields below override the homepage title/description only."],
   appearance: ["Appearance", "The five public themes. Choose the default for first-time visitors; returning visitors keep the theme they picked themselves. This panel does not change the admin appearance."],
   backups: ["Backups & Revisions", "Named snapshots plus the automatic revision taken before every save."],
-  raw: ["Advanced JSON", "The whole site as JSON (schema v3). Apply validates on Save; Import reads a file."],
+  raw: ["Advanced JSON", "The whole site as JSON (schema v4). Apply validates on Save; Import reads a file."],
   security: ["Security / Session", "How this workspace is authenticated and what the server currently holds."],
 };
 const DRAFT = "adm-draft";
@@ -336,7 +339,7 @@ export default function Admin() {
     ...coll("projects").filter((p) => p.category === "open-source" && (p.visibility ?? "public") === "public" && !String(p.nonDeployedException || "").trim() && (!p.githubUrl || !p.deploymentUrl))
       .map((p) => ({ tab: "projects", text: `Open-source project missing links: “${p.name || p.slug}”.` })),
   ];
-  const hiddenCount = ["papers", "projects", "articles", "certificates", "researchProjects", "courses", "experience", "navigationItems", "serviceTracks", "testimonials", "inquiryTypes", "engagementSteps", "researchQuestions", "engineeringSteps", "speakingTopics", "pathwayCards"]
+  const hiddenCount = ["papers", "projects", "articles", "certificates", "researchProjects", "courses", "experience", "navigationItems", "serviceTracks", "testimonials", "inquiryTypes", "engagementSteps", "researchQuestions", "engineeringSteps", "speakingTopics", "pathwayCards", "availabilitySlots"]
     .reduce((n, k) => n + coll(k).filter((x) => x.visibility === "hidden").length, 0);
   if (hiddenCount > 0) attention.push({ tab: "overview", text: `${hiddenCount} hidden record${hiddenCount === 1 ? "" : "s"} excluded from the public site.` });
   const completeness = [
@@ -611,6 +614,23 @@ export default function Admin() {
                   {objList("engagementSteps", "engagement step")}
                   <p className="sub" style={{ marginTop: 20 }}>Testimonials (homepage + /services — hidden while empty)</p>
                   {objList("testimonials", "testimonial")}
+                </div>
+              )}
+              {tab === "availability" && (
+                <div>
+                  <p className="sub">Open dates for call bookings (/contact)</p>
+                  <p style={{ color: "var(--muted)", maxWidth: "72ch" }}>
+                    Visitors choosing “Book a call” pick from these slots. A slot is held as soon as a
+                    visitor requests it and frees again if you reject the request in Bookings. Leave
+                    “Applies to services” blank for slots open to every service, or list inquiry-type
+                    keys (see Contact) to restrict a slot — e.g. coaching only.
+                  </p>
+                  {objList("availabilitySlots", "open slot")}
+                </div>
+              )}
+              {tab === "bookings" && (
+                <div>
+                  <BookingsPanel setMsg={setMsg} />
                 </div>
               )}
               {tab === "sitecopy" && (

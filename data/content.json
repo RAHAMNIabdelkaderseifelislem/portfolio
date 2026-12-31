@@ -1040,7 +1040,7 @@
       "readingTime": 1
     }
   ],
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "skills": [
     [
       "Agents / AI",
@@ -1332,6 +1332,66 @@
       "visibility": "public"
     },
     {
+      "id": "service-development",
+      "key": "development",
+      "title": "Custom AI Development",
+      "audience": "Teams that need a production system built, not just reviewed",
+      "items": [
+        "LLM and RAG applications: retrieval pipelines, evaluation harnesses, guarded generation",
+        "AI agent systems built from the ground up — FastAPI backends, tools, memory and tracing",
+        "Production hardening: deployment, CI/CD, observability and cost control",
+        "Documentation and handover so your team can operate and extend it independently"
+      ],
+      "ctaLabel": "Discuss a build",
+      "ctaUrl": "",
+      "visibility": "public"
+    },
+    {
+      "id": "service-iso-implementation",
+      "key": "iso-implementation",
+      "title": "ISO/IEC 42001 Implementation",
+      "audience": "Organisations that need an AI management system that survives audit",
+      "items": [
+        "AI management system (AIMS) design aligned to ISO/IEC 42001:2023 clauses and Annex A",
+        "Policy, scope and Statement of Applicability built with your team",
+        "Control implementation with evidence trails your auditors will accept",
+        "Internal audit readiness and certification-stage support (PECB Lead Implementer)"
+      ],
+      "ctaLabel": "Plan your implementation",
+      "ctaUrl": "",
+      "visibility": "public"
+    },
+    {
+      "id": "service-iso-risk-assessment",
+      "key": "iso-risk-assessment",
+      "title": "AI Risk Assessment",
+      "audience": "Teams putting AI systems into production under regulatory pressure",
+      "items": [
+        "AI system inventory and risk register: what is deployed, where, and why",
+        "Impact and likelihood assessment per system, with EU AI Act mapping where relevant",
+        "Risk treatment plans tied to ISO/IEC 42001 Annex A controls",
+        "Residual-risk sign-off pack for management review"
+      ],
+      "ctaLabel": "Assess your AI risks",
+      "ctaUrl": "",
+      "visibility": "public"
+    },
+    {
+      "id": "service-iso-gap-analysis",
+      "key": "iso-gap-analysis",
+      "title": "ISO/IEC 42001 Gap Analysis",
+      "audience": "Organisations preparing for certification or an enterprise audit",
+      "items": [
+        "Current-state assessment against every ISO/IEC 42001 clause and Annex A control",
+        "Gap report with severity ratings and a prioritised remediation roadmap",
+        "Quick wins first: evidence, roles and processes you can fix in weeks",
+        "Follow-up review once remediation closes the gaps"
+      ],
+      "ctaLabel": "Get a gap analysis",
+      "ctaUrl": "",
+      "visibility": "public"
+    },
+    {
       "id": "service-lecturing",
       "key": "lecturing",
       "title": "University Lecturing & Corporate Workshops",
@@ -1377,6 +1437,30 @@
       "id": "inquiry-research",
       "key": "research",
       "label": "Research Collaboration",
+      "visibility": "public"
+    },
+    {
+      "id": "inquiry-development",
+      "key": "development",
+      "label": "Development / Build",
+      "visibility": "public"
+    },
+    {
+      "id": "inquiry-iso-implementation",
+      "key": "iso-implementation",
+      "label": "ISO 42001 Implementation",
+      "visibility": "public"
+    },
+    {
+      "id": "inquiry-iso-risk-assessment",
+      "key": "iso-risk-assessment",
+      "label": "ISO 42001 Risk Assessment",
+      "visibility": "public"
+    },
+    {
+      "id": "inquiry-iso-gap-analysis",
+      "key": "iso-gap-analysis",
+      "label": "ISO 42001 Gap Analysis",
       "visibility": "public"
     }
   ],
@@ -1961,14 +2045,14 @@
       },
       "services": {
         "seoTitle": "Services",
-        "seoDescription": "AI advisory, 1:1 coaching and mentoring, and university lecturing/workshops with AbdElKader Seif El Islem Rahmani — agent & RAG architecture reviews, ISO/IEC 42001 readiness, PhD/paper methodology coaching, in Arabic, English and French.",
+        "seoDescription": "AI advisory, 1:1 coaching and mentoring, custom AI development, ISO/IEC 42001 implementation, AI risk assessment and gap analysis, and university lecturing/workshops with AbdElKader Seif El Islem Rahmani — agent & RAG architecture, governance that survives audit, and justifiable metrics, in Arabic, English and French.",
         "eyebrow": "Services",
         "title": "Work with me",
-        "lede": "Beyond research papers and production systems, I advise teams building AI, coach engineers and researchers, and teach at university level. Three tracks, one standard: decisions that can be justified — in the architecture, the metrics, and the classroom alike.",
+        "lede": "Beyond research papers and production systems, I advise teams building AI, coach engineers and researchers, and teach at university level. Seven tracks, one standard: decisions that can be justified — in the architecture, the metrics, and the classroom alike.",
         "primaryCtaLabel": "Start an enquiry",
         "lecturingRecordLabel": "Lecturing record",
         "tracksIndex": "TRACKS",
-        "tracksTitle": "Three tracks",
+        "tracksTitle": "Seven tracks",
         "processIndex": "PROCESS",
         "processTitle": "How engagements start",
         "directChannelsPrefix": "Direct channels:",
@@ -1996,8 +2080,8 @@
         "professionalMeta": "Lead AI Engineer engagements",
         "inquiryIndex": "INQUIRY",
         "inquiryTitle": "Send an enquiry",
-        "formIntro": "The form routes by inquiry type, so advisory, coaching, lecturing and project requests reach the right conversation immediately. Prefer a direct channel? Email or WhatsApp below work just as well.",
-        "successMessage": "Thank you — your enquiry was sent. I usually reply within a few days.",
+        "formIntro": "Pick the service you need, then choose how I should reply: by email — leave your address and message and I reply within one week — or book a call at a date you pick from my open slots. Call requests are confirmed once I approve them.",
+        "successMessage": "Thank you — your enquiry was sent. I reply by email within one week.",
         "nameLabel": "Your name",
         "emailLabel": "Email",
         "organisationLabel": "Organisation / role",
@@ -2016,8 +2100,83 @@
         "whatsappIntro": "For professional enquiries, these buttons open WhatsApp with the relevant service named. They are complementary activities alongside the academic and platform roles.",
         "whatsAppMessageTemplate": "Hi {name}, I'm interested in your service: {service}. I'd like to discuss a potential project.",
         "profilesIndex": "PROFILES",
-        "profilesTitle": "Profiles & records"
+        "profilesTitle": "Profiles & records",
+        "modeLabel": "How should I reply?",
+        "modeEmailLabel": "Reply by email",
+        "modeEmailNote": "Leave your email and message — I reply within one week.",
+        "modeCallLabel": "Book a call",
+        "modeCallNote": "Pick an open date below. Your request is confirmed by email once I approve it, and the appointment is added to my calendar.",
+        "slotLabel": "Open date & time",
+        "slotPlaceholder": "Select a date",
+        "slotEmptyText": "No open dates right now — please choose the email reply instead.",
+        "slotBookedSuffix": "booked",
+        "submitCallLabel": "Request this slot",
+        "sendingLabel": "Sending…",
+        "bookingSuccessTitle": "Request received",
+        "bookingSuccessEmailText": "Thank you — your enquiry was sent. I reply by email within one week.",
+        "bookingSuccessCallText": "Thank you — your call request for {slot} is received and pending approval. I confirm approved appointments by email, and the call is added to my calendar once approved.",
+        "bookingErrorText": "Sorry, that request could not be sent. Please check the highlighted fields, or email me directly.",
+        "slotUnavailableText": "That date was just taken — please pick another slot, or choose the email reply."
       }
     }
-  }
+  },
+  "availabilitySlots": [
+    {
+      "id": "slot-2027-01-05-1000",
+      "date": "2027-01-05",
+      "time": "10:00",
+      "endTime": "",
+      "durationMinutes": 60,
+      "timezone": "Africa/Algiers",
+      "services": [],
+      "note": "",
+      "visibility": "public"
+    },
+    {
+      "id": "slot-2027-01-07-1400",
+      "date": "2027-01-07",
+      "time": "14:00",
+      "endTime": "",
+      "durationMinutes": 60,
+      "timezone": "Africa/Algiers",
+      "services": [],
+      "note": "",
+      "visibility": "public"
+    },
+    {
+      "id": "slot-2027-01-12-1000",
+      "date": "2027-01-12",
+      "time": "10:00",
+      "endTime": "",
+      "durationMinutes": 45,
+      "timezone": "Africa/Algiers",
+      "services": [
+        "coaching"
+      ],
+      "note": "Coaching calls",
+      "visibility": "public"
+    },
+    {
+      "id": "slot-2027-01-14-1600",
+      "date": "2027-01-14",
+      "time": "16:00",
+      "endTime": "",
+      "durationMinutes": 60,
+      "timezone": "Africa/Algiers",
+      "services": [],
+      "note": "",
+      "visibility": "public"
+    },
+    {
+      "id": "slot-2027-01-19-1000",
+      "date": "2027-01-19",
+      "time": "10:00",
+      "endTime": "",
+      "durationMinutes": 60,
+      "timezone": "Africa/Algiers",
+      "services": [],
+      "note": "",
+      "visibility": "public"
+    }
+  ]
 }

@@ -24,6 +24,7 @@ export const BLANK = {
   researchQuestions: { question: "", body: "", visibility: "public" },
   engineeringSteps: { title: "", body: "", visibility: "public" },
   speakingTopics: { title: "", body: "", visibility: "public" },
+  availabilitySlots: { date: "", time: "", endTime: "", durationMinutes: 60, timezone: "Africa/Algiers", services: [], note: "", visibility: "public" },
 };
 
 export const FIELDS = {
@@ -192,6 +193,16 @@ export const FIELDS = {
     ["body", "Optional detail"],
     ["visibility", "Visibility", "select", VIS],
   ],
+  availabilitySlots: [
+    ["date", "Date", "date", undefined, "The day this call slot is open."],
+    ["time", "Start time", "time"],
+    ["endTime", "End time (optional)", "time", undefined, "Leave blank to use the duration below."],
+    ["durationMinutes", "Duration in minutes", "number"],
+    ["timezone", "Timezone (IANA)", undefined, undefined, "e.g. Africa/Algiers — visitors see and book times in this timezone."],
+    ["services", "Applies to services (keys, comma-separated)", "list", undefined, "Blank = open for every service. Keys match the inquiry types (Admin → Contact): coaching, advisory, development, iso-implementation…"],
+    ["note", "Note shown to visitors (optional)"],
+    ["visibility", "Visibility", "select", VIS],
+  ],
 };
 
 export const ARTICLE_FIELDS = [
@@ -234,4 +245,5 @@ export const TITLE = {
   researchQuestions: (q) => q.question,
   engineeringSteps: (s) => s.title,
   speakingTopics: (t) => t.title,
+  availabilitySlots: (s) => `${s.date || "?"} ${s.time || ""}${s.note ? ` — ${s.note}` : ""}`.trim(),
 };

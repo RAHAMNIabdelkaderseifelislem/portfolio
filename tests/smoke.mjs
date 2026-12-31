@@ -115,5 +115,25 @@ for (const [path, needle] of pages) {
   check("studio download for unknown item is 404", res.status === 404, `(status ${res.status})`);
 }
 
+{
+  const res = await fetch(`${base}/api/availability`);
+  const j = await res.json().catch(() => ({}));
+  check("public availability lists open call slots", res.status === 200 && Array.isArray(j.slots) && j.slots.length > 0 && !!j.slots[0].date && typeof j.slots[0].available === "boolean", `(status ${res.status})`);
+  const denied = await fetch(`${base}/api/bookings`);
+  check("bookings list requires admin (401)", denied.status === 401, `(status ${denied.status})`);
+  const bad = await fetch(`${base}/api/bookings`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: "Smoke Test", email: "not-an-email", serviceKey: "coaching", mode: "email", message: "A sufficiently long smoke message." }),
+  });
+  check("invalid booking submission is rejected (400)", bad.status === 400, `(status ${bad.status})`);
+  const honey = await fetch(`${base}/api/bookings`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ website: "http://spam.example" }),
+  });
+  check("honeypot booking submission is silently accepted", honey.status === 201, `(status ${honey.status})`);
+}
+
 console.log(failures === 0 ? "\nSMOKE OK" : `\nSMOKE FAILED (${failures})`);
 process.exit(failures === 0 ? 0 : 1);

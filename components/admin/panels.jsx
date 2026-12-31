@@ -4,6 +4,7 @@ import { Field, ObjList, SlugPicker, StringList, duplicateItem } from "./fields"
 import { BLANK, ARTICLE_FIELDS, TITLE } from "./defs";
 import { renderMarkdown } from "../../lib/markdown";
 import { slugify } from "../../lib/slug";
+import { zonedTimeToUtc } from "../../lib/calendar";
 
 const adminFetch = (url, init = {}) =>
   fetch(url, { ...init, headers: { "x-admin-request": "1", ...(init.headers || {}) } });
@@ -736,6 +737,127 @@ export function SiteCopyPanel({ site, setPath }) {
           <CopyFields prefix={["site", "labels", group]} values={values} setPath={setPath} />
         </details>
       ))}
+    </div>
+  );
+}
+
+/* ---------------- Bookings & enquiries (approvals) ---------------- */
+
+function fmtSlot(b) {
+  if (!b?.slotDate) return "";
+  try {
+    const instant = zonedTimeToUtc(b.slotDate, b.slotTime || "10:00", b.slotTimezone || "Africa/Algiers");
+    return new Intl.DateTimeFormat("en-GB", {
+      weekday: "short", day: "numeric", month: "short", year: "numeric",
+      hour: "2-digit", minute: "2-digit", timeZone: b.slotTimezone || "Africa/Algiers",
+    }).format(instant);
+  } catch { return `${b.slotDate} ${b.slotTime || ""}`; }
+}
+
+export function BookingsPanel({ setMsg }) {
+  const [bookings, setBookings] = useState([]);
+  const [calendarConfigured, setCalendarConfigured] = useState(false);
+  const [busyId, setBusyId] = useState("");
+  const [loaded, setLoaded] = useState(false);
+
+  const load = useCallback(async () => {
+    const r = await adminFetch("/api/bookings", { cache: "no-store" }).catch(() => null);
+    const j = r ? await r.json().catch(() => ({})) : {};
+    if (r?.ok) {
+      setBookings(Array.isArray(j.bookings) ? j.bookings : []);
+      setCalendarConfigured(Boolean(j.calendarConfigured));
+    } else if (setMsg) setMsg({ e: true, t: j.error || "Could not load booking requests." });
+    setLoaded(true);
+  }, [setMsg]);
+
+  useEffect(() => { load(); }, [load]);
+
+  async function act(id, action) {
+    setBusyId(id);
+    if (setMsg) setMsg(null);
+    const r = await adminFetch("/api/bookings", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, action }),
+    }).catch(() => null);
+    const j = r ? await r.json().catch(() => ({})) : {};
+    setBusyId("");
+    if (r?.ok) {
+      if (setMsg) setMsg({ t: action === "approve" ? "Approved — the requester is confirmed pending your email, and the call is on its way to your calendar." : "Request rejected — the slot is open again." });
+      await load();
+    } else if (setMsg) setMsg({ e: true, t: j.error || "That action failed." });
+  }
+
+  const pending = bookings.filter((b) => b.status === "new");
+  const history = bookings.filter((b) => b.status !== "new");
+
+  const card = (b) => (
+    <div key={b.id} style={{ border: "1px solid var(--line)", borderRadius: 10, padding: "14px 16px", marginBottom: 12, background: "var(--surface)" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "baseline" }}>
+        <b>{b.name}</b>
+        <span className="meta">{b.ref}</span>
+        <span className="meta" style={{ marginLeft: "auto" }}>
+          {b.status === "new" ? "Waiting for approval" : b.status === "approved" ? "Approved" : "Rejected"}
+        </span>
+      </div>
+      <p className="meta" style={{ marginTop: 6 }}>
+        <a href={`mailto:${b.email}`}>{b.email}</a>
+        {b.organisation ? ` · ${b.organisation}` : ""} · {b.serviceLabel || b.serviceKey}
+        {" · "}{b.mode === "call" ? `Call${b.slotDate ? ` — ${fmtSlot(b)}` : ""}` : "Email reply (within a week)"}
+      </p>
+      {b.message && <p style={{ whiteSpace: "pre-wrap", margin: "8px 0 0" }}>{b.message}</p>}
+      {b.mode === "call" && b.status === "approved" && (
+        <p className="meta" style={{ marginTop: 8 }}>
+          {b.calendarStatus === "synced" && b.calendarHtmlLink
+            ? <>Added to your Google Calendar. <a href={b.calendarHtmlLink} target="_blank" rel="noopener noreferrer">Open the event ↗</a></>
+            : b.calendarStatus === "sync-error"
+              ? <>Calendar sync failed{b.calendarError ? ` (${b.calendarError})` : ""}. </>
+              : <>Calendar API not configured — </>}
+          {b.calendarStatus !== "synced" && b.calendarHtmlLink
+            ? <a href={b.calendarHtmlLink} target="_blank" rel="noopener noreferrer">Open the event ↗</a>
+            : b.calendarTemplateUrl
+              ? <a href={b.calendarTemplateUrl} target="_blank" rel="noopener noreferrer">Add to Google Calendar ↗</a>
+              : null}
+        </p>
+      )}
+      <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+        <button type="button" className="btn" disabled={busyId === b.id || b.status === "approved"} onClick={() => act(b.id, "approve")}>
+          {b.mode === "call" ? "Approve & add to calendar" : "Mark replied"}
+        </button>
+        <button type="button" className="btn d" disabled={busyId === b.id || b.status === "rejected"} onClick={() => act(b.id, "reject")}>
+          Reject
+        </button>
+        <span className="meta" style={{ marginLeft: "auto", alignSelf: "center" }}>
+          {new Date(b.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
+        </span>
+      </div>
+    </div>
+  );
+
+  return (
+    <div>
+      <p className="sub">Call requests &amp; email enquiries</p>
+      <p style={{ color: "var(--muted)", maxWidth: "72ch" }}>
+        Visitors pick a service and a reply method on the contact page. Call requests hold the
+        chosen open date (publish dates under Site Content → Open Dates for Calls) until you act.
+        Approving a call adds it to your main Google Calendar automatically when the Calendar API
+        credentials are configured{calendarConfigured ? "" : " — until then, use the “Add to Google Calendar” link on the approved request"}.
+      </p>
+      {loaded && bookings.length === 0 && (
+        <p style={{ color: "var(--muted)" }}>No requests yet. New enquiries and call requests from the contact page will appear here.</p>
+      )}
+      {pending.length > 0 && (
+        <>
+          <p className="sub" style={{ marginTop: 16 }}>Waiting for approval ({pending.length})</p>
+          {pending.map(card)}
+        </>
+      )}
+      {history.length > 0 && (
+        <>
+          <p className="sub" style={{ marginTop: 16 }}>History</p>
+          {history.map(card)}
+        </>
+      )}
     </div>
   );
 }
