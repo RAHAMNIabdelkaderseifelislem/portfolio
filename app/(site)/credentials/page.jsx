@@ -39,7 +39,7 @@ export default async function CredentialsPage() {
       {featured.length > 0 && (
         <section className="block">
           <SectionHeading index="FEATURED" title="Featured credentials" />
-          <div className="card-grid">
+          <div className="card-grid card-grid-auto">
             {featured.map((cert) => <CertificateCard key={cert.slug} cert={cert} />)}
           </div>
         </section>
@@ -80,9 +80,6 @@ export default async function CredentialsPage() {
             <div className="spec-row" key={i}><dt>{r[0]}</dt><dd>{r[1]}</dd></div>
           ))}
         </dl>
-        <p className="meta" style={{ marginTop: 16 }}>
-          Writing categories include {Object.values(ARTICLE_CATEGORY_LABELS).join(", ").toLowerCase()} — see the <a href="/blog">blog</a>.
-        </p>
         <Tags tags={["ISO/IEC 42001", "FastAPI", "PostgreSQL", "Agentic AI", "RAG"]} />
       </section>
     </div>

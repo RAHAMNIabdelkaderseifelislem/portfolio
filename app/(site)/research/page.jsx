@@ -151,7 +151,7 @@ export default async function ResearchPage() {
           <div>
             <p>
               Co-authors across the publication record — the local research community at the University of
-              Naama – Salhi Ahmed, the University of Saida, and national conferences (NCMAI, NCIIT) where
+              Naama – Salhi Ahmed, the University of Saida, and national conferences (NCMAI’26, NCIIT’26) where
               much of this work was first presented and challenged.
             </p>
             <dl className="spec" style={{ marginTop: 18 }}>

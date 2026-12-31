@@ -24,12 +24,15 @@ export function cvHref(content) {
   return content?.assets?.cv ? `/api/asset/cv?v=${content.assets.cv.updated}` : `/${content?.cv?.file || "cv.pdf"}`;
 }
 
-/** Group courses by academic year, then semester (newest year first). */
+/** Group courses by academic year, then semester (newest year first).
+ *  Year labels are normalised ("2026-2027" / "2026 - 2027" → "2026–2027") so a
+ *  hyphen/en-dash mix in stored data can never split one academic year in two. */
 export function groupCourses(courses) {
   const years = [];
   for (const c of courses || []) {
-    let y = years.find((x) => x.year === c.year);
-    if (!y) years.push((y = { year: c.year, sems: [] }));
+    const yearLabel = String(c.year || "").replace(/\s*-\s*/g, "–").trim() || c.year;
+    let y = years.find((x) => x.year === yearLabel);
+    if (!y) years.push((y = { year: yearLabel, sems: [] }));
     let s = y.sems.find((x) => x.name === c.semester);
     if (!s) y.sems.push((s = { name: c.semester, items: [] }));
     s.items.push(c);

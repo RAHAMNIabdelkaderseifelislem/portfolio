@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getPublicContent } from "../../lib/content";
 import { SITE_URL, absolute } from "../../lib/seo";
 import { ARTICLE_CATEGORY_LABELS } from "../../lib/schema";
+import { ensurePeriod } from "../../lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,7 @@ export function buildRss(content) {
       `      <link>${esc(link)}</link>`,
       `      <guid isPermaLink="true">${esc(link)}</guid>`,
       date ? `      <pubDate>${date}</pubDate>` : "",
-      `      <description>${esc(a.excerpt || a.title)}</description>`,
+      `      <description>${esc(ensurePeriod(a.excerpt || a.title))}</description>`,
       `      <category>${esc(ARTICLE_CATEGORY_LABELS[a.category] || a.category || "")}</category>`,
       `      <author>${esc(a.author || p.name || "")}</author>`,
       "    </item>",
@@ -34,7 +35,7 @@ export function buildRss(content) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>${esc(p.shortName || "A.E.S. Rahmani")} — articles</title>
+    <title>A.E.S. Rahmani — articles</title>
     <link>${esc(SITE_URL)}</link>
     <description>${esc(p.intro || "Technical writing on agentic AI, LLM systems and production engineering.")}</description>
     <language>en</language>

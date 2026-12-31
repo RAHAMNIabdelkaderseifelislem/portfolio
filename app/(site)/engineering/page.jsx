@@ -25,7 +25,7 @@ export default async function EngineeringPage() {
   const c = await getPublicContent();
   const projects = c.projects || [];
   const categories = [...new Set(projects.map((x) => x.category || "independent"))];
-  const ordered = ["production", "open-source", "research-implementation", "independent", "private"].filter((x) => categories.includes(x));
+  const ordered = ["production", "prototype", "open-source", "research-implementation", "independent", "private"].filter((x) => categories.includes(x));
 
   return (
     <div className="w">

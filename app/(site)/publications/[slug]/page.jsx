@@ -34,6 +34,7 @@ export default async function PublicationPage({ params }) {
   const relatedProject = pub.relatedResearchProject
     ? (c.researchProjects || []).find((r) => r.slug === pub.relatedResearchProject)
     : (c.researchProjects || []).find((r) => (r.relatedPublications || []).includes(slug));
+  const relatedArticles = (c.articles || []).filter((a) => (a.relatedPublications || []).includes(slug));
   const statusLabel = PUBLICATION_STATUS_LABELS[pub.status] || pub.status || "Published";
 
   const ld = {
@@ -52,63 +53,102 @@ export default async function PublicationPage({ params }) {
     ["Date", fmtDate(pub.year, pub.month)],
     ["Pages", pub.pages],
     ["ISBN", pub.isbn],
-    ["Authors", authorList(pub).join(", ")],
   ].filter(([, v]) => v);
+
+  const themes = (pub.tags || []).filter(Boolean);
+  const takeaway = relatedProject?.summary
+    ? `Within ${relatedProject.title}: ${relatedProject.summary}`
+    : themes.length
+      ? `Contributes to ${themes.join(", ")} within the research programme on autonomous, self-improving agents — the thread connecting this publication to practice.`
+      : "Part of the research programme on how intelligent systems improve — see the research page for how the threads connect.";
 
   return (
     <div className="w">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(ld) }} />
-      <div className="page-head reading">
+      <div className="page-head">
         <Crumbs items={[{ name: "Home", path: "/" }, { name: "Publications", path: "/publications" }, { name: "Publication" }]} />
-        <p style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
-          <span className={`badge${pub.status && pub.status !== "published" ? " blue" : ""}`}>{statusLabel}</span>
-          {pub.featured && <span className="badge amber">Featured</span>}
-        </p>
-        <h1 style={{ fontSize: "clamp(1.8rem,3.6vw,2.6rem)" }}>{pub.title}</h1>
-        <p className="meta" style={{ marginTop: 14 }}>
-          {authorList(pub).join(", ")}
-          <br />
-          {[pub.venue, pub.type, fmtDate(pub.year, pub.month)].filter(Boolean).join(" · ")}
-        </p>
-        <div className="hero-actions">
-          {publisherUrl && <a className="btn primary small" href={safeUrl(publisherUrl)} target="_blank" rel="noopener noreferrer">Publisher page ↗</a>}
-          {doi && <a className="btn small" href={doi} target="_blank" rel="noopener noreferrer">DOI: {String(pub.doi).replace(/^https?:\/\/doi\.org\//i, "")}</a>}
-          {safeUrl(pub.pdfUrl) !== "#" && <a className="btn small" href={safeUrl(pub.pdfUrl)} target="_blank" rel="noopener noreferrer">PDF ↗</a>}
-        </div>
       </div>
 
-      <div className="reading" style={{ paddingBottom: 16 }}>
-        <h2 style={{ fontSize: "1.4rem", margin: "10px 0 12px" }}>Abstract</h2>
-        {pub.abstract ? (
-          <p style={{ color: "var(--muted)" }}>{pub.abstract}</p>
-        ) : (
-          <p style={{ color: "var(--muted)" }}>
-            No abstract is stored with this record. The publisher page{doi ? " (linked via the DOI above)" : ""} carries the
-            version of record and its abstract where the publisher provides one.
+      <div className="pub-layout">
+        <div>
+          <p style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
+            <span className={`badge${pub.status && pub.status !== "published" ? " blue" : ""}`}>{statusLabel}</span>
+            {pub.featured && <span className="badge amber">Featured</span>}
           </p>
-        )}
-
-        <dl className="spec" style={{ marginTop: 28 }}>
-          {metaRows.map(([k, v]) => (
-            <div className="spec-row" key={k}><dt>{k}</dt><dd>{String(v)}</dd></div>
-          ))}
-        </dl>
-        <div style={{ marginTop: 10 }}><Tags tags={pub.tags} /></div>
-
-        <h2 style={{ fontSize: "1.4rem", margin: "36px 0 4px" }}>Cite this work</h2>
-        <p className="meta">Plain citation</p>
-        <div className="cite-box">{citationText(pub)}</div>
-        <CopyButton text={citationText(pub)} label="Copy citation" />
-        <p className="meta" style={{ marginTop: 20 }}>BibTeX</p>
-        <div className="cite-box">{bibtexText(pub)}</div>
-        <CopyButton text={bibtexText(pub)} label="Copy BibTeX" />
-
-        {relatedProject && (
-          <p style={{ marginTop: 30 }}>
-            Part of the research project <a href={`/research#${relatedProject.slug}`}>{relatedProject.title}</a>.
+          <h1 style={{ fontSize: "clamp(1.8rem,3.6vw,2.6rem)" }}>{pub.title}</h1>
+          <p className="meta" style={{ marginTop: 14 }}>
+            {authorList(pub).join(", ")}
+            <br />
+            {[pub.venue, pub.type, fmtDate(pub.year, pub.month)].filter(Boolean).join(" · ")}
           </p>
-        )}
-        <p style={{ marginTop: 18 }}><a href="/publications">← All publications</a></p>
+          <div className="hero-actions">
+            {publisherUrl && <a className="btn primary small" href={safeUrl(publisherUrl)} target="_blank" rel="noopener noreferrer">Publisher page ↗</a>}
+            {doi && <a className="btn small" href={doi} target="_blank" rel="noopener noreferrer">DOI: {String(pub.doi).replace(/^https?:\/\/doi\.org\//i, "")}</a>}
+            {safeUrl(pub.pdfUrl) !== "#" && <a className="btn small" href={safeUrl(pub.pdfUrl)} target="_blank" rel="noopener noreferrer">PDF ↗</a>}
+          </div>
+
+          <h2 style={{ fontSize: "1.4rem", margin: "10px 0 12px" }}>Abstract</h2>
+          {pub.abstract ? (
+            <p style={{ color: "var(--muted)" }}>{pub.abstract}</p>
+          ) : (
+            <p style={{ color: "var(--muted)" }}>
+              Abstract forthcoming for this record — the publisher page{doi ? " (linked via the DOI)" : ""} carries the
+              version of record where the publisher provides one.
+            </p>
+          )}
+
+          <div className="takeaway">
+            <p className="annotation" style={{ margin: "0 0 10px" }}>Why it matters in practice</p>
+            <p style={{ margin: 0, color: "var(--muted)" }}>{takeaway}</p>
+            <p className="meta" style={{ marginTop: 12 }}>
+              <a href={relatedProject ? `/research#${relatedProject.slug}` : "/research"}>Research programme →</a>
+            </p>
+          </div>
+
+          <div style={{ marginTop: 24 }}><Tags tags={pub.tags} /></div>
+          <p style={{ marginTop: 28 }}><a href="/publications">← All publications</a></p>
+        </div>
+
+        <aside className="pub-aside" aria-label="Publication record and citation">
+          <p className="annotation" style={{ margin: "0 0 6px" }}>Record</p>
+          <dl className="spec">
+            {metaRows.map(([k, v]) => (
+              <div className="spec-row" key={k}><dt>{k}</dt><dd>{String(v)}</dd></div>
+            ))}
+          </dl>
+          {doi && (
+            <p className="meta" style={{ marginTop: 14 }}>
+              DOI <a href={doi} target="_blank" rel="noopener noreferrer">{String(pub.doi).replace(/^https?:\/\/doi\.org\//i, "")} ↗</a>
+            </p>
+          )}
+
+          <p className="annotation" style={{ margin: "26px 0 4px" }}>Cite this work</p>
+          <p className="meta">APA citation</p>
+          <div className="cite-box" style={{ marginBottom: 10 }}>{citationText(pub)}</div>
+          <CopyButton text={citationText(pub)} label="Copy citation" />
+          <p className="meta" style={{ marginTop: 20 }}>BibTeX</p>
+          <div className="cite-box" style={{ marginBottom: 10 }}>{bibtexText(pub)}</div>
+          <CopyButton text={bibtexText(pub)} label="Copy BibTeX" />
+
+          {(relatedProject || relatedArticles.length > 0) && (
+            <>
+              <p className="annotation" style={{ margin: "26px 0 10px" }}>Related</p>
+              {relatedProject && (
+                <p className="meta" style={{ marginTop: 0 }}>
+                  Research project: <a href={`/research#${relatedProject.slug}`}>{relatedProject.title} →</a>
+                </p>
+              )}
+              {relatedArticles.length > 0 && (
+                <p className="meta">
+                  From the blog:{" "}
+                  {relatedArticles.map((a, i) => (
+                    <span key={a.slug}>{i ? " · " : ""}<a href={`/blog/${a.slug}`}>{a.title}</a></span>
+                  ))}
+                </p>
+              )}
+            </>
+          )}
+        </aside>
       </div>
     </div>
   );

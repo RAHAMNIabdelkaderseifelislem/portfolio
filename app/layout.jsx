@@ -6,23 +6,23 @@ import { PUBLIC_THEMES, PUBLIC_THEME_IDS, DEFAULT_PUBLIC_THEME, THEME_STORAGE_KE
 export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "AbdElKader Seif El Islem Rahmani — AI Researcher & Engineer",
+    default: "AbdElKader Seif El Islem Rahmani — AI Researcher, Engineer & Advisor",
     template: "%s — A.E.S. Rahmani",
   },
   description:
-    "AI researcher investigating autonomous, self-improving LLM agents, and an engineer shipping production AI systems. Publications, engineering case studies, lecturing, credentials and technical writing.",
+    "AI researcher investigating autonomous, self-improving LLM agents, and an engineer shipping production AI systems — plus AI advisory, coaching and university lecturing. Publications, engineering case studies, lecturing, credentials and technical writing.",
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     siteName: "A.E.S. Rahmani",
-    title: "AbdElKader Seif El Islem Rahmani — AI Researcher & Engineer",
+    title: "AbdElKader Seif El Islem Rahmani — AI Researcher, Engineer & Advisor",
     description:
-      "Researching how intelligent systems improve. Building the systems that make it possible. Research on self-improving agents; engineering of production AI systems.",
+      "Researching how intelligent systems improve. Building the systems that make it possible — and advising teams and teaching the next engineers. Research on self-improving agents; engineering of production AI systems.",
     url: "/",
   },
   twitter: {
     card: "summary",
-    title: "AbdElKader Seif El Islem Rahmani — AI Researcher & Engineer",
+    title: "AbdElKader Seif El Islem Rahmani — AI Researcher, Engineer & Advisor",
     description: "Researching how intelligent systems improve. Building the systems that make it possible.",
   },
   manifest: "/manifest.webmanifest",

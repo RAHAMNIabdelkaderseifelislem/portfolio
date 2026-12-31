@@ -32,7 +32,7 @@ export default async function CourseStudioPage() {
         {courses.length ? (
           <div className="card-grid">
             {courses.map((course) => (
-              <article className="card" key={course.slug}>
+              <article className="card studio-card" key={course.slug}>
                 <h2 style={{ fontSize: "1.25rem", marginBottom: 6 }}>
                   <a href={`/course-studio/${course.slug}`}>{course.title}</a>
                 </h2>

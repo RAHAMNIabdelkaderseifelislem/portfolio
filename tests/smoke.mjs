@@ -108,7 +108,7 @@ for (const [path, needle] of pages) {
   const homeText = await homeRes.text();
   const navStart = homeText.indexOf('nav-links');
   const navHtml = navStart >= 0 ? homeText.slice(navStart, navStart + 2000) : "";
-  check("header nav omits course studio", homeRes.status === 200 && navStart >= 0 && !navHtml.includes('href="/course-studio"'));
+  check("header nav surfaces Teaching dropdown with course studio", homeRes.status === 200 && navStart >= 0 && navHtml.includes("Teaching") && navHtml.includes('href="/course-studio"'));
 }
 {
   const res = await fetch(`${base}/api/studio/download?course=nope&item=nope`);

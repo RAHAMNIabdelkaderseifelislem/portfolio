@@ -10,6 +10,7 @@ export const NAV = [
   ["/engineering", "Engineering"],
   ["/experience", "Experience"],
   ["/credentials", "Credentials"],
+  ["/services", "Services"],
   ["/blog", "Blog"],
   ["/lecturing", "Lecturing"],
   ["/contact", "Contact"],
@@ -34,11 +35,28 @@ export function SiteHeader({ shortName, defaultTheme }) {
           {open ? "Close" : "Menu"}
         </button>
         <div id="site-nav-links" className={`nav-links${open ? " open" : ""}`}>
-          {NAV.map(([href, label]) => (
+          {NAV.filter(([href]) => href !== "/contact").map(([href, label]) => (
             <a key={href} href={href} {...(isCurrent(href) ? { "aria-current": "page" } : {})} onClick={() => setOpen(false)}>
               {label}
             </a>
           ))}
+          <div className="nav-dd">
+            <button
+              type="button"
+              className="nav-dd-btn"
+              aria-haspopup="true"
+              {...(pathname.startsWith("/lecturing") || pathname.startsWith("/course-studio") ? { "aria-current": "page" } : {})}
+            >
+              Teaching <span aria-hidden="true">▾</span>
+            </button>
+            <div className="nav-dd-menu">
+              <a href="/lecturing" {...(isCurrent("/lecturing") ? { "aria-current": "page" } : {})} onClick={() => setOpen(false)}>Lecturing</a>
+              <a href="/course-studio" {...(isCurrent("/course-studio") ? { "aria-current": "page" } : {})} onClick={() => setOpen(false)}>Course Studio</a>
+            </div>
+          </div>
+          <a href="/contact" {...(isCurrent("/contact") ? { "aria-current": "page" } : {})} onClick={() => setOpen(false)}>
+            Contact
+          </a>
         </div>
         <ThemeSelector defaultTheme={defaultTheme} />
       </nav>

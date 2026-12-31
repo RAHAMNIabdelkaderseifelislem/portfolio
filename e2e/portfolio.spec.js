@@ -472,8 +472,8 @@ test.describe("course studio", () => {
     const missingRes = await page.context().request.get("/course-studio/does-not-exist");
     expect(missingRes.status()).toBe(404);
 
-    // Course Studio is no longer in the main navigation.
-    await expect(page.locator('.nav-links a[href="/course-studio"]')).toHaveCount(0);
+    // Course Studio is surfaced via the Teaching dropdown in the main navigation.
+    await expect(page.locator('.nav-links a[href="/course-studio"]')).toHaveCount(1);
   });
 });
 

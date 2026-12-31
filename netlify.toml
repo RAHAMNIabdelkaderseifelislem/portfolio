@@ -10,3 +10,27 @@
     Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; frame-src 'self' https://app.netlify.com https://drive.google.com https://docs.google.com https://view.officeapps.live.com"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Legacy/typo publication slugs: keep old URLs alive with permanent redirects
+# (fully effective once the corrected slugs are set in the admin).
+[[redirects]]
+  from = "/publications/augmeting-research-through-ai-workflows"
+  to = "/publications/augmenting-research-through-ai-workflows"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/publications/dziribert-beyon-its-native-dialect"
+  to = "/publications/dziribert-beyond-its-native-dialect"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/resume"
+  to = "/credentials"
+  status = 301
+
+[[redirects]]
+  from = "/about"
+  to = "/"
+  status = 301

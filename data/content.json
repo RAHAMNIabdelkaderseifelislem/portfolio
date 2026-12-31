@@ -2,7 +2,7 @@
   "profile": {
     "name": "AbdElKader Seif El Islem Rahmani",
     "shortName": "A.E.S. Rahmani",
-    "kicker": "AI Researcher & Engineer",
+    "kicker": "AI Researcher, Engineer & Advisor",
     "headline": "Researching how intelligent systems improve. Building the systems that make it possible.",
     "intro": "AI researcher and engineer exploring autonomous and self-improving agents while developing practical AI systems for real-world applications.",
     "researchFocus": "Generative AI methods for autonomous agents and self-improvement behavior — PhD in Computer Science (Artificial Intelligence), University of Naama – Salhi Ahmed.",
@@ -48,7 +48,7 @@
     {
       "title": "Architectural Patterns for Self-Improving Intelligent Agents: A Systematic Survey of Generative and Cognitive Approaches",
       "authors": "AbdElKader Seif El Islem Rahmani, Yasser Yahiaoui, Abdelghani Bouziane",
-      "venue": "SN Computer Science, vol. 7",
+      "venue": "SN Computer Science, vol. 7, article 746",
       "type": "Journal article",
       "year": "2026",
       "month": "09",
@@ -131,7 +131,7 @@
     {
       "title": "MIND-META: A Monitoring-Based Adaptive Strategy for Non-Stationary Multi-Agent Collaboration",
       "authors": "AbdElKader Seif El Islem Rahmani, Yasser Yahiaoui, Abdelghani Bouziane, Anes Abdelouahab Mahammedi, Mohammed Maati",
-      "venue": "NCIIT26, University of Saida",
+      "venue": "NCIIT'26, University of Saida",
       "type": "Conference paper",
       "year": "2026",
       "month": "09",
@@ -159,7 +159,7 @@
     {
       "title": "Semantic Annotation of Arabic Text: A Pipeline-Centric Review",
       "authors": "Anes Abdelouahab Mahammedi, Abdelghani Bouziane, Yasser Yahiaoui, Djelloul Bouchiha, AbdElKader Seif El Islem Rahmani, Mohammed Maati",
-      "venue": "NCIIT26, University of Saida",
+      "venue": "NCIIT'26, University of Saida",
       "type": "Conference paper (co-authored review)",
       "year": "2026",
       "month": "09",
@@ -187,7 +187,7 @@
     {
       "title": "Arabic Dialect Identification on Social Media: A Review of Datasets, Models, and Emerging Trends",
       "authors": "Mohammed Maati, Abdelghani Bouziane, Djelloul Bouchiha, Anes Abdelouahab Mahammedi, AbdElKader Seif El Islem Rahmani",
-      "venue": "NCIIT26, University of Saida",
+      "venue": "NCIIT'26, University of Saida",
       "type": "Conference paper (co-authored review)",
       "year": "2026",
       "month": "09",
@@ -233,7 +233,7 @@
       "visibility": "public"
     },
     {
-      "date": "Sep 2026 · NCIIT26",
+      "date": "Sep 2026 · NCIIT'26",
       "text": "Adaptation: monitoring-based strategy for non-stationary multi-agent collaboration, plus two co-authored Arabic NLP reviews.",
       "id": "sep-2026-nciit26-4",
       "visibility": "public"
@@ -376,7 +376,7 @@
   "experience": [
     {
       "org": "Systelium",
-      "role": "Lead AI Engineer (freelance)",
+      "role": "Lead AI Engineer",
       "period": "06/2025 – present · Remote, France",
       "lines": [
         [
@@ -400,7 +400,7 @@
     },
     {
       "org": "AgriTechly",
-      "role": "Deep Learning Engineer",
+      "role": "Backend Engineer & Data Scientist",
       "period": "07/2023 – 06/2024 · Remote",
       "lines": [
         [
@@ -454,15 +454,15 @@
     ],
     [
       "Governance",
-      "ISO/IEC 42001 Lead Implementer training, AI risk and lifecycle management"
+      "ISO/IEC 42001 Lead Implementer (PECB certified), AI risk and lifecycle management"
     ]
   ],
   "cv": {
     "file": "AbdElKader_Seif_El_Islem_Rahmani_-_AI_ML_Engineer.pdf",
-    "headline": "Senior AI Engineer | Agentic AI, LLM Systems & AI Infrastructure",
+    "headline": "Lead AI Engineer | Agentic AI, LLM Systems & AI Infrastructure",
     "experience": [
-      "Lead AI Engineer (Freelance), Systelium — 06/2025–present",
-      "Deep Learning Engineer, AgriTechly — 07/2023–06/2024",
+      "Lead AI Engineer, Systelium — 06/2025–present",
+      "Backend Engineer & Data Scientist, AgriTechly — 07/2023–06/2024",
       "Independent Freelance Developer / AI Consultant — 01/2020–present"
     ],
     "education": [
@@ -562,7 +562,7 @@
       "description": "Production AI platform for a French client: enterprise document workflows on FastAPI, PostgreSQL, async processing and microservices, with Google Gemini integrated into production workflows. Sole technical owner from prototype to production.",
       "problem": "Enterprise workflows with heavy manual document handling.",
       "motivation": "Replace manual document handling with a dependable AI-assisted platform that survives real production use.",
-      "role": "Lead AI Engineer (freelance), sole technical owner",
+      "role": "Lead AI Engineer, sole technical owner",
       "contributions": "Architecture and implementation end-to-end: backend (FastAPI, PostgreSQL), async processing, microservices, Docker deployment, CI/CD, and production Gemini integration.",
       "architecture": "FastAPI services backed by PostgreSQL, asynchronous processing workers, containerised with Docker and shipped through CI/CD. Gemini is called inside production workflows behind the platform's own API boundary.",
       "technologies": [
@@ -593,14 +593,14 @@
     {
       "slug": "agritechly-plant-disease-detection",
       "name": "AgriTechly Plant Disease Detection",
-      "category": "production",
+      "category": "prototype",
       "status": "archived",
       "visibility": "public",
       "featured": false,
-      "description": "Deep-learning system for plant disease detection, carried through the full ML workflow: data preparation, training, evaluation, optimisation and deployment.",
+      "description": "Experimental prototype (2024 startup programme): deep-learning system for plant disease detection, carried through the full ML workflow: data preparation, training, evaluation, optimisation and deployment.",
       "problem": "Detecting plant disease reliably enough to be useful in practice, not just in a notebook.",
       "motivation": "A complete, measurable ML pipeline rather than a one-off model demo.",
-      "role": "Deep Learning Engineer",
+      "role": "Backend Engineer & Data Scientist",
       "contributions": "End-to-end ML workflow: data prep, model training, evaluation, optimisation and deployment.",
       "architecture": "Deep-learning models served after an evaluation and optimisation stage; exact serving stack not specified in the public record.",
       "technologies": [
@@ -618,7 +618,7 @@
         "computer vision",
         "ML systems"
       ],
-      "nonDeployedException": "",
+      "nonDeployedException": "2024 experimental prototype — outcomes recorded; no live deployment is linked.",
       "id": "agritechly-plant-disease-detection",
       "createdAt": "2026-12-24T09:05:53.576Z",
       "updatedAt": "2026-12-24T09:05:53.576Z"
@@ -892,7 +892,7 @@
       "slug": "adaptive-multi-agent-collaboration",
       "title": "Adaptive Multi-Agent Collaboration in Non-Stationary Settings",
       "summary": "Monitoring-based adaptation (MIND-META) for teams of agents whose environment — and each other — keep changing.",
-      "description": "When the environment is non-stationary, fixed collaboration strategies decay. MIND-META monitors collaboration health and adapts strategy accordingly. Two co-authored Arabic NLP reviews (NCIIT26) run in parallel as part of the local research community's agenda.",
+      "description": "When the environment is non-stationary, fixed collaboration strategies decay. MIND-META monitors collaboration health and adapts strategy accordingly. Two co-authored Arabic NLP reviews (NCIIT'26) run in parallel as part of the local research community's agenda.",
       "status": "active",
       "featured": false,
       "visibility": "public",
@@ -974,7 +974,7 @@
       "references": [
         "Architectural Patterns for Self-Improving Intelligent Agents — SN Computer Science. DOI: 10.1007/s42979-026-05333-6",
         "Retention-Augmented Voice Assistant — SPECOM 2025, Springer Nature Switzerland. DOI: 10.1007/978-3-032-07956-5_11",
-        "MIND-META — NCIIT26, University of Saida."
+        "MIND-META — NCIIT'26, University of Saida."
       ],
       "content": "Three threads, one programme: can an intelligent system become *measurably* better through experience, without silently losing what it knew?\n\n## Memory is a cost, not a feature\n\nRetention-augmented design starts from the uncomfortable observation that remembering everything is neither possible nor desirable. The SPECOM 2025 voice-assistant architecture treats retention as an explicit, evaluated component — including what the design refuses to store, on privacy grounds.\n\n## Self-improvement has boundary conditions\n\nIsolating the stochastic mechanisms behind self-improvement in LLM agents (NCMAI'26) is a way of asking where the improvement story stops being true: which gains survive a change of context, and which were noise wearing a lab coat? The systematic survey in SN Computer Science maps the architectural patterns the field has proposed, so the boundary questions can be asked against the whole landscape rather than one system.\n\n## Adaptation needs monitoring\n\nIn multi-agent collaboration under non-stationarity, MIND-META's premise is that strategy should follow monitored health, not habit. Adaptation without monitoring is just drift with better marketing.\n\nThe through-line is evaluation: retention, improvement and adaptation are claims only when something measured them. That is the thread from [the publications](/publications) to the [research programme](/research) behind them.",
       "id": "notes-on-self-improving-agents",
@@ -1029,7 +1029,7 @@
     ],
     [
       "Governance",
-      "ISO/IEC 42001 Lead Implementer training, AI risk and lifecycle management"
+      "ISO/IEC 42001 Lead Implementer (PECB certified), AI risk and lifecycle management"
     ]
   ],
   "certificates": [
@@ -1038,9 +1038,9 @@
       "slug": "iso-iec-42001-lead-implementer-certificate-pecb",
       "title": "ISO/IEC 42001 Lead Implementer Certificate, PECB",
       "issuer": "PECB",
-      "issueDate": "",
+      "issueDate": "2026-08-26",
       "expirationDate": "",
-      "credentialId": "",
+      "credentialId": "9924748-2026-08",
       "verificationUrl": "",
       "image": "",
       "pdf": "",

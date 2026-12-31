@@ -3,6 +3,7 @@ import { SectionHeading, ArticleCard } from "../../../components/Cards";
 import { Crumbs } from "../../../components/PageBits";
 import { ARTICLE_CATEGORIES, ARTICLE_CATEGORY_LABELS } from "../../../lib/schema";
 import { fmtDate } from "../../../lib/content";
+import { ensurePeriod } from "../../../lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -47,11 +48,12 @@ export default async function BlogPage({ searchParams }) {
           ))}
         </div>
         {Object.keys(tagCounts).length > 0 && (
-          <p className="meta" aria-label="Filter by tag">
-            Tags: {Object.entries(tagCounts).sort((a, b) => b[1] - a[1]).map(([t, n], i) => (
-              <span key={t}>{i ? " · " : ""}<a href={`/blog?tag=${encodeURIComponent(t)}`} aria-current={tag === t}>{t} ({n})</a></span>
+          <div className="meta tag-filter" aria-label="Filter by tag">
+            <span>Tags:</span>
+            {Object.entries(tagCounts).sort((a, b) => b[1] - a[1]).map(([t, n]) => (
+              <span className="tf-item" key={t}><a href={`/blog?tag=${encodeURIComponent(t)}`} aria-current={tag === t}>{t} ({n})</a></span>
             ))}
-          </p>
+          </div>
         )}
       </div>
 
@@ -61,10 +63,10 @@ export default async function BlogPage({ searchParams }) {
             <span className="meta">
               Featured · {ARTICLE_CATEGORY_LABELS[featured.category] || featured.category}
               {featured.publishedAt ? ` · ${fmtDate(featured.publishedAt.slice(0, 4), featured.publishedAt.slice(5, 7))}` : ""}
-              {featured.readingTime ? ` · ${featured.readingTime} min read` : ""}
+              {featured.readingTime ? <> · <span className="nowrap">{featured.readingTime} min read</span></> : ""}
             </span>
             <h3>{featured.title}</h3>
-            <p style={{ color: "var(--muted)", margin: 0, maxWidth: "62ch" }}>{featured.excerpt}</p>
+            <p style={{ color: "var(--muted)", margin: 0, maxWidth: "62ch" }}>{ensurePeriod(featured.excerpt)}</p>
           </a>
         </section>
       )}

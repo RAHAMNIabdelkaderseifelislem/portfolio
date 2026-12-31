@@ -1,4 +1,5 @@
 import { getPublicContent } from "../../../lib/content";
+import { sortExperienceDesc } from "../../../lib/format";
 import { SectionHeading, Tags } from "../../../components/Cards";
 import { Crumbs } from "../../../components/PageBits";
 
@@ -27,7 +28,7 @@ export default async function ExperiencePage() {
 
       <section className="block">
         <div className="rows">
-          {(c.experience || []).map((e, i) => (
+          {sortExperienceDesc(c.experience).map((e, i) => (
             <article className="row-item" key={e.id || i}>
               <div>
                 <h3>{e.org}</h3>
@@ -80,7 +81,7 @@ export default async function ExperiencePage() {
           <div>
             <h3 style={{ fontSize: "1.25rem", marginBottom: 8 }}>Lecturing</h3>
             <p style={{ color: "var(--muted)" }}>
-              University lecturer at Naama and Saida — seven assignments recorded for 2025–2027, plus
+              University lecturer at Naama and Saida — {c.courses?.length || 0} assignments recorded for 2025–2027, plus
               technical mentoring and training. <a href="/lecturing">Lecturing record →</a>
             </p>
           </div>

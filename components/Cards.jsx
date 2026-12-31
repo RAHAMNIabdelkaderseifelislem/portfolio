@@ -1,5 +1,5 @@
 import { safeUrl, fmtDate } from "../lib/content";
-import { PUBLICATION_STATUS_LABELS, PROJECT_CATEGORY_LABELS, authorList } from "../lib/format";
+import { PUBLICATION_STATUS_LABELS, PROJECT_CATEGORY_LABELS, authorList, ensurePeriod } from "../lib/format";
 import { ARTICLE_CATEGORY_LABELS } from "../lib/schema";
 
 export function SectionHeading({ index, title, moreHref, moreLabel }) {
@@ -71,10 +71,10 @@ export function ArticleCard({ article }) {
       <span className="meta">
         {ARTICLE_CATEGORY_LABELS[article.category] || article.category}
         {article.publishedAt ? ` · ${fmtDate(article.publishedAt.slice(0, 4), article.publishedAt.slice(5, 7))}` : ""}
-        {article.readingTime ? ` · ${article.readingTime} min read` : ""}
+        {article.readingTime ? <> · <span className="nowrap">{article.readingTime} min read</span></> : ""}
       </span>
       <h3>{article.title}</h3>
-      <p>{article.excerpt}</p>
+      <p>{ensurePeriod(article.excerpt)}</p>
       <div className="card-foot"><Tags tags={article.tags} /></div>
     </a>
   );

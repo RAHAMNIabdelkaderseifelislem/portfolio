@@ -18,9 +18,13 @@ export default async function SiteLayout({ children }) {
         <div className="w footer-grid">
           <div>
             <BrandLockup />
-            <div className="meta" style={{ marginTop: 8 }}>AI Researcher &amp; Engineer · University of Naama – Salhi Ahmed</div>
+            <div className="meta" style={{ marginTop: 8 }}>AI Researcher, Engineer &amp; Advisor · University of Naama – Salhi Ahmed</div>
           </div>
           <nav aria-label="Footer" style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
+            <a href="/publications" className="meta" style={{ textDecoration: "none" }}>Publications</a>
+            <a href="/services" className="meta" style={{ textDecoration: "none" }}>Services</a>
+            <a href="/lecturing" className="meta" style={{ textDecoration: "none" }}>Lecturing</a>
+            <a href="/course-studio" className="meta" style={{ textDecoration: "none" }}>Course Studio</a>
             {(ct.links || []).map((l) => (
               <a key={l[0]} href={l[1]} target="_blank" rel="noopener noreferrer" className="meta" style={{ textDecoration: "none" }}>{l[0]} ↗</a>
             ))}

@@ -21,6 +21,7 @@ export default async function PublicationsPage({ searchParams }) {
   const all = [...(c.papers || [])].sort((a, b) => dateKey(b).localeCompare(dateKey(a)));
   const counts = {};
   for (const p of all) counts[p.status || "published"] = (counts[p.status || "published"] || 0) + 1;
+  const statusKeys = PUBLICATION_STATUSES.filter((s) => counts[s]);
   const shown = status && PUBLICATION_STATUSES.includes(status) ? all.filter((p) => (p.status || "published") === status) : all;
   const ct = c.contact || {};
   const scholar = (ct.links || []).find((l) => /scholar/i.test(l[0]));
@@ -30,18 +31,20 @@ export default async function PublicationsPage({ searchParams }) {
     <div className="w">
       <div className="page-head">
         <Crumbs items={[{ name: "Home", path: "/" }, { name: "Publications" }]} />
-        <p className="annotation" style={{ marginBottom: 12 }}>Publication / 04</p>
+        <p className="annotation" style={{ marginBottom: 12 }}>Publication / 08</p>
         <h1>Publications</h1>
         <p className="lede">
           Every record carries its own status — published, accepted, in press, preprint, submitted or in
           progress — and its DOI or publisher link where one is assigned. Nothing is promoted beyond its record.
         </p>
-        <div className="chip-row" aria-label="Filter by status">
-          <a className="chip" href="/publications" aria-current={!status}>All ({all.length})</a>
-          {PUBLICATION_STATUSES.filter((s) => counts[s]).map((s) => (
-            <a key={s} className="chip" href={`/publications?status=${s}`} aria-current={status === s}>{PUBLICATION_STATUS_LABELS[s]} ({counts[s]})</a>
-          ))}
-        </div>
+        {statusKeys.length > 1 && (
+          <div className="chip-row" aria-label="Filter by status">
+            <a className="chip" href="/publications" aria-current={!status}>All ({all.length})</a>
+            {statusKeys.map((s) => (
+              <a key={s} className="chip" href={`/publications?status=${s}`} aria-current={status === s}>{PUBLICATION_STATUS_LABELS[s]} ({counts[s]})</a>
+            ))}
+          </div>
+        )}
         {(scholar || rg) && (
           <p className="meta">
             Citation counts and full texts:{" "}

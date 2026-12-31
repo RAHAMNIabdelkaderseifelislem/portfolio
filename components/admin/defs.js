@@ -52,7 +52,7 @@ export const FIELDS = {
     ["contributions", "Contributions", "area"],
     ["architecture", "Architecture", "area"],
     ["results", "Results", "area"],
-    ["category", "Category", "select", ["open-source", "production", "independent", "research-implementation", "private"]],
+    ["category", "Category", "select", ["open-source", "production", "prototype", "independent", "research-implementation", "private"]],
     ["status", "Status", "select", ["in-production", "active", "in-development", "archived", "documented", "private"]],
     ["technologies", "Technologies (comma separated)", "list"],
     ["tags", "Tags (comma separated)", "list"],

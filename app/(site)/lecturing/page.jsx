@@ -32,15 +32,46 @@ export default async function LecturingPage() {
         <CourseList courses={c.courses} studioCourses={c.studioCourses} studioCourseLinks={c.studioCourseLinks} />
       </section>
 
-      {c.studioCourses?.length ? (
-        <section className="block">
-          <SectionHeading index="STUDIO" title="Course Studio" />
-          <p>
-            The presentations and materials behind these courses live in the{" "}
-            <a href="/course-studio">Course Studio</a> — preview online where enabled, download where offered.
+      <section className="block">
+        <SectionHeading index="STUDIO" title="Course Studio" />
+        <div className="takeaway" style={{ marginTop: 0 }}>
+          <p className="annotation" style={{ margin: "0 0 10px" }}>Teaching portfolio</p>
+          <h3 style={{ margin: "0 0 8px" }}>Course materials, previewed properly</h3>
+          <p style={{ marginTop: 0, color: "var(--muted)" }}>
+            The presentations and materials behind these courses live in the Course Studio — decks previewed
+            online in sequence, downloadable where offered. It is the teaching counterpart of the research
+            and engineering case studies elsewhere on this site.
           </p>
-        </section>
-      ) : null}
+          <p style={{ marginBottom: 0 }}>
+            <a className="btn small" href="/course-studio">Open the Course Studio →</a>
+          </p>
+        </div>
+      </section>
+
+      <section className="block">
+        <SectionHeading index="SPEAKING KIT" title="Speaking &amp; workshop kit" />
+        <div className="cols">
+          <div>
+            <p style={{ color: "var(--muted)" }}>
+              {(p.aboutParagraphs || []).find((t) => /lectur/i.test(t)) || "University lecturer at the University of Naama – Salhi Ahmed and the University of Saida, teaching computer science subjects and connecting them to production AI engineering practice."}
+            </p>
+            <p className="meta">Languages taught: Arabic · English · French</p>
+            <p className="meta">Formats: Course · TD (tutorials) · TP (practical work) · Workshop (half/full day) · Keynote</p>
+            <p className="meta">Audiences: CS undergraduates and postgraduates · engineering teams · research groups</p>
+          </div>
+          <div>
+            <h3 style={{ fontSize: "1.25rem", marginBottom: 10 }}>Ready-to-book topics</h3>
+            <ul style={{ color: "var(--muted)", paddingLeft: 18, margin: "0 0 14px" }}>
+              <li>Building production LLM systems: from prototype to dependable service</li>
+              <li>Multi-agent systems: when complexity pays — and when one agent is enough</li>
+              <li>Evaluating AI honestly: justifiable metrics and ISO/IEC 42001 governance</li>
+              <li>Memory, adaptation and self-improving agents: what the research actually shows</li>
+              <li>Hands-on workshop: designing RAG and agent architectures in practice</li>
+            </ul>
+            <p style={{ margin: 0 }}><a href="/contact?topic=lecturing">Request a lecture or workshop →</a></p>
+          </div>
+        </div>
+      </section>
 
       <section className="block">
         <SectionHeading index="MENTORING" title="Beyond the timetable" />

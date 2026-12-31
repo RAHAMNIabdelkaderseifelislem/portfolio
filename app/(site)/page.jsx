@@ -4,6 +4,9 @@ import { Portrait } from "../../components/Client";
 import { photoSrc, cvHref } from "../../components/PageBits";
 import { personJsonLd, publicationJsonLd, jsonLdScript } from "../../lib/seo";
 import { fmtDate } from "../../lib/content";
+import { sortExperienceDesc } from "../../lib/format";
+import { Testimonials } from "../../components/Testimonials";
+import { TESTIMONIALS } from "../../lib/testimonials";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +14,7 @@ export async function generateMetadata() {
   const c = await getPublicContent().catch(() => null);
   const seo = c?.seo || {};
   return {
-    title: seo.title || "AbdElKader Seif El Islem Rahmani — AI Researcher & Engineer",
+    title: { absolute: seo.title || "AbdElKader Seif El Islem Rahmani — AI Researcher, Engineer & Advisor" },
     description: seo.description || c?.profile?.intro || undefined,
     alternates: { canonical: "/" },
   };
@@ -29,6 +32,13 @@ export default async function Home() {
   const projects = (c.projects || []).filter((x) => x.featured);
   const articles = [...(c.articles || [])].sort((a, b) => String(b.publishedAt).localeCompare(String(a.publishedAt))).slice(0, 3);
   const featuredCerts = (c.certificates || []).filter((x) => x.featured);
+  // Section 06 must never render the same credential twice (featured card +
+  // plain CV list): drop CV-list entries already shown as featured cards.
+  const featuredCertTitles = new Set(featuredCerts.map((x) => String(x.title || "").trim().toLowerCase()));
+  const extraCertList = (c.cv?.certifications || [])
+    .filter((t) => !featuredCertTitles.has(String(t).trim().toLowerCase()))
+    .slice(0, 3);
+  const hasTestimonials = (TESTIMONIALS || []).some((t) => t?.quote);
   const upcomingCourses = (c.courses || []).filter((x) => x.status === "assigned" || x.status === "pending").slice(0, 3);
   // Counting rules (content-accuracy audit): paper counts follow publication
   // status, lecturing counts follow the course records, and the university
@@ -63,12 +73,13 @@ export default async function Home() {
           </div>
           <figure className="hero-portrait-wrap hero-portrait">
             <Portrait alt={`Portrait of ${p.name}`} src={photoSrc(c)} eager />
-            <figcaption>{p.name} — AI Researcher &amp; Engineer</figcaption>
+            <figcaption>{p.name} — AI Researcher, Engineer &amp; Advisor</figcaption>
           </figure>
           <div className="hero-actions-wrap">
             <div className="hero-actions" style={{ marginTop: 0 }}>
               <a className="btn primary" href="/research">Explore research</a>
               <a className="btn" href="/engineering">Explore engineering</a>
+              <a className="btn" href="/services">Work with me</a>
               <a className="btn quiet" href="/contact">Contact</a>
             </div>
             <p className="hero-links">
@@ -97,7 +108,7 @@ export default async function Home() {
               <h3>Understanding how intelligent systems improve</h3>
               <p>
                 PhD research on generative methods for autonomous, self-improving agents — retention,
-                adaptation, catastrophic forgetting, and evaluation. Six publications, one coherent programme.
+                adaptation, catastrophic forgetting, and evaluation. {publishedCount} publication{publishedCount === 1 ? "" : "s"}, one coherent programme.
               </p>
               <span className="go">Enter the research →</span>
             </a>
@@ -128,9 +139,9 @@ export default async function Home() {
               </p>
             </div>
             <dl className="spec">
-              <div className="spec-row"><dt>Position</dt><dd>PhD researcher, AI — University of Naama – Salhi Ahmed; Lead AI Engineer; lecturing at the universities of Naama and Saida</dd></div>
+              <div className="spec-row"><dt>Position</dt><dd>PhD researcher, AI — University of Naama – Salhi Ahmed; Lead AI Engineer &amp; AI Advisor; university lecturer (Naama &amp; Saida)</dd></div>
               <div className="spec-row"><dt>Research</dt><dd>{p.researchAreas}</dd></div>
-              <div className="spec-row"><dt>Also</dt><dd>AI governance aligned with ISO/IEC 42001; technical mentoring and training</dd></div>
+              <div className="spec-row"><dt>Also</dt><dd>AI governance aligned with ISO/IEC 42001 (PECB Lead Implementer); advisory, coaching, mentoring and lecturing</dd></div>
             </dl>
           </div>
         </div>
@@ -213,7 +224,7 @@ export default async function Home() {
         <div className="w">
           <SectionHeading index="05 — EXPERIENCE" title="Professional experience" moreHref="/experience" moreLabel="Full experience" />
           <div className="rows">
-            {(c.experience || []).map((e, i) => (
+            {sortExperienceDesc(c.experience).map((e, i) => (
               <div className="row-item" key={e.id || i}>
                 <div>
                   <h3>{e.org}</h3>
@@ -242,7 +253,7 @@ export default async function Home() {
                   </div>
                 </div>
               ))}
-              {(c.cv?.certifications || []).slice(0, 3).map((t, i) => (
+              {extraCertList.map((t, i) => (
                 <p className="meta" key={i} style={{ margin: "10px 0 0" }}>{t}</p>
               ))}
             </div>
@@ -293,11 +304,14 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* ---- testimonials (renders only when lib/testimonials.js has entries) ---- */}
+      <Testimonials index={hasTestimonials ? "09 — TESTIMONIALS" : "TESTIMONIALS"} />
+
       {/* ---- contact ---- */}
       <section className="block" style={{ borderBottom: 0 }}>
         <div className="w">
           <div className="contact-band">
-            <p className="annotation" style={{ marginBottom: 12 }}>09 — Contact</p>
+            <p className="annotation" style={{ marginBottom: 12 }}>{hasTestimonials ? "10 — CONTACT" : "09 — CONTACT"}</p>
             <h2>Research collaboration, engineering, or a conversation about intelligent systems</h2>
             <p className="mute" style={{ maxWidth: "60ch" }}>
               Academic enquiries: <a href={`mailto:${ct.academicEmail}`}>{ct.academicEmail}</a>
