@@ -1,11 +1,41 @@
-# AbdElKader Seif El Islem Rahmani — Personal Research & Engineering Portfolio
+<div align="center">
 
-A multi-page Next.js portfolio presenting one professional identity from two sides: **AI research**
-(PhD on generative methods for autonomous, self-improving agents, University of Naama – Salhi Ahmed)
-and **AI engineering** (production LLM/agentic systems, FastAPI backends, CI/CD).
+# AbdElKader Seif El Islem Rahmani
 
-Production: <https://aekrahmani.netlify.app> — deployed by Netlify from this repository.
-There is intentionally **no Vercel configuration anywhere in this repo**.
+### AI Researcher · Engineer · Advisor
+
+Personal research & engineering portfolio — generative methods for autonomous, self-improving agents,
+production LLM systems, ISO/IEC 42001 services, and university lecturing.
+
+[![Production](https://img.shields.io/website?url=https%3A%2F%2Faekrahmani.netlify.app&label=production)](https://aekrahmani.netlify.app)
+[![CI](https://github.com/RAHAMNIabdelkaderseifelislem/portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/RAHAMNIabdelkaderseifelislem/portfolio/actions/workflows/ci.yml)
+![Version](https://img.shields.io/badge/version-3.0.1-blue)
+
+**Production:** [https://aekrahmani.netlify.app](https://aekrahmani.netlify.app) — deployed automatically by Netlify from `main` · Pull requests get instant Deploy Previews
+
+</div>
+
+## About the work
+
+I work on one question from two sides: **how intelligent systems measurably improve — and what it
+takes to run them in production.** As a PhD researcher at the University of Naama – Salhi Ahmed, I study
+generative and cognitive architectures for autonomous, self-improving agents: retention and memory,
+stochastic self-improvement, and monitoring-based adaptation (MIND-META). As an engineer, I build and
+ship production LLM/RAG and agentic systems on FastAPI, PostgreSQL, Docker and CI/CD (70+ production
+releases), where evaluation quality and justifiable metrics matter more than demos.
+
+Beyond research and builds, I advise teams on AI architecture, coach engineers and researchers 1:1,
+and lecture at the universities of Naama and Saida. I am a **PECB-certified ISO/IEC 42001 Lead
+Implementer**, offering ISO/IEC 42001 implementation, AI risk assessment, and gap-analysis services
+alongside custom AI development.
+
+This website is itself an engineering artefact: a Next.js editorial portfolio whose entire public
+surface — publications, projects, services, navigation, page copy, open call dates — is managed
+through a secured admin panel (Zod-validated content document on Netlify Blobs, revisions and
+backups, session-based auth), with a Google Drive–synced Course Studio for teaching materials and a
+booking flow that syncs approved calls to Google Calendar.
+
+**Production:** <https://aekrahmani.netlify.app> · **Repository:** this repo (`main` deploys to production; pull requests deploy previews). There is intentionally **no Vercel configuration anywhere in this repo**.
 
 ## Pages
 
@@ -21,7 +51,8 @@ There is intentionally **no Vercel configuration anywhere in this repo**.
 | `/blog`, `/blog/[slug]` | Articles in five categories with tags, Markdown rendering, references, related work, RSS |
 | `/lecturing` | Course/TD/TP lecturing record by academic year and semester, plus mentoring (`/teaching` redirects here) |
 | `/course-studio`, `/course-studio/[slug]` | Personal teaching portfolio: course presentations (PDF/Google Slides/PowerPoint) synced from Google Drive, embedded preview where shared, server-enforced downloads |
-| `/contact` | Academic/professional email, WhatsApp service buttons, profile links |
+| `/services` | Advisory, 1:1 coaching, custom development, ISO/IEC 42001 implementation / risk assessment / gap analysis, and lecturing — each track links into the contact form pre-selected |
+| `/contact` | Academic/professional email, enquiry form with reply-method choice (email within a week, or **book a call** at an open date published in the admin panel), WhatsApp service buttons, profile links |
 
 Design system: six visitor-selectable colorways, each in light and dark (twelve complete
 variants), built on one token layer (`app/globals.css`, registry in `lib/themes.js`) —
@@ -61,6 +92,8 @@ production Netlify Blobs is the durable store).
 | `NEXT_PUBLIC_SITE_URL` | No | Canonical URL for metadata/sitemap/RSS. Defaults to `https://aekrahmani.netlify.app` |
 | `GOOGLE_DRIVE_API_KEY` | No | Course Studio sync via Drive API for files shared "anyone with the link" |
 | `GOOGLE_DRIVE_CLIENT_ID` + `GOOGLE_DRIVE_CLIENT_SECRET` + `GOOGLE_DRIVE_REFRESH_TOKEN` | No | Course Studio sync/download proxy for the owner's Drive files (files stay private; the site checks visibility per request) |
+| `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET` + `GOOGLE_REFRESH_TOKEN` | No | Optional: automatic Google Calendar sync for approved call bookings (scope `calendar.events`). Without these, the admin uses a one-click "Add to Google Calendar" link instead |
+| `GOOGLE_CALENDAR_ID` | No (default `primary`) | Calendar that approved bookings are added to when the API vars above are set |
 
 Copy `.env.example` to `.env.local` for local runs. In Netlify: **Site configuration → Environment
 variables**. Never commit secrets (`.env*` is gitignored; CI also secret-scans).
@@ -100,11 +133,11 @@ and set `GOOGLE_DRIVE_CLIENT_ID`, `GOOGLE_DRIVE_CLIENT_SECRET`, `GOOGLE_DRIVE_RE
 
 Admin sections: Overview, Profile, Statistics, Publications, Research Projects, Engineering Projects,
 Experience, Certifications, Blog (with rendered preview), Lecturing, Skills, Timeline, Contact,
-CV & Documents, Media Library, SEO, Backups & Revisions, Advanced JSON (import/export). Lists support
+CV & Documents, Media Library, SEO, Appearance, Site Content (Navigation & Footer, Services/Steps/Testimonials, Open Dates for Calls, Page Copy & Labels), Bookings & Approvals, Backups & Revisions, Advanced JSON (import/export). Lists support
 search, reordering, visibility/featured toggles, confirmed deletions, unsaved-change warnings, and a
 browser-kept draft if the tab closes mid-edit. Saving runs full schema validation server-side.
 
-## Content model (schema v2)
+## Content model (schema v4)
 
 One JSON document (`data/content.json`, mirrored to Netlify Blobs) validated with **Zod**
 (`lib/schema.js`). Collections:
@@ -126,14 +159,18 @@ One JSON document (`data/content.json`, mirrored to Netlify Blobs) validated wit
   image/PDF, description, category, featured, visibility.
 - `researchProjects`, `courses` (lecturing), `experience`, `stats`, `evolution` (timeline),
   `capabilities`/`skills`, `researchMap`, plus `profile`, `contact`, `cv`, `seo`.
+Schema v3 moved every static-page string into the document (`site.copy`/`site.labels`, navigation,
+service tracks, testimonials, inquiry types…); v4 adds `availabilitySlots` — the open call dates
+visitors pick from on `/contact`. Booking/enquiry requests live outside the document (same Blobs
+store, `bookings` key) and are approved from the admin panel.
 
 All records carry stable `id`s; URL-addressable records carry validated unique `slug`s. Unknown
 legacy properties are preserved end-to-end (loose schemas + pass-through migration).
 
-### Migration (v1 → v2)
+### Migration (v1 → v4)
 
 ```bash
-npm run migrate-data   # idempotent; rewrites data/content.json to schema v2
+npm run migrate-data   # idempotent; rewrites data/content.json to the current schema (v4)
 ```
 
 Migration (`lib/migrate.js`, used on every read): fills ids/slugs/timestamps/visibility defaults,
